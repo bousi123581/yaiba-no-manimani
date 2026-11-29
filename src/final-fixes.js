@@ -150,7 +150,7 @@
       const gift = rand([{ key: "coins", amount: 10, label: "小判10" }, { key: "wood", amount: 15, label: "木材15" }, { key: "stone", amount: 15, label: "砥石15" }]);
       G.resources[gift.key] = (G.resources[gift.key] || 0) + gift.amount;
       G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text: `${character.name}が${gift.label}の差し入れを持ってきた。` });
-      G.logs.length = Math.min(200, G.logs.length);
+      
     } else {
       previous.randomEvent(...args);
     }

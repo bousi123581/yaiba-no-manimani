@@ -60,21 +60,7 @@
     if (!members.length) return;
     const actor = rand(members);
     const character = sword(actor.id);
-    const flavorById = {
-      jikkyu: `${character.name}が道端で薬草を見つけた。確認のため、部隊は少し寄り道をすることになった。`,
-      kunihiro: `${character.name}が足元の砥石を見つけ、周囲の安全を確かめてから回収した。`,
-      kasen: `${character.name}が地形の変化に気づき、雅さを保ちながら安全な道筋を示した。`,
-      mutsuu: `${character.name}が地図にない脇道を見つけ、部隊を率いて周辺を確認した。`,
-      yagen: `${character.name}が敵の気配を察し、部隊に合図して進路を整えた。`,
-      tsuru: `${character.name}が敵の注意を引きつけ、仲間が進む隙を作った。`,
-      mikazuki: `${character.name}が古い道標を見つけ、進むべき方角を静かに示した。`,
-      hasebe: `${character.name}が隊列と周囲を確認し、無駄のない進路を整えた。`,
-      kashu: `${character.name}が落ちていた目印を拾い、部隊が迷わないよう道に結びつけた。`,
-      honey: `${character.name}が仲間の歩調を確かめ、隊列が崩れないよう支えた。`,
-      chougi: `${character.name}が足跡から敵の動きを読み、部隊に回避路を提案した。`,
-      fudou: `${character.name}が小さな物音に気づき、仲間へ静かに注意を促した。`,
-    };
-    const text = flavorById[actor.id] || `${character?.name || "部隊員"}が周囲を調べ、進軍に役立つ手がかりを見つけた。`;
+    const text = character.expeditionFlavor || `${character?.name || "部隊員"}が周囲を確認した。`;
     BATTLE.logs.push(text);
     BATTLE.flavorNodes.push(BATTLE.index);
     save();

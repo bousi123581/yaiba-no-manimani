@@ -127,7 +127,9 @@
     const party = (BATTLE.party || []).map((id) => owned(id)).filter(Boolean);
     if (!party.length) return;
     const target = rand(party);
-    const damage = BATTLE.boss ? 30 : 18;
+    const baseDamage = BATTLE.boss ? 30 : 18;
+    const difficulty = Math.max(0, (G.level || 1) - (target.level || 1));
+    const damage = Math.max(6, Math.min(48, baseDamage + Math.floor(difficulty/3) + (target.fatigue >= 70 ? 5 : 0) - Math.floor((target.level || 1)/5)));
     target.hp = clamp((Number.isFinite(target.hp) ? target.hp : 100) - damage);
     target.condition = conditionFor(target.hp);
     BATTLE.damageApplied = true;
@@ -161,7 +163,7 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading && !heading.textContent.includes("試作中")) heading.textContent += "（試作中）";
+    if (heading) heading.textContent = "刃のまにまに(試作段階)";
   }
   function restEveryone() {
     if (!G || G.actions <= 0) return action("休憩");

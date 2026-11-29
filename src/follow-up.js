@@ -209,7 +209,7 @@
       const gift = rand([{ key: "coins", amount: 10, label: "小判10" }, { key: "wood", amount: 15, label: "木材15" }, { key: "stone", amount: 15, label: "砥石15" }]);
       G.resources[gift.key] = (G.resources[gift.key] || 0) + gift.amount;
       G.logs.unshift({ year: G.year, season: G.season, n: null, who: sw.name, text: `${sw.name}が${gift.label}の差し入れを持ってきた。` });
-      G.logs.length = Math.min(G.logs.length, 200);
+      
     } else old.randomEvent(...args);
     eventModalFromLatest(before, "本丸での出来事");
   };
@@ -222,7 +222,7 @@
     member.aff = clamp(member.aff + 2);
     member.trust = member.aff;
     G.logs.unshift({ year: G.year, season: G.season, n: null, who: event.character.name, text: event.text });
-    G.logs.length = Math.min(G.logs.length, 200);
+    
     showEventModal(event.title, event.text, event.character.art);
     save();
   };

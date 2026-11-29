@@ -37,7 +37,7 @@
       ]);
       G.resources[reward.key] = (G.resources[reward.key] || 0) + reward.amount;
       G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text: `${character.name}が${reward.label}の差し入れを持ってきた。` });
-      G.logs.length = Math.min(G.logs.length, 200);
+      
     } else {
       canonicalRandomEvent();
     }
@@ -61,7 +61,7 @@
     const title = event?.[0] || "本丸でのひととき";
     const text = `${event?.[1] || `${character.name}が本丸で声をかけてきた。`}\n\n${character.name}：「${event?.[2] || "少し話を聞いてくれるか。"}」`;
     G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text });
-    G.logs.length = Math.min(G.logs.length, 200);
+    
     showEvent(title, text, character.art);
     save();
   }

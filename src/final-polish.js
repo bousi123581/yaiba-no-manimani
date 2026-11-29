@@ -10,34 +10,8 @@
   let activeStory = null;
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const giftTable = {
-    kashu: { item: "小さな髪飾り", line: "これ、見つけた時に君に似合いそうだと思ったんだ。", reward: null },
-    kasen: { item: "季節の上生菓子", line: "季節に合う菓子を選んだよ。茶と一緒に楽しもう。", reward: ["coins", 8] },
-    mutsuu: { item: "故郷の柑橘", line: "故郷から届いたもんじゃ。皆で食べたらええき。", reward: null },
-    kunihiro: { item: "よく研げる砥石", line: "手入れに使えそうな砥石を見つけた。必要なら使ってくれ。", reward: ["stone", 15] },
-    honey: { item: "蜂蜜を使った菓子", line: "甘いものを用意した。皆で分ければ、きっと喜ぶだろう。", reward: ["coins", 8] },
-    hasebe: { item: "温かい茶と書類の整理袋", line: "ひと息つけるよう茶を用意しました。書類もまとめてあります。", reward: null },
-    jikkyu: { item: "香りのよい茶葉", line: "気持ちが落ち着く茶葉を選んだよ。皆で飲もう。", reward: null },
-    tsuru: { item: "包みを開けるまで中身の分からない菓子", line: "中身は開けてからのお楽しみだ。驚かせすぎない品にしたぞ。", reward: ["coins", 8] },
-    mikazuki: { item: "月見に合う餅菓子", line: "月を眺める折にでも、皆で味わうとしよう。", reward: ["coins", 8] },
-    chougi: { item: "丁寧に包まれた焼き菓子", line: "皆で分けやすいものを選んだ。数も確認済みだよ。", reward: ["coins", 8] },
-    yagen: { item: "温かい飲み物と小さな薬包", line: "差し入れだ。飲み物で温まって、薬包は必要な時に使いな。", reward: null },
-    fudou: { item: "甘酒と素朴な焼き菓子", line: "……皆で飲めるように持ってきた。甘いものも少しあるよ。", reward: ["coins", 8] },
-  };
-  const choiceResponses = {
-    kashu: ["そういうところ、ちゃんと見てくれてるんだね。嬉しいな。", "いいね。一緒にやったら、もっと楽しくなりそう。", "ふふ、主って時々いいこと言うよね。"],
-    kasen: ["よく見てくれているね。では、もう少し話そうか。", "共に手を動かすのも風雅なものだ。", "その言葉、心に留めておこう。"],
-    mutsuu: ["聞いてくれてありがとのう。話すと元気が出るぜよ。", "よっしゃ、二人でやれば早いき！", "ははっ、主も言うようになったのう。"],
-    kunihiro: ["……そうか。聞いてくれて助かる。", "ああ、手伝ってくれるなら心強い。", "そういう見方もあるんだな。覚えておく。"],
-    honey: ["話を聞いてくれてありがとう。誇りに思うよ。", "公平に分けて、皆で楽しもう。", "君らしい率直な言葉だね。"],
-    hasebe: ["主に聞いていただけて、報告した甲斐がありました。", "承知しました。手順を整えて進めましょう。", "……主がそうおっしゃるなら、少し肩の力を抜きます。"],
-    jikkyu: ["聞いてくれてありがとう。話すと気持ちが軽くなるね。", "一緒なら、穏やかな時間になりそうだ。", "ふふ、主の言葉にこちらも和んだよ。"],
-    tsuru: ["おお、興味を持ってくれたか。話し甲斐があるな。", "よし、皆が笑える形にしよう。", "その返しは予想外だ。一本取られたな。"],
-    mikazuki: ["ははは、聞いてもらえるとは嬉しいものだ。", "うむ、ゆるりと共に進めよう。", "なるほど。主の言葉もまた味わい深い。"],
-    chougi: ["話を聞いた上で判断してくれるのは助かるよ。", "合理的だね。役割を分けて進めよう。", "……ふうん。君らしい答えだ。"],
-    yagen: ["聞いてくれてありがとな、大将。", "よし、俺も手を貸すぜ。", "ははっ、大将のそういうところは嫌いじゃない。"],
-    fudou: ["……聞いてくれてありがとう。少し楽になった。", "うん。一緒ならやれそうな気がする。", "ふふ、そういう返事も悪くないね。"],
-  };
+  const giftTable = Object.fromEntries(SWORDS.map(s=>[s.id,s.gift]));
+  const choiceResponses = Object.fromEntries(SWORDS.map(s=>[s.id,s.choiceResponses]));
   const playerChoiceTexts = ["もう少し話を聞かせて", "一緒にやろう／皆で分けよう", "その気持ちが嬉しい。ありがとう"];
 
   function openStory(story) {
@@ -98,7 +72,7 @@
     member.aff = clamp(member.aff + 1);
     member.trust = member.aff;
     G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text: `${character.name}が${gift.item}を差し入れてくれた。` });
-    G.logs.length = Math.min(G.logs.length, 200);
+    
     const rewardNote = gift.reward ? `\n\n本丸の${gift.reward[0] === "stone" ? "砥石" : "小判"}が${gift.reward[1]}増えた。` : "";
     save();
     openStory({ title: `${character.name}からの差し入れ`, text: `${gift.line}${rewardNote}`, memberId: member.id });
@@ -116,7 +90,7 @@
     const dialogue = event?.[2] || "少し話を聞いてくれるか。";
     const text = `${description}\n\n${character.name}：「${dialogue}」`;
     G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text });
-    G.logs.length = Math.min(G.logs.length, 200);
+    
     save();
     openStory({ title, text, memberId: member.id });
   };
