@@ -8,7 +8,7 @@
   d.age=number(d.age,15,5,120);d.year=number(d.year,1,1,120);
   // 霊力の花・最大行動数は固定。旧セーブの残数は範囲内に保持し、次季で全回復。
   const rankDef=ranks.find(r=>r.r===d.rank?.r)||ranks.find(r=>r.r==="B");
-  d.rank={...rankDef};d.maxActions=rankDef.acts;d.actions=Math.trunc(number(d.actions,d.maxActions,0,d.maxActions));
+  const oldMax=d.maxActions;const priorActions=d.actions;d.rank={...rankDef};d.maxActions=rankDef.acts;const bonus=oldMax===rankDef.acts-1&&d.actionAllowanceVersion!==1?1:0;d.actions=Math.trunc(number(priorActions,d.maxActions,0,d.maxActions)+bonus);d.actions=Math.min(d.maxActions,d.actions);d.actionAllowanceVersion=1;
   d.dayAction=Math.trunc(number(d.dayAction,d.maxActions-d.actions,0,d.maxActions));
   d.startAge=number(d.startAge,d.age,5,d.age);
   d.deathAge=number(d.deathAge,lifeAge(d.age),d.age,120);
@@ -30,6 +30,7 @@
  window.load=()=>{
   try{const raw=localStorage.getItem(REBUILD.saveKey);if(!raw)return null;const d=JSON.parse(raw);
    if(d?.saveVersion!==REBUILD.version && !localStorage.getItem(REBUILD.saveKey+"_backup_v10"))localStorage.setItem(REBUILD.saveKey+"_backup_v10",raw);
+   if(d?.actionAllowanceVersion!==1&&!localStorage.getItem(REBUILD.saveKey+"_backup_v104"))localStorage.setItem(REBUILD.saveKey+"_backup_v104",raw);
    return normalizeState(d);
   }catch(e){console.error("セーブ読込失敗",e);return null;}
  };
