@@ -1,0 +1,16 @@
+
+.fan-disclaimer{font-size:.7rem;text-align:center;color:#72685e;margin:1.5rem auto;padding:.5rem;line-height:1.6}
+.sword-placeholder{display:block;width:100%;max-width:150px;height:auto;object-fit:contain;margin:auto}
+.choice button>.sword-placeholder{display:inline-block;width:36px;height:36px;vertical-align:middle;margin-right:.6rem}
+.top{background:#51433c;color:#fff}.top .stat{color:inherit}
+[hidden]{display:none!important}.forge-hold{touch-action:none;user-select:none;-webkit-user-select:none}
+#san-name,textarea,.ai-config{box-sizing:border-box;width:100%;font:inherit;padding:.65rem;margin:.4rem 0}
+.rebuild-petals{pointer-events:none;position:fixed;inset:0;z-index:1000;display:grid;place-items:center;color:#eab5c6;font-size:3rem;animation:petals 1.2s ease-out forwards}
+@keyframes petals{from{opacity:1;transform:translateY(-20vh) rotate(-10deg)}to{opacity:0;transform:translateY(40vh) rotate(18deg)}}
+.assault-cut{background:#443b40;color:#fff;padding:1rem;animation:cut .45s ease-out}
+@keyframes cut{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.memorial{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.rebuild-petals,.assault-cut{animation:none}}
+.assault-party,.assault-history{background:rgba(255,255,255,.1);border:1px solid #aaa;padding:.65rem;margin:.5rem 0;border-radius:.5rem}
+.assault-history{max-height:35vh;overflow:auto}.assault-cut button{background:#f4e8db;color:#45352e}
+.memorial{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
