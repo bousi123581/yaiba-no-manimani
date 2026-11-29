@@ -5,8 +5,6 @@
     talkChoice: window.talkChoice,
     startTalk: window.startTalk,
     openTalk: window.openTalk,
-    randomEvent: window.randomEvent,
-    timedEvent: window.timedHonmaruEvent,
     journal: window.renderJournal,
     affinityChoice: window.affinityChoice,
     personalAffinityChoice: window.personalAffinityChoice,
@@ -20,29 +18,6 @@
     const mission = G?.missions?.find((entry) => entry.id === id);
     if (mission) mission.progress = Math.min(mission.target, mission.progress + count);
   };
-  function recordFreeEvent(title, text, member = null) {
-    const who = member ? sword(member.id)?.name || "本丸" : "本丸";
-    entry(who, text);
-    if (G.logs[0]) G.logs[0].n = null;
-    modalOpen(`<div class="portrait">${member ? escapeHtml(sword(member.id)?.art) : "🌸"}</div><h2>${escapeHtml(title)}</h2><p class="dialog-line">${escapeHtml(text)}</p><button class="wide" onclick="closeModal()">確認</button>`);
-    save();
-  }
-  function repairJournalNumbers() {
-    const root = $("app");
-    if (!root) return;
-    root.querySelectorAll("section.paper .muted").forEach((meta) => {
-      const logCard = meta.closest("section.paper");
-      const index = [...root.querySelectorAll("section.paper")].indexOf(logCard);
-      const log = G?.logs?.[index];
-      if (log && Number.isFinite(log.n)) {
-        meta.textContent = `${log.year}年目 ${log.season} 行動${log.n}回目 / ${log.who}`;
-      } else {
-        meta.textContent = meta.textContent
-          .replace(/\s*行動\s*(?:null|undefined)?\s*回目\s*\/\s*/g, " / ")
-          .replace(/\s*行動(?:null|undefined)回目\s*\/\s*/g, " / ");
-      }
-    });
-  }
   function showRestChoices() {
     modalOpen('<h2>休憩</h2><p>どちらも行動回数を1回消費します。</p><div class="choice"><button onclick="restTalkAtCost()">近侍と話す</button><button onclick="restAllAtCost()">本丸みんなで休憩（疲労回復）</button></div><button class="wide" onclick="closeModal()">戻る</button>');
   }
@@ -142,43 +117,6 @@
     const rows = G.owned.map((member) => `<label class="roster-choice"><input type="checkbox" value="${escapeHtml(member.id)}" ${selected.includes(member.id) ? "checked" : ""} onchange="toggleTrainingMember('${escapeHtml(member.id)}',this.checked)"><span>${escapeHtml(sword(member.id).art)} ${escapeHtml(sword(member.id).name)}</span><small>Lv.${member.level}</small></label>`).join("");
     modalOpen(`<h2>演練部隊を編成</h2><p>初期状態では先頭から最大6振りが選択済みです。選んだ刀剣は全員1レベル上がります。</p><div class="roster-select">${rows}</div><p id="training-warning" aria-live="polite">部隊員：${selected.length}/6</p><button class="wide primary-action" onclick="confirmTraining()">演練を行う</button><button class="wide" onclick="closeModal()">戻る</button>`);
   }
-  function showRandomEvent(...args) {
-    if (!G || G.turns % 3 !== 0 || !G.owned.length) return previous.randomEvent(...args);
-    const before = G.logs.length;
-    if (Math.random() < 0.25) {
-      const member = rand(G.owned);
-      const character = sword(member.id);
-      const gift = rand([{ key: "coins", amount: 10, label: "小判10" }, { key: "wood", amount: 15, label: "木材15" }, { key: "stone", amount: 15, label: "砥石15" }]);
-      G.resources[gift.key] = (G.resources[gift.key] || 0) + gift.amount;
-      G.logs.unshift({ year: G.year, season: G.season, n: null, who: character.name, text: `${character.name}が${gift.label}の差し入れを持ってきた。` });
-      
-    } else {
-      previous.randomEvent(...args);
-    }
-    if (G.logs.length > before) {
-      const latest = G.logs[0];
-      latest.n = null;
-      const character = G.owned.find((member) => sword(member.id)?.name === latest.who);
-      modalOpen(`<div class="portrait">${character ? escapeHtml(sword(character.id).art) : "🌸"}</div><h2>${character ? `${escapeHtml(sword(character.id).name)}からの話` : "本丸での出来事"}</h2><p class="dialog-line">${escapeHtml(latest.text)}</p><button class="wide" onclick="closeModal()">確認</button>`);
-      save();
-    }
-  }
-  function timedEvent(...args) {
-    if (!G?.owned?.length) return previous.timedEvent(...args);
-    const member = rand(G.owned);
-    if (!Array.isArray(member.timedEvents)) member.timedEvents = [];
-    const character = sword(member.id);
-    const events = character.events || [];
-    const ev = events[member.timedEvents.length % Math.max(events.length, 1)];
-    member.timedEvents.push(member.timedEvents.length);
-    const title = ev?.[0] || "本丸でのひととき";
-    const text = `${ev?.[1] || `${character.name}が本丸で声をかけてきた。`}\n\n${character.name}：「${ev?.[2] || "少し話を聞いてくれるか。"}」`;
-    member.aff = clamp(member.aff + 2); member.trust = member.aff;
-    entry(character.name, text); if (G.logs[0]) G.logs[0].n = null;
-    modalOpen(`<div class="portrait">${escapeHtml(character.art)}</div><h2>${escapeHtml(title)}</h2><p class="dialog-line">${escapeHtml(text)}</p><button class="wide" onclick="closeModal()">確認</button>`);
-    save();
-  }
-
   // Keep the installed feature layer's action routing, replacing only the requested interactions.
   window.action = function (name) {
     if (["休憩", "休息・万屋"].includes(name)) return showRestChoices();
@@ -234,8 +172,6 @@
       else meta.textContent = `${log.year}年目 ${log.season} / ${log.who}`;
     });
   };
-  window.randomEvent = showRandomEvent;
-  window.timedHonmaruEvent = timedEvent;
   // Player-selected talk consumes an action, except the dialogue reached from an already-paid rest action.
   window.talkChoice = function (topicIndex, choiceIndex) {
     if (G?.penaltySeasonsRemaining > 0) return window.openTalk();
@@ -271,13 +207,7 @@
     previous.openCrossTalk?.(id);
     if (G.logs.length > before) { consume(); save(); }
   };
-  window.advanceSeason = function (...args) {
-    const result = previous.advanceSeason(...args);
-    repairJournalNumbers();
-    return result;
-  };
   document.addEventListener("click", (event) => {
     if (forge && event.target?.classList?.contains("modal-backdrop")) failForge();
   });
-  document.documentElement.classList.add("short-season-transition");
 })();

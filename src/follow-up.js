@@ -3,9 +3,6 @@
   const old = {
     action: window.action,
     renderJournal: window.renderJournal,
-    randomEvent: window.randomEvent,
-    timedHonmaruEvent: window.timedHonmaruEvent,
-    advanceSeason: window.advanceSeason,
   };
   let restConversationAction = false;
   let forgeFlow = null;
@@ -13,20 +10,6 @@
   function progressMission(id, amount = 1) {
     const mission = G?.missions?.find((item) => item.id === id);
     if (mission) mission.progress = Math.min(mission.target, mission.progress + amount);
-  }
-  function logAsActionFree(log) {
-    if (log) log.n = null;
-  }
-  function showEventModal(title, text, art = "🌸") {
-    modalOpen(`<div class="portrait">${art}</div><h2>${title}</h2><p class="dialog-line">${text}</p><button class="wide" onclick="closeModal()">確認</button>`);
-  }
-  function eventModalFromLatest(beforeCount, fallbackTitle = "本丸での出来事") {
-    if (!Array.isArray(G?.logs) || G.logs.length <= beforeCount) return;
-    const latest = G.logs[0];
-    logAsActionFree(latest);
-    const member = G.owned?.find((item) => sword(item.id)?.name === latest.who);
-    showEventModal(member ? `${member.who}からの話` : fallbackTitle, latest.text, member ? sword(member.id).art : "🌸");
-    save();
   }
   function renderJournalWithoutNullAction() {
     old.renderJournal();
@@ -143,16 +126,6 @@
     modalOpen(`<h2>演練部隊を編成</h2><p>最大6振り。選んだ部隊全員が1レベル上がります。</p><div class="roster-select">${rows}</div><p id="training-warning" aria-live="polite">部隊員：${chosen.length}/6</p><button class="wide primary-action" onclick="confirmTraining()">演練を行う</button><button class="wide" onclick="closeModal()">戻る</button>`);
     window.trainingSelection = chosen;
   }
-  function eventTextFor(member, title) {
-    const character = sword(member.id);
-    const dataset = character?.events || [];
-    const event = dataset[(member.timedEvents?.length || 0) % Math.max(dataset.length, 1)];
-    const evTitle = event?.[0] || title;
-    const desc = event?.[1] || `${character.name}が本丸で声をかけてきた。`;
-    const line = event?.[2] || "少し話を聞いてくれるか。";
-    return { character, title: evTitle, text: `${desc}\n\n${character.name}：「${line}」` };
-  }
-
   window.action = function (name) {
     if (name === "休憩" || name === "休息・万屋") return showRestChoices();
     if (name === "鍛刀") return startForge();
@@ -200,32 +173,6 @@
   window.holdForgePower = holdForgePower;
   window.releaseForgePower = releaseForgePower;
   window.stopForgePower = releaseForgePower;
-  window.randomEvent = function (...args) {
-    if (!G || G.turns % 3 !== 0 || !G.owned.length) return old.randomEvent(...args);
-    const before = G.logs.length;
-    if (Math.random() < 0.25) {
-      const member = rand(G.owned);
-      const sw = sword(member.id);
-      const gift = rand([{ key: "coins", amount: 10, label: "小判10" }, { key: "wood", amount: 15, label: "木材15" }, { key: "stone", amount: 15, label: "砥石15" }]);
-      G.resources[gift.key] = (G.resources[gift.key] || 0) + gift.amount;
-      G.logs.unshift({ year: G.year, season: G.season, n: null, who: sw.name, text: `${sw.name}が${gift.label}の差し入れを持ってきた。` });
-      
-    } else old.randomEvent(...args);
-    eventModalFromLatest(before, "本丸での出来事");
-  };
-  window.timedHonmaruEvent = function (...args) {
-    if (!G?.owned?.length) return old.timedHonmaruEvent(...args);
-    const member = rand(G.owned);
-    if (!Array.isArray(member.timedEvents)) member.timedEvents = [];
-    const event = eventTextFor(member, "本丸でのひととき");
-    member.timedEvents.push(member.timedEvents.length);
-    member.aff = clamp(member.aff + 2);
-    member.trust = member.aff;
-    G.logs.unshift({ year: G.year, season: G.season, n: null, who: event.character.name, text: event.text });
-    
-    showEventModal(event.title, event.text, event.character.art);
-    save();
-  };
   window.talkChoice = function (...args) {
     if (G?.penaltySeasonsRemaining > 0) return window.openTalk();
     old.action; // Keep action routing untouched; the existing game-features wrapper owns choice logic.
@@ -270,6 +217,4 @@
     entry(sword(G.adjutant)?.name || "本丸", "近侍と休憩し、疲労が和らいだ。");
     consume(); save(); closeModal(); restConversationAction = true; startTalk(G.adjutant);
   };
-  // Seasonal transition overlay timing is shortened without removing its animation.
-  document.documentElement.classList.add("short-season-transition");
 })();
