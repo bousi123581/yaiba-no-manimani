@@ -136,3 +136,7 @@
 ## 6. 数値・イベントの全体設定
 
 `src/rebuild-config.js` の `eventDelayMs` は自動イベントの最短待機時間（500ミリ秒）、`seasonCutinMs` は季節演出（1800ミリ秒）。`coldChance` は季節ごとの基礎確率（0.018=1.8%）、`coldHealthFactor` は体調低下に伴う確率加算、`coldMaxLifetime` は新規発生の上限（3回）、`coldGapYears` は最短間隔（5年）。風邪は寿命が短い場合など0回で終了することもあります。`coldLoss`, `coldRecovery` はゲーム内体調数値。`eventCooldown` は通常自発イベントの消費行動数の間隔。
+
+## v10.3 の会話差し替え
+既存全12振り・120話題の `talk.topics` を改稿しました。差し替え用の全 `talk` オブジェクトは `TALK_DATA.md` にあります。各話題は2つの初期選択肢を持ち、それぞれ `rounds` の1段階に続く2往復の会話です。元の話題名・解放条件・intro・非talk項目は維持。経路ごとの合計信頼度上昇は+3〜+5。3往復にするには既存のrounds配列へ `{ choices: [...] }` をもう1つ追加します。
+発生可能な `eventRules` が0件の時はその刀の自主会話を発火させません（幼年期の贈り物と複数所持時のグループ交流は別候補）。空のchoices、発生済みonce、未経過cooldownは除外。途中セーブに残った古い候補も安全に見送ります。
