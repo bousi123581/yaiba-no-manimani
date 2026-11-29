@@ -1,6 +1,6 @@
 /* 刃のまにまに v8
-   キャラクター追加: 下の SWORDS 配列に同形式のオブジェクトを追加。
-   会話は talk.topic の配列に話題を追加。各 topic は choices を持ちます。
+   キャラクター追加: character_data.js の SWORDS 配列に追加。
+   会話は talk.topics の配列に話題を追加。各 topic は choices を持ちます。
 */
 const INIT_IDS = ["kashu", "kasen", "mutsuu", "kunihiro", "honey"];
 const serverNames = [

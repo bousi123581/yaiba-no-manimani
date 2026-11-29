@@ -14,6 +14,7 @@
   d.globalFlags=d.globalFlags&&typeof d.globalFlags==="object"?d.globalFlags:{};
   d.destroyed=Array.isArray(d.destroyed)?d.destroyed:[];
   d.eventCounts=d.eventCounts&&typeof d.eventCounts==="object"?d.eventCounts:{};
+  if((d.eventCounts.cold||0)>0&&!Number.isFinite(d.globalFlags.lastColdYear))d.globalFlags.lastColdYear=d.year;
   d.pendingEvents=Array.isArray(d.pendingEvents)?d.pendingEvents:[];
   d.actionCounts=d.actionCounts&&typeof d.actionCounts==="object"?d.actionCounts:{};
   d.white=100-number(d.black,0,0,100);d.black=100-d.white;

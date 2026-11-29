@@ -13,8 +13,6 @@
     renderBattleView: window.renderBattleView,
   };
   let firstForgeInProgress = false;
-  let seasonAdvancePending = false;
-  let advancingSeason = false;
 
   function updateFirstForgeNavigation() {
     const nav = $("nav");
@@ -28,18 +26,6 @@
     document.body.classList.toggle("black-dark", black >= 55 && black < 80);
     document.body.classList.toggle("black-severe", black >= 80);
     document.body.style.setProperty("--blackness", String(black / 100));
-  }
-  function closeSeasonPrompt(html) {
-    return typeof html === "string" && /季節の区切り|次の季節へ進みますか/.test(html) && /advanceSeason\(/.test(html);
-  }
-  function continueSeasonWhenReady() {
-    if (!seasonAdvancePending || advancingSeason || modal) return;
-    seasonAdvancePending = false;
-    advancingSeason = true;
-    setTimeout(() => {
-      try { window.advanceSeason(); }
-      finally { advancingSeason = false; }
-    }, 0);
   }
   function colorBattleLogs() {
     const root = $("battle-log-list");
@@ -79,7 +65,7 @@
       firstForgeInProgress = false;
       updateFirstForgeNavigation();
     }
-    continueSeasonWhenReady();
+
     return result;
   };
   window.render = function (...args) {
@@ -99,15 +85,6 @@
     return result;
   };
 
-  // Turn the old end-of-season confirmation into an automatic transition.
-  window.modalOpen = function (html, ...args) {
-    if (closeSeasonPrompt(html)) {
-      seasonAdvancePending = true;
-      continueSeasonWhenReady();
-      return;
-    }
-    return original.modalOpen(html, ...args);
-  };
   const seasonClick = (event) => {
     const button = event.target?.closest?.("button");
     if (!button || !/季節を進める/.test(button.textContent || "")) return;
