@@ -6,6 +6,10 @@
  function extras(d){
   if(!d)return null;
   d.age=number(d.age,15,5,120);d.year=number(d.year,1,1,120);
+  // 霊力の花・最大行動数は固定。旧セーブの残数は範囲内に保持し、次季で全回復。
+  const rankDef=ranks.find(r=>r.r===d.rank?.r)||ranks.find(r=>r.r==="B");
+  d.rank={...rankDef};d.maxActions=rankDef.acts;d.actions=Math.trunc(number(d.actions,d.maxActions,0,d.maxActions));
+  d.dayAction=Math.trunc(number(d.dayAction,d.maxActions-d.actions,0,d.maxActions));
   d.startAge=number(d.startAge,d.age,5,d.age);
   d.deathAge=number(d.deathAge,lifeAge(d.age),d.age,120);
   d.health=number(d.health,d.deathAge<=30?55:85,0,100);

@@ -12,8 +12,8 @@
   // Capture originals before replacing globals; the previous wrapper accidentally recursed into itself.
   const base = {
     fresh, load, save, render, renderTitle, renderHome, renderActions, renderBook,
-    renderJournal, renderBattleView, renderStatus, action, advanceSeason,
-    talkChoice, doDuty, battleStep, advanceBattle, returnBattle, consume,
+    renderJournal, renderBattleView, renderStatus, action,
+    talkChoice, doDuty, battleStep, advanceBattle, returnBattle,
     entry, resetGame,
   };
   let forgeSession = null;
@@ -134,25 +134,6 @@
     target.condition = conditionFor(target.hp);
     BATTLE.damageApplied = true;
     BATTLE.logs.push(`${sword(target.id).name}が負傷（HP -${damage}）。状態：${target.condition}。`);
-  }
-  function spontaneousTalk() {
-    if (!G?.owned?.length || G.spontaneousEventTurns === G.turns || BATTLE) return;
-    G.spontaneousEventTurns = G.turns;
-    const member = rand(G.owned);
-    const sw = sword(member.id);
-    if (!sw) return;
-    const text = rand([
-      `${sw.name}が本丸での出来事を話しに来た。`,
-      `${sw.name}が近況を聞いてほしいと声をかけてきた。`,
-      `${sw.name}がふとした思い出を語ってくれた。`,
-      `${sw.name}が皆の様子を話しながら、穏やかな時間を過ごした。`,
-    ]);
-    base.entry(sw.name, text);
-    if (G.logs[0]) G.logs[0].n = null;
-    member.aff = clamp(member.aff + 2);
-    member.trust = member.aff;
-    base.save();
-    modalOpen(`<div class="portrait">${sw.art}</div><h2>${sw.name}からの話</h2><p class="dialog-line">${text}</p><p>行動回数を消費せず、信頼度が2上がりました。</p><button class="wide" onclick="closeModal()">聞く</button>`);
   }
   function cleanJournal() {
     const app = $("app");
@@ -364,20 +345,6 @@
     const hint = $("charge-hint");
     if (hint) hint.textContent = "霊力が途切れました。もう一度長押ししてください。";
   };
-  window.consume = (...args) => {
-    normalize(G);
-    const injured = (G?.owned || []).filter((member) => member.hp <= 49);
-    if (injured.length) {
-      const pressure = injured.reduce((sum, member) => sum + (member.hp <= 20 ? 2 : 1), 0);
-      G.black = clamp((G.black || 0) + pressure);
-      base.entry("本丸", `中傷以上の刀剣を手入れせずに過ごし、ブラック本丸ゲージが${pressure}上昇した。`);
-      if (G.logs[0]) G.logs[0].n = null;
-    }
-    const beforeTurns = G?.turns || 0;
-    const result = base.consume(...args);
-    if (G && G.turns !== beforeTurns && G.turns % 2 === 0 && G.spontaneousEventTurns !== G.turns) spontaneousTalk();
-    return result;
-  };
   window.advanceBattle = (...args) => {
     const result = base.advanceBattle(...args);
     if (BATTLE?.status === "戦闘中") BATTLE.damageApplied = false;
@@ -393,35 +360,6 @@
     if (BATTLE && !BATTLE.retreated) progress("sortie");
     if (BATTLE) (BATTLE.party || []).forEach((id) => { const member = owned(id); if (member && member.hp <= 20) member.fatigue = clamp(member.fatigue + 5); });
     return base.returnBattle(...args);
-  };
-  window.advanceSeason = (...args) => {
-    if (!G) return base.advanceSeason(...args);
-    normalize(G);
-    const winterEnd = G.season === "冬";
-    const hadPenalty = G.penaltySeasonsRemaining > 0;
-    let report = "";
-    if (winterEnd) {
-      const complete = G.missions.every((mission) => mission.progress >= mission.target);
-      if (complete) {
-        RESOURCE_KEYS.forEach((key) => { G.resources[key] = (Number(G.resources[key]) || 0) + 50; });
-        report = `年間任務達成。報酬として${RESOURCE_KEYS.map((key) => `${RESOURCE_LABELS[key]}+50`).join("、")}。`;
-        base.entry("本丸", "年間任務をすべて達成。各資源を50ずつ獲得した。");
-      } else {
-        const missed = G.missions.filter((mission) => mission.progress < mission.target).map((mission) => mission.label);
-        RESOURCE_KEYS.forEach((key) => { G.resources[key] = Math.max(0, (Number(G.resources[key]) || 0) - 30); });
-        G.black = clamp((G.black || 0) + 10);
-        G.penaltySeasonsRemaining = 1; G.penaltyActive = true;
-        report = `未達任務：${missed.join("、")}。ペナルティ：各資源-30、ブラック本丸ゲージ+10、次季の会話制限。`;
-        base.entry("本丸", `年間任務未達。各資源を30失い、ブラック本丸ゲージが10上昇。次季は会話制限。未達：${missed.join("、")}`);
-      }
-      G.missionCycle++;
-      G.missions = MISSION_TEMPLATES.map((mission) => ({ ...mission, progress: 0 }));
-    }
-    G.owned.forEach((member) => { member.fatigue = clamp(member.fatigue - 5); });
-    const result = base.advanceSeason(...args);
-    if (!winterEnd && hadPenalty && G.penaltySeasonsRemaining > 0) { G.penaltySeasonsRemaining--; G.penaltyActive = G.penaltySeasonsRemaining > 0; }
-    if (report) modalOpen(`<h2>${report.startsWith("年間任務達成") ? "年間任務達成" : "年間任務の期限"}</h2><p>${report}</p><button class="wide" onclick="closeModal()">確認</button>`);
-    save(); return result;
   };
   // Sticky header holds the collapsible status block at all scroll positions.
   const header = document.querySelector(".top");

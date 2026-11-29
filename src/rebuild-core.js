@@ -16,7 +16,11 @@
  function adj(){return sword(G.adjutant);}
  function queue(event){G.pendingEvents.push(event);}
  function queueMilestones(){for(const o of G.owned){for(const threshold of REBUILD.thresholds){const key="milestone:"+o.id+":"+threshold;if(o.aff>=threshold&&!o.milestones.includes(threshold)&&!G.pendingEvents.some(e=>e.key===key)){queue({kind:"milestone",key,id:o.id,threshold});}}}}
- function chooseMember(){const all=G.owned;const weights=all.map(o=>1+o.aff/30+(o.id===G.adjutant?1:0)+(o.id===G.initialSword||o.id===G.initialForge?2:0)-(o.fatigue/100)-(G.globalFlags.lastEventMember===o.id?0.8:0));let n=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<all.length;i++){n-=weights[i];if(n<=0)return all[i];}return all[0];}
+ // 発生できる選択肢を持つルールだけを抽選。クールダウンは保存済みの行動数で判定。
+ function validChoices(choices){return Array.isArray(choices)?choices.filter(x=>x&&typeof x.label==="string"&&x.label.trim()):[];}
+ function eligibleRules(o){const d=REBUILD_CHARACTERS[o.id];return (Array.isArray(d?.eventRules)?d.eventRules:[]).filter(r=>{if(!r||!validChoices(r.choices).length)return false;const n=o.flags?.[r.id];return r.repeat==="once"?!n:r.repeat==="cooldown"?!n||G.turns-n.turn>=r.cooldown:true;});}
+ function eventKinds(o){const result=[];if(eligibleRules(o).length||G.age<=10)result.push("talk","autonomous");if(G.owned.length>=2)result.push("group");return result;}
+ function chooseMember(all){const weights=all.map(o=>1+o.aff/30+(o.id===G.adjutant?1:0)+(o.id===G.initialSword||o.id===G.initialForge?2:0)-(o.fatigue/100)-(G.globalFlags.lastEventMember===o.id?0.8:0));let n=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<all.length;i++){n-=weights[i];if(n<=0)return all[i];}return all[0];}
  function scheduleAction(){
   if(!G||G.phase!=="home")return;
   queueMilestones();
@@ -24,9 +28,8 @@
   if(G.owned.length&&elapsed>=REBUILD.eventCooldown){
    const due=G.globalFlags.lastFreeYear!==G.year;
    if(due||Math.random()<REBUILD.eventChance){
-    const o=chooseMember();let kind=pick(["talk","autonomous","group"]);
-    if(kind==="group"&&G.owned.length<2)kind="talk";
-    queue({kind,id:o.id});G.globalFlags.lastEventMember=o.id;G.globalFlags.lastFreeYear=G.year;G.globalFlags.lastFreeTurn=G.turns;
+    const candidates=G.owned.filter(o=>eventKinds(o).length);
+    if(candidates.length){const o=chooseMember(candidates),kind=pick(eventKinds(o));queue({kind,id:o.id});G.globalFlags.lastEventMember=o.id;G.globalFlags.lastFreeYear=G.year;G.globalFlags.lastFreeTurn=G.turns;}
    }
   }
   const chance=(REBUILD.assaultChance[G.rank?.r]||.01)*(1+Math.min(G.year,80)/50)*(1+G.black/100);
@@ -34,12 +37,12 @@
  }
  // 行動を一度だけ消費。季節進行とイベントは操作完了後に処理する。
  window.consume=()=>{
-  if(!G||G.actions<=0)return;
+  if(!G||G.phase!=="home"||G.actions<=0||locked())return;
   G.actions--;G.dayAction++;G.turns++;const category=G.globalFlags.actionCategory||"会話";G.actionCounts[category]=(G.actionCounts[category]||0)+1;delete G.globalFlags.actionCategory;
   for(const o of G.owned){if(o.hp<75||o.fatigue>=70){o.aff=clamp(o.aff-1);o.trust=o.aff;mood(-1);}}
   scheduleAction();save();deferEvents();
  };
- window.randomEvent=()=>{};window.timedHonmaruEvent=()=>{};
+ // 自動イベントの入口は consume / advanceSeason / drain のみ。
  function drain(){
   if(!ready())return;
   if(Date.now()<Math.max(eventAfter,seasonUntil)){scheduleDrain();return;}
@@ -75,8 +78,8 @@
  };
  window.restoreOriginalSave=()=>{const raw=localStorage.getItem(REBUILD.saveKey+"_backup_v10")||localStorage.getItem(REBUILD.saveKey+"_backup_v9");if(!raw)return alert("退避された旧セーブはありません。");if(!confirm("現在のセーブを置き換えますか？"))return;localStorage.setItem(REBUILD.saveKey,raw);continueGame();};
  // 辞令を受け取るまでは新規ゲームを下書き扱いにする。AIテストで旧セーブを上書きしない。
- window.newStart=()=>{eventAfter=seasonUntil=0;G=fresh();BATTLE=null;TALK_TARGET=null;view="profile";render();scrollTop();};
- window.cancelAppointment=()=>{eventAfter=seasonUntil=0;G=null;BATTLE=null;TALK_TARGET=null;view="title";$("modal").hidden=true;modal=null;render();scrollTop();};
+ window.newStart=()=>{if(timer!==null)clearTimeout(timer);timer=null;eventAfter=seasonUntil=0;G=fresh();BATTLE=null;TALK_TARGET=null;view="profile";render();scrollTop();};
+ window.cancelAppointment=()=>{if(timer!==null)clearTimeout(timer);timer=null;eventAfter=seasonUntil=0;G=null;BATTLE=null;TALK_TARGET=null;view="title";$("modal").hidden=true;modal=null;render();scrollTop();};
  window.renderProfile=()=>{$("app").innerHTML=`<section class="paper hero"><h2>審神者就任の儀</h2><p>時の政府から辞令が届いた。</p><p>サーバー：${text(G.server)}／霊力：${text(G.rank.flower)}(${text(G.rank.r)})</p><p>年齢：${G.age}歳／就任理由：${text(G.reason)}</p><label for="san-name">審神者名</label><input id="san-name" maxlength="24" value="${text(G.sanName)}" placeholder="名前を入力"><button class="wide" onclick="acceptAppointment()">辞令を受け取る</button><button class="wide" onclick="cancelAppointment()">タイトルに戻る</button></section>`;};
  window.acceptAppointment=()=>{if(!G||G.phase!=="profile"||view!=="profile")return;const name=$("san-name").value.trim();if(!name)return alert("審神者名を入力してください。");
   // テスト名は公開コード上の合図であり、認証ではない。Workerの認証・制限は通常通り。
@@ -99,10 +102,10 @@
  function images(scope){scope?.querySelectorAll(".portrait,.forge-sword").forEach(el=>{if(!el.querySelector("img")){const host=el.closest("section")||scope;const c=SWORDS.find(c=>host?.textContent?.includes(c.name)||scope?.textContent?.includes(c.name));el.innerHTML=characterImage(c?.id||TALK_TARGET||G?.adjutant);}});}
  window.modalOpen=(html,...args)=>{if(/季節の区切り|行動回数が尽きた/.test(html)&&/advanceSeason\(/.test(html)){deferEvents();return;}const result=old.modalOpen(html,...args);images($("modal-content"));if(/顕現/.test(html))petals();return result;};
  window.renderStatus=()=>{if(!G)return;const r=G.resources||{},calm=100-clamp(G.black||0);const status=$("status");status.className="status"+(folded?" folded":"");
-  status.innerHTML=`<div class="statgrid"><div class="stat"><span>審神者</span><b>${text(G.sanName||"未設定")}</b></div><div class="stat"><span>年齢・就任</span><b>${G.age}歳／${G.year}年目</b></div><div class="stat"><span>霊力・レベル</span><b>${text(G.rank?.r||"-")}／Lv.${G.level}</b></div><div class="stat"><span>行動回数</span><b>${G.actions} / ${G.maxActions}</b></div><div class="stat"><span>体調</span><b>${G.health} / 100</b></div><div class="stat"><span>近侍</span><b>${text(adj()?.name||"未設定")}</b></div><div class="stat resource-stat"><span>資源</span><div class="status-resources">${[["木","wood"],["石","stone"],["炭","coal"],["鉄","iron"],["小判","coins"]].map(([label,k])=>`<b>${label} ${r[k]??0}</b>`).join("")}</div></div><div class="stat calm-stat"><div class="calm-caption"><span>穏やかさ</span><b>${calm}%</b></div><div class="calm-track"><span style="width:${calm}%"></span></div><small>ブラック本丸 ${100-calm}%</small></div></div>`;
+  status.innerHTML=`<div class="statgrid"><div class="stat"><span>審神者</span><b>${text(G.sanName||"未設定")}</b></div><div class="stat"><span>年齢・就任</span><b>${G.age}歳／${G.year}年目</b></div><div class="stat"><span>霊力・レベル</span><b>${text(G.rank?.flower||"不明")}(${text(G.rank?.r||"-")})／審神者Lv.${G.level}</b></div><div class="stat"><span>行動回数（今季）</span><b>${G.actions} / ${G.maxActions}</b></div><div class="stat"><span>体調</span><b>${G.health} / 100</b></div><div class="stat"><span>近侍</span><b>${text(adj()?.name||"未設定")}</b></div><div class="stat resource-stat"><span>資源</span><div class="status-resources">${[["木","wood"],["石","stone"],["炭","coal"],["鉄","iron"],["小判","coins"]].map(([label,k])=>`<b>${label} ${r[k]??0}</b>`).join("")}</div></div><div class="stat calm-stat"><div class="calm-caption"><span>穏やかさ</span><b>${calm}%</b></div><div class="calm-track"><span style="width:${calm}%"></span></div><small>ブラック本丸 ${100-calm}%</small></div></div>`;
  };
  $("fold").onclick=()=>{folded=!folded;renderStatus();$("fold").setAttribute("aria-expanded",String(!folded));};
- window.renderHome=()=>{old.renderHome();images($("app"));const hero=$("app").querySelector(".hero h2");if(hero)hero.textContent=`${G.year}年目・${G.season}`;
+ window.renderHome=()=>{old.renderHome();images($("app"));const hero=$("app").querySelector(".hero h2");if(hero){hero.textContent=`${G.year}年目・${G.season}`;hero.classList.add("honmaru-season");hero.dataset.season=G.season;}
   $("app").insertAdjacentHTML("beforeend",G.sanName?'':'<button class="wide" onclick="setMigratedName()">審神者名を登録</button>');};
  window.setMigratedName=()=>{modalOpen('<h2>審神者名</h2><input id="migrated-name" maxlength="24"><button onclick="saveMigratedName()">登録</button><button onclick="closeModal()">戻る</button>');};
  window.saveMigratedName=()=>{const n=$("migrated-name").value.trim();if(!n)return;G.sanName=n;save();closeModal();};
@@ -110,7 +113,7 @@
  window.renderJournal=()=>{$("app").innerHTML=`<h2>本丸日誌</h2>${G.logs.map(l=>`<section class="paper"><div class="muted">${l.year}年目 ${text(l.season)} ${l.n==null?"":`行動${l.n}回目 / `}${text(l.who)} ${text(l.category||"")}</div><div class="log">${text(l.text)}</div></section>`).join("")||"<p>日誌はまだ白紙です。</p>"}<button class="wide" onclick="setView('home')">本丸へ戻る</button>`;};
  window.renderBook=()=>{old.renderBook();images($("app"));if(G.destroyed.length)$("app").insertAdjacentHTML("beforeend",`<section class="paper"><h3>破壊記録</h3>${G.destroyed.map(o=>`<p>${text(o.name)}：${o.year}年目 ${text(o.season)}／${text(o.cause)}</p>`).join("")}</section>`);};
  window.advanceSeason=()=>{
-  if(!G||G.phase!=="home"||BATTLE||G.globalFlags.currentEvent||!$("modal").hidden||Date.now()<Math.max(eventAfter,seasonUntil))return;
+  if(!G||G.phase!=="home"||BATTLE||G.actions>0||G.globalFlags.currentEvent||!$("modal").hidden||Date.now()<Math.max(eventAfter,seasonUntil))return;
   if(G.pendingEvents.length){scheduleDrain();return;}
   const previous=G.season;G.season=seasons[(seasons.indexOf(previous)+1)%4];G.seasonSteps++;
   G.actions=G.maxActions;G.dayAction=0;
@@ -141,7 +144,7 @@
  };
  // イベント開始時に選択内容・表示段階を保存。再読み込み時の二重加算を防ぐ。
  function prepare(e){
-  if(e.prepared)return;
+  if(e.prepared)return true;
   const o=owned(e.id), c=sword(e.id)||adj(), name=c?.name||"本丸";e.prepared=true;e.name=name;
   if(e.kind==="cold"){
    G.health=clamp(G.health-REBUILD.coldLoss);count("cold");G.globalFlags.lastColdYear=G.year;log("本丸","審神者が風邪をひいた。","風邪");e.stage="intro";e.care=0;
@@ -153,32 +156,41 @@
    const d=REBUILD_CHARACTERS[o.id];e.title="本丸でのひととき";e.description="";e.line=c.lines.normal;
    if(e.kind==="group"){
     const all=G.owned.filter(x=>x.id!==o.id),same=all.filter(x=>REBUILD_CHARACTERS[x.id].groups.some(g=>d.groups.includes(g)));const other=pick(same.length&&Math.random()<.85?same:all);
+    if(!other)return false;
     if(other){e.other=other.id;e.title="刀剣同士の交流";e.description=`${name}と${sword(other.id).name}が話している。`;e.otherLine=sword(other.id).lines.duty;}
     e.choices=[{label:"会話に加わる",reply:c.lines.duty,aff:3},{label:"見守る",reply:c.lines.normal,aff:0}];
    }else{
-    const rules=d.eventRules.filter(r=>{const n=o.flags[r.id];return r.repeat==="once"?!n:r.repeat==="cooldown"?!n||G.turns-n.turn>=r.cooldown:true;});
-    const r=pick(rules)||d.eventRules.find(x=>x.repeat==="repeat");if(r){e.rule=r.id;e.title=r.title;e.description=r.description;e.line=r.line;e.choices=r.choices.map((x,i)=>({...x,reply:x.reply||d.choiceResponses?.[i]||c.lines.normal}));const old=o.flags[r.id];o.flags[r.id]={turn:G.turns,count:(old?.count||0)+1};}
+    const r=pick(eligibleRules(o));if(!r&&G.age>10)return false;
+    if(r){e.rule=r.id;e.title=r.title;e.description=r.description;e.line=r.line;e.choices=validChoices(r.choices).map((x,i)=>({...x,aff:Number.isFinite(x.aff)?x.aff:0,reply:x.reply||d.choiceResponses?.[i]||c.lines.normal}));const old=o.flags[r.id];o.flags[r.id]={turn:G.turns,count:(old?.count||0)+1};}
     if(G.age<=10){e.description+=` ${name}は${d.childGift}を用意してくれた。`;e.choices=[{label:"お礼を言って受け取る",reply:c.lines.normal,aff:4},{label:"皆と分ける",reply:c.lines.duty,aff:3}];}
     if(e.kind==="autonomous"&&o.id==="tsuru"&&G.age>10){e.title="庭の小さな仕掛け";e.description="鶴丸が庭で驚きの仕掛けを準備している。";e.choices=[{label:"声をかける",reply:"おっと、気づいたか。",aff:5},{label:"初期刀に相談する",reply:"次は皆が楽しめる形にしよう。",aff:0}];}
    }
    count(e.kind+":"+o.id);log(name,e.description||e.line,e.kind==="group"?"刀剣交流":e.kind==="autonomous"?"自主アクション":"会話");
-  }save();
+  }save();return true;
  }
+ function skipEvent(){delete G.globalFlags.currentEvent;save();scheduleDrain();}
  function displayEvent(e){
   const o=owned(e.id),c=sword(e.id)||adj();
+  if(!["assault","cold","anniversary","growth","milestone","talk","autonomous","group"].includes(e.kind)){skipEvent();return;}
   if(["talk","autonomous","group","milestone"].includes(e.kind)&&!o){delete G.globalFlags.currentEvent;save();scheduleDrain();return;}
-  prepare(e);const name=e.name||"本丸";
+  if(!prepare(e)){skipEvent();return;}const name=e.name||"本丸";
   if(e.kind==="assault"){renderAssault(e);return;}
   if(e.kind==="cold"){
    if(G.health<=0){finishLife("体調の変化により任期を終えた。");return;}
    renderCold(e);return;
   }
   if(e.kind==="anniversary"||e.kind==="growth"){modalOpen(`<h2>就任の記念</h2><p>${text(name)}「${text(e.line)}」</p><button onclick="closeModal()">確認</button>`);return;}
-  if(e.kind==="milestone"){if(o.milestones.includes(e.threshold)){delete G.globalFlags.currentEvent;save();scheduleDrain();return;}showAffinityEvent(c,o,REBUILD.thresholds.indexOf(e.threshold));return;}
+  if(e.kind==="milestone"){if(!REBUILD.thresholds.includes(e.threshold)||o.milestones.includes(e.threshold)){delete G.globalFlags.currentEvent;save();scheduleDrain();return;}showAffinityEvent(c,o,REBUILD.thresholds.indexOf(e.threshold));return;}
+  if(e.stage==="followup"){
+   const round=e.rounds?.[e.roundIndex||0];
+   if(round&&Array.isArray(round.choices))round.choices=round.choices.filter(x=>x&&typeof x.text==="string"&&x.text.trim());
+   if(!round?.choices?.length){e.stage="result";save();}
+  }
   if(e.stage==="result"||e.stage==="followup"){
    const history=e.historyChoices||[{text:e.selected,reply:e.reply}];const round=e.rounds?.[e.roundIndex||0];
    modalOpen(`<h2>${text(e.title)}</h2>${history.map(x=>`<p>『${text(x.text)}』</p><p>${text(name)}「${text(x.reply)}」</p>`).join("")}${e.stage==="followup"&&round?.choices?.length?round.choices.map((x,i)=>`<button onclick="nextFreeDialogue(${i})">${text(x.text)}</button>`).join(""):'<button onclick="closeModal()">本丸へ戻る</button>'}`);return;}
 
+  if(!validChoices(e.choices).length){skipEvent();return;}e.choices=validChoices(e.choices);
   modalOpen(`<h2>${text(e.title)}</h2><p>${text(e.description)}</p><p>${text(name)}「${text(e.line)}」</p>${e.other?`<p>${text(sword(e.other)?.name)}「${text(e.otherLine)}」</p>`:""}<div class="choice">${(e.choices||[]).map((x,i)=>`<button onclick="answerFreeEvent(${i})">${text(x.label)}</button>`).join("")}</div>`);
  }
  window.answerFreeEvent=i=>{const e=G.globalFlags.currentEvent,x=e?.choices?.[i];if(!x||e.stage==="result"||e.stage==="followup")return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+x.aff);o.trust=o.aff;}if(e.other&&x.aff>0){const other=owned(e.other);if(other){other.aff=clamp(other.aff+2);other.trust=other.aff;}}e.selected=x.label;e.reply=x.reply;e.historyChoices=[{text:x.label,reply:x.reply}];e.rounds=Array.isArray(x.rounds)?x.rounds:[];e.roundIndex=0;e.stage=e.rounds[0]?.choices?.length?"followup":"result";log(e.name,`『${x.label}』 ${x.reply}`,"会話");queueMilestones();save();displayEvent(e);};
@@ -211,7 +223,7 @@
  window.finishMilestone=(id,t)=>{const o=owned(id);if(o&&!o.milestones.includes(t))o.milestones.push(t);G.pendingEvents=G.pendingEvents.filter(e=>!(e.kind==="milestone"&&e.id===id&&e.threshold===t));log(sword(id).name,`信頼度${t}の節目を迎えた。`,"信頼突破");save();closeModal();};
  const common=[{title:"今日の本丸",choices:[{text:"最近の様子を聞く",reply:"皆、それぞれの務めを果たしているよ。",aff:3}]},{title:"季節の話",choices:[{text:"季節を楽しもう",reply:"季節ごとの景色を大切にしたいね。",aff:3}]}];
  function topics(c,o){const own=REBUILD_CHARACTERS[c.id].topics.filter((t,i)=>o.aff>=(t.minTrust??(i<3?0:REBUILD.topicThresholds[Math.min(2,Math.floor((i-3)/3))])));const duty=c.id===G.adjutant?[{title:"今日の務め",choices:[{text:"予定を確認する",reply:c.lines.duty,aff:3}]},{title:"皆の様子",choices:[{text:"報告を聞く",reply:c.lines.normal,aff:3}]}]:[];return [...common,...own,...duty];}
- window.openTalk=()=>{const id=TALK_TARGET||G.adjutant,c=sword(id),o=owned(id);if(!c||!o)return;
+ window.openTalk=()=>{if(!G||locked())return;const id=TALK_TARGET||G.adjutant,c=sword(id),o=owned(id);if(!c||!o)return;
   if((G.actions<=0&&!G.globalFlags.restTalkCredit)||G.penaltySeasonsRemaining>0){modalOpen('<h2>今は話せません</h2><button onclick="closeModal()">戻る</button>');return;}
   TALK_TARGET=id;const list=topics(c,o);modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><p>${text(c.name)}「${text(c.talk.intro)}」</p><div class="choice">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}</button>`).join("")}</div>${o.aff>=100?`<button onclick="openAIConversation('${id}')">AI自由会話</button>`:""}<button onclick="closeModal()">戻る</button>`);};
  window.talkTopic=i=>{const c=sword(TALK_TARGET),o=owned(TALK_TARGET),t=c&&o?topics(c,o)[i]:null;if(!t)return;

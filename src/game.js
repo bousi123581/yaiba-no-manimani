@@ -487,12 +487,6 @@ function affinityChoice(id, threshold, choice) {
     `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p>${replies[choice]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
   );
 }
-function timedHonmaruEvent() {
-  if (!G || !Array.isArray(G.owned) || !G.owned.length) return;
-  let o = rand(G.owned),
-    s = sword(o.id);
-  personalTimedEvent(o, s);
-}
 function timedChoice(id, i, title) {
   let o = owned(id),
     s = sword(id);
@@ -538,20 +532,6 @@ function action(name) {
   }
   consume();
   setView("journal");
-  randomEvent();
-}
-function consume() {
-  G.actions--;
-  G.dayAction++;
-  G.turns++;
-  if (G.turns % 3 === 0) randomEvent();
-  if (G.turns > 0 && G.turns % 6 === 0 && G.actions > 0) timedHonmaruEvent();
-  if (G.actions <= 0) {
-    G.actions = 0;
-    modalOpen(
-      `<h2>季節の区切り</h2><p>今日の務めを終えました。次の季節へ進みますか？</p><button class="wide" onclick="advanceSeason()">季節を進める</button>`,
-    );
-  }
 }
 function rest() {
   let o = owned(G.adjutant);
@@ -564,9 +544,7 @@ function rest() {
     sword(G.adjutant).name,
     "休息を取り、近侍と語らう時間を持った。疲労が和らぎ、信頼度が上がった。",
   );
-  G.actions--;
-  G.dayAction++;
-  G.turns++;
+  consume();
   save();
   setView("home");
   openTalk();
@@ -675,42 +653,6 @@ function battleResolve(risky) {
   consume();
   save();
   setView("journal");
-}
-function randomEvent() {
-  if (G.turns % 3 !== 0) return;
-  let who = rand(G.owned),
-    s = sword(who.id);
-  if (!s) return;
-  let msg = rand([
-    "廊下で短い笑い声が聞こえた。皆の気持ちが少しほぐれた。",
-    "庭の手入れについて、刀たちが自然と相談していた。",
-    "食堂に小さな差し入れが置かれ、穏やかな空気が広がった。",
-  ]);
-  who.aff = clamp(who.aff + 2);
-  entry(s.name, msg);
-  G.black = clamp(G.black - 1);
-}
-function advanceSeason() {
-  let prev = G.season;
-  G.season = seasons[(seasons.indexOf(G.season) + 1) % 4];
-  G.actions = G.maxActions;
-  G.dayAction = 0;
-  if (prev === "冬") {
-    G.age += 2;
-    G.year += 2;
-    if (G.age > 30) {
-      G.rank.acts = Math.max(2, G.rank.acts - 1);
-      G.maxActions = Math.max(2, G.maxActions - 1);
-    }
-  }
-  save();
-  closeModal();
-  render();
-  let ov = document.createElement("div");
-  ov.className = "season-overlay";
-  ov.textContent = seasonEmoji[G.season] + " " + G.season;
-  document.body.append(ov);
-  setTimeout(() => ov.remove(), 1800);
 }
 function showEndings() {
   let ending =
@@ -1202,29 +1144,6 @@ function affinityChoice(id, threshold, choice) {
     `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p>${replies[choice]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
   );
 }
-function advanceSeason() {
-  let prev = G.season;
-  G.season = seasons[(seasons.indexOf(G.season) + 1) % 4];
-  G.actions = G.maxActions;
-  G.dayAction = 0;
-  if (prev === "冬") {
-    G.age += 2;
-    G.year += 2;
-    if (G.age > 30) {
-      G.rank.acts = Math.max(2, G.rank.acts - 1);
-      G.maxActions = Math.max(2, G.maxActions - 1);
-    }
-  }
-  save();
-  closeModal();
-  render();
-  let ov = document.createElement("div");
-  ov.className = "season-overlay";
-  ov.textContent = seasonEmoji[G.season] + " " + G.season;
-  document.body.append(ov);
-  setTimeout(() => ov.remove(), 1800);
-}
-
 // v8.1: 行動消費の重複防止、特殊会話、進軍中セーブ
 function action(name) {
   if (G.actions <= 0) {

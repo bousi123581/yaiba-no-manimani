@@ -5,9 +5,6 @@
     render: window.render,
     renderStatus: window.renderStatus,
     save: window.save,
-    advanceSeason: window.advanceSeason,
-    consume: window.consume,
-    modalOpen: window.modalOpen,
     closeModal: window.closeModal,
     advanceBattle: window.advanceBattle,
     renderBattleView: window.renderBattleView,
@@ -84,15 +81,6 @@
     updateBlackHonmaruTheme();
     return result;
   };
-
-  const seasonClick = (event) => {
-    const button = event.target?.closest?.("button");
-    if (!button || !/季節を進める/.test(button.textContent || "")) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    window.advanceSeason();
-  };
-  document.addEventListener("click", seasonClick, true);
 
   // Add a short, participant-specific expedition beat once per map node.
   window.advanceBattle = function (...args) {
