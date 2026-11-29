@@ -121,6 +121,7 @@
   function holdForge(event) {
     if (!forge || forge.phase !== "power" || forge.holdTimer) return;
     event?.preventDefault?.();
+    if(event?.pointerId!=null)event.currentTarget?.setPointerCapture?.(event.pointerId);
     forge.holdStart = Date.now();
     $("forge-hold")?.classList.add("charging");
     forge.holdTimer = setInterval(() => {
