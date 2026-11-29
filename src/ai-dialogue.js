@@ -2,6 +2,14 @@
 (() => {
  const key="hanomanimani_ai_endpoint";
  const tokenKey="hanomanimani_ai_access";
+ const tokenEndpointKey="hanomanimani_ai_access_endpoint";
+ // 一元化：本番・開発テスト・接続確認とも、コード指定が優先。空欄の時のみ開発者の保存先を使用。
+ // トークンは発行先URLに結び付ける。別のURLへ古い秘密値を送信しない。
+ function httpsEndpoint(value){try{const u=new URL(String(value||"").trim());return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash?u.href:"";}catch{return "";}}
+ function resolveEndpoint(candidate){const fixed=String(REBUILD.aiEndpoint||"").trim();return httpsEndpoint(fixed|| (candidate===undefined?localStorage.getItem(key):candidate));}
+ function connection(){const endpoint=resolveEndpoint();return {endpoint,token:endpoint&&sessionStorage.getItem(tokenEndpointKey)===endpoint?sessionStorage.getItem(tokenKey)||"":""};}
+ function formConnection(){return {endpoint:resolveEndpoint($("ai-endpoint")?.value),token:$("ai-access")?.value.trim()||""};}
+
  // テストセッションはメモリ内だけ。ゲーム状態・日誌・行動回数には書き込まない。
  let testSession=null;
  const normalClose=window.closeModal;
@@ -30,7 +38,7 @@
  window.sendAITestConversation=async()=>{
   const session=testSession;if(!session||session.stage!=="conversation"||session.busy)return;
   const c=REBUILD_CHARACTERS[session.id],message=$("ai-message")?.value.trim();if(!message)return;
-  const endpoint=localStorage.getItem(key)||REBUILD.aiEndpoint,token=sessionStorage.getItem(tokenKey);session.draft=message;
+  const {endpoint,token}=connection();session.draft=message;
   if(!endpoint||!token){session.notice="AI接続設定を入力してください。";showTestConversation();return;}
   session.busy=true;const request=++session.request,button=$("ai-send");button.disabled=true;button.textContent="通信中…";
   try{
@@ -43,16 +51,16 @@
   finally{session.busy=false;}
  };
 
- window.openAISettings=()=>{if(!testSession)return;if(testSession){if(testSession.stage==="conversation")testSession.draft=$("ai-message")?.value||"";testSession.stage="settings";testSession.request++;}modalOpen(`<h2>AI会話の接続設定</h2><p>AIは任意です。外部サービスへ入力・人物設定・関連記録を送信します。個人情報を入力しないでください。</p><label>Worker URL</label><input class="ai-config" id="ai-endpoint" type="url" value="${safeText(REBUILD.aiEndpoint||localStorage.getItem(key)||"")}" placeholder="https://..."><label>接続用トークン（APIキーではありません）</label><input class="ai-config" id="ai-access" type="password" value="${safeText(sessionStorage.getItem(tokenKey)||"")}"><button onclick="saveAISettings()">設定を保存</button><button onclick="testAIConnection()">接続確認（AI応答なし）</button><button onclick="showAIDemo()">無料の表示サンプル</button><button onclick="clearAISettings()">設定を消去</button><button onclick="returnAISettings()">${testSession?"テスト会話に戻る":"戻る"}</button>`);};
+ window.openAISettings=()=>{if(!testSession)return;if(testSession){if(testSession.stage==="conversation")testSession.draft=$("ai-message")?.value||"";testSession.stage="settings";testSession.request++;}modalOpen(`<h2>AI会話の接続設定</h2><p>AIは任意です。外部サービスへ入力・人物設定・関連記録を送信します。個人情報を入力しないでください。</p><label>Worker URL（コード指定時は固定）</label><input class="ai-config" id="ai-endpoint" type="url" value="${safeText(resolveEndpoint())}" ${REBUILD.aiEndpoint?"readonly":""} placeholder="https://..."><label>接続用トークン（APIキーではありません）</label><input class="ai-config" id="ai-access" type="password" value="${safeText(connection().token)}"><button onclick="saveAISettings()">設定を保存</button><button onclick="testAIConnection()">接続確認（AI応答なし）</button><button onclick="showAIDemo()">無料の表示サンプル</button><button onclick="clearAISettings()">設定を消去</button><button onclick="returnAISettings()">${testSession?"テスト会話に戻る":"戻る"}</button>`);};
  window.returnAISettings=returnFromSettings;
- window.saveAISettings=()=>{if(!testSession)return;try{const url=new URL($("ai-endpoint").value.trim());if(url.protocol!=="https:")throw Error();localStorage.setItem(key,url.href);sessionStorage.setItem(tokenKey,$("ai-access").value);returnFromSettings();}catch{alert("HTTPSのWorker URLを入力してください。");}};
+ window.saveAISettings=()=>{if(!testSession)return;try{const {endpoint,token}=formConnection();if(!endpoint)throw Error();if(!REBUILD.aiEndpoint)localStorage.setItem(key,endpoint);sessionStorage.setItem(tokenKey,token);sessionStorage.setItem(tokenEndpointKey,endpoint);returnFromSettings();}catch{alert("HTTPSのWorker URLを設定してください。コード内のURLがある場合はその値を確認してください。");}};
  window.showAIDemo=()=>testSession&&modalOpen('<h2>AI会話の表示サンプル</h2><p>通信なし・固定例文（AI生成ではありません）</p><p>『季節の景色について教えて』</p><p>近侍「季節の移ろいを、日誌にも残しておこう。」</p><button onclick="openAISettings()">設定に戻る</button>');
- window.testAIConnection=async()=>{if(!testSession)return;const endpoint=$("ai-endpoint")?.value.trim(),token=$("ai-access")?.value;try{if(new URL(endpoint).protocol!=="https:"||!token)throw Error("設定が必要");const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({test:true}),signal:AbortSignal.timeout(15000)});const d=await r.json();alert(r.ok&&d.ready?"Workerの接続・設定確認に成功しました（実AI応答は未確認）。":"接続エラー：HTTP "+r.status);}catch{alert("接続できません。URL・トークン・Worker設定を確認してください。");}};
- window.clearAISettings=()=>{if(!testSession)return;localStorage.removeItem(key);sessionStorage.removeItem(tokenKey);returnFromSettings();};
+ window.testAIConnection=async()=>{if(!testSession)return;const {endpoint,token}=formConnection();try{if(!endpoint||!token)throw Error("設定が必要");const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({test:true}),signal:AbortSignal.timeout(15000)});const d=await r.json();alert(r.ok&&d.ready?"Workerの接続・設定確認に成功しました（実AI応答は未確認）。":"接続エラー：HTTP "+r.status);}catch{alert("接続できません。URL・トークン・Worker設定を確認してください。");}};
+ window.clearAISettings=()=>{if(!testSession)return;localStorage.removeItem(key);sessionStorage.removeItem(tokenKey);sessionStorage.removeItem(tokenEndpointKey);returnFromSettings();};
  window.openAIConversation=(id,final=false)=>{const c=REBUILD_CHARACTERS[id],o=owned(id);if(!c||(!final&&(!o||o.aff<100||G.actions<=0)))return;
   modalOpen(`<h2>${safeText(c.name)}との${final?"最後の":"自由"}会話</h2><p>入力と関係する日誌を外部AIへ送信します。個人情報は含めないでください。</p><textarea id="ai-message" maxlength="1000" rows="4" placeholder="ゲーム内で話したいこと"></textarea><button id="ai-send" onclick="sendAIConversation('${id}',${final})">同意して送信</button><button onclick="closeModal()">戻る</button>`);};
  window.sendAIConversation=async(id,final)=>{const c=REBUILD_CHARACTERS[id],o=owned(id),message=$("ai-message")?.value.trim();if(!message||!c||(!final&&(!o||o.aff<100||G.actions<=0)))return;
-  const endpoint=REBUILD.aiEndpoint||localStorage.getItem(key),token=sessionStorage.getItem(tokenKey);if(!endpoint||!token){alert("現在AI会話は利用できません。通常の会話をご利用ください。");return;}
+  const {endpoint,token}=connection();if(!endpoint||!token){alert("現在AI会話は利用できません。通常の会話をご利用ください。");return;}
   const game=G;const button=$("ai-send");button.disabled=true;button.textContent="通信中…";
   try{const context=G.logs.filter(x=>x.who===c.name).slice(0,6).map(x=>String(x.text).slice(0,240));
    const data=await requestAI(c,message,context,final,endpoint,token);const reply=data.reply;if(G!==game||button.isConnected===false||$("modal").hidden||G.globalFlags.currentEvent||(!final&&(!owned(id)||G.phase!=="home"||G.actions<=0)))return;

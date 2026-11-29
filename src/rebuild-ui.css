@@ -40,3 +40,42 @@ body #app .hero h2.honmaru-season[data-season="春"]{background:#f9e8ed;color:#6
 body #app .hero h2.honmaru-season[data-season="夏"]{background:#e5f2e3;color:#24513a}
 body #app .hero h2.honmaru-season[data-season="秋"]{background:#f7ead8;color:#714528}
 body #app .hero h2.honmaru-season[data-season="冬"]{background:#e7edf3;color:#29445c}
+/* v10.4: 季節カード全体。暗い本丸でも季節カード内は文字の視認性を保つ。 */
+body #app .hero.honmaru-season-panel[data-season="春"]{--season-bg:#f9e8ed;--season-fg:#623648}
+body #app .hero.honmaru-season-panel[data-season="夏"]{--season-bg:#e5f2e3;--season-fg:#24513a}
+body #app .hero.honmaru-season-panel[data-season="秋"]{--season-bg:#f7ead8;--season-fg:#714528}
+body #app .hero.honmaru-season-panel[data-season="冬"]{--season-bg:#e7edf3;--season-fg:#29445c}
+body #app .hero.honmaru-season-panel{background:var(--season-bg)!important;color:var(--season-fg)!important;border-color:var(--season-fg)!important}
+body #app .hero.honmaru-season-panel h2.honmaru-season,body #app .hero.honmaru-season-panel p,body #app .hero.honmaru-season-panel .muted{background:transparent!important;color:var(--season-fg)!important;border:0;}
+body #app .hero.honmaru-season-panel h2.honmaru-season{padding:.2em 0;margin-bottom:.65em}
+.action-comment{background:var(--panel);border:1px solid var(--line);border-left:3px solid #ad946d;padding:.85rem 1rem;border-radius:8px;margin:12px 0;line-height:1.65}
+.action-comment span,.speaker,.dialog-prompt,.event-kicker{font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.action-comment p{margin:.35rem 0 0}
+/* 選択肢と会話履歴を分ける。ボタンの横幅とタップ領域を確保。 */
+#modal-content .dialog-options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+#modal-content .dialog-options button{width:100%;min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.6;padding:.8rem .95rem;border:1px solid #bca88a;border-left:4px solid #a3875c;background:#fcf7ed;color:#3e342b;border-radius:8px}
+#modal-content .dialog-options button:active{background:#e9dcc8}
+#modal-content .dialog-options button:disabled{opacity:.55}
+#modal-content .dialog-bubble{padding:.75rem .9rem;border-radius:9px;margin:.65rem 0;background:#f3ecdc;color:#3c342a;border:1px solid #d9cbb5;}
+#modal-content .dialog-bubble.player{background:#e5edf0;color:#30464c;border-color:#b4c8cf;margin-left:1rem}
+#modal-content .dialog-bubble p{margin:.3rem 0 0;color:inherit;line-height:1.7}
+#modal-content .scene-narration{font-size:.94rem;line-height:1.7}
+#modal-content .modal-return{display:block;width:100%;min-height:40px;font-size:.84rem;padding:.45rem .8rem;margin-top:15px;border:1px solid #bcaf99;background:#eee5d7;color:#514438;text-align:center}
+#modal-content button+button:not(.modal-return),#app button+button{margin-top:6px}
+#modal-content .dialog-options button+button,#modal-content .choice button+button,#app .choice button+button,#app .actions button+button,#app .owned-grid button+button,#app .row button+button,#modal-content .row button+button{margin-top:0}
+#modal-content .row,#app .row{gap:8px}
+/* 襲撃画面の明暗差を固定。抽象ゲージと各選択の効果を明示。 */
+body #modal-content .assault-v104{background:#302c38;color:#fff4e5;border:1px solid #887b8c;border-radius:10px;padding:1rem;}
+body #modal-content .assault-v104 h2,body #modal-content .assault-v104 h3,body #modal-content .assault-v104 p,body #modal-content .assault-v104 .event-kicker{color:#fff4e5!important;border-bottom-color:#a99aac}
+.assault-chapter{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#514356;border-radius:6px;padding:.7rem;color:#fff4e5}
+.assault-voice{border-left:3px solid #e4b87f;padding-left:.7rem}
+.assault-meter{display:grid;grid-template-columns:5.5rem 1fr auto;gap:8px;align-items:center;margin:.65rem 0;font-size:.86rem}
+.assault-meter progress{width:100%;height:12px;accent-color:#e3ba81}
+#modal-content .assault-options button small{display:block;font-size:.75rem;color:#66574a;margin-top:.25rem}
+#modal-content .assault-v104 .assault-history p,#modal-content .assault-v104 .assault-party p{margin:.25rem 0;line-height:1.5}
+#modal-content .mission-notice ul{padding-left:1.4rem;line-height:1.8}
+
+/* 本丸が暗い状態でも、明るい紙面の会話・通知は読めるようにする。 */
+body .modal-card{color:#3e342b}
+body.black-dark #modal-content .muted,body.black-severe #modal-content .muted{color:#66574a}
+body #app .action-comment{background:#f7f0e4;color:#3e342b;border-color:#bca88a}

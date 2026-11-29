@@ -63,7 +63,7 @@
   function missionMarkup() {
     normalize(G);
     const done = G.missions.filter((mission) => mission.progress >= mission.target).length;
-    return `<section class="paper annual-missions"><h3>年間任務目標</h3><p class="mission-limit">期限：1年以内（春・夏・秋・冬の4季）</p><p class="muted">全目標達成で各資源+50。期限内に達成できない場合、資源減少と次季の会話制限が発生します。</p><ul>${G.missions.map((mission) => `<li class="${mission.progress >= mission.target ? "is-complete" : ""}"><span>${mission.progress >= mission.target ? "✓" : "□"} ${mission.label}</span><b>${mission.progress}/${mission.target}</b></li>`).join("")}</ul><p class="mission-total">達成 ${done}/${G.missions.length}</p>${G.penaltyActive ? '<p class="danger">任務未達ペナルティ中：刀剣との会話はできません。</p>' : ""}</section>`;
+    return `<section class="paper annual-missions"><h3>年間任務目標</h3><p class="mission-limit">第${(G.missionCycle||0)+1}期　期限：冬の終わり（残り ${4-seasons.indexOf(G.season)} 季節）</p><p class="muted">全目標達成で各資源+50。期限内に達成できない場合、資源減少と次季の会話制限が発生します。</p><ul>${G.missions.map((mission) => `<li class="${mission.progress >= mission.target ? "is-complete" : ""}"><span>${mission.progress >= mission.target ? "✓" : "□"} ${mission.label}</span><b>${mission.progress}/${mission.target}</b></li>`).join("")}</ul><p class="mission-total">達成 ${done}/${G.missions.length}</p>${G.penaltyActive ? '<p class="danger">任務未達ペナルティ中：刀剣との会話はできません。</p>' : ""}</section>`;
   }
   function showTalkPenalty() {
     modalOpen('<h2>会話できません</h2><p>年間任務未達のペナルティ中です。次の季節が終わるまで刀剣男士との会話はできません。</p><button class="wide" onclick="closeModal()">確認</button>');
@@ -144,7 +144,7 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading) heading.textContent = "刃のまにまに(試作段階)";
+    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.4)";
   }
   function restEveryone() {
     if (!G || G.actions <= 0) return action("休憩");

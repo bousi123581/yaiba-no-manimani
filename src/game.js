@@ -1,5 +1,5 @@
 /* 刃のまにまに v8
-   キャラクター追加: character_data.js の SWORDS 配列に追加。
+   キャラクター追加: character-data.js の SWORDS 配列に追加。
    会話は talk.topics の配列に話題を追加。各 topic は choices を持ちます。
 */
 const INIT_IDS = ["kashu", "kasen", "mutsuu", "kunihiro", "honey"];
@@ -16,11 +16,11 @@ const serverNames = [
 const seasons = ["春", "夏", "秋", "冬"],
   seasonEmoji = { 春: "🌸", 夏: "🌿✨", 秋: "🍁", 冬: "❄️" };
 const ranks = [
-  { r: "S", flower: "牡丹", acts: 6 },
-  { r: "A", flower: "藤", acts: 5 },
-  { r: "B", flower: "桜", acts: 4 },
-  { r: "C", flower: "椿", acts: 3 },
-  { r: "D", flower: "菫", acts: 2 },
+  { r: "S", flower: "牡丹", acts: 7 },
+  { r: "A", flower: "藤", acts: 6 },
+  { r: "B", flower: "桜", acts: 5 },
+  { r: "C", flower: "椿", acts: 4 },
+  { r: "D", flower: "菫", acts: 3 },
 ];
 const $ = (id) => document.getElementById(id);
 let G = null,
@@ -81,7 +81,7 @@ function normalizeState(data) {
   data.rank =
     data.rank && typeof data.rank === "object"
       ? data.rank
-      : { r: "B", flower: "桜", acts: 5 };
+      : { r: "B", flower: "桜", acts: 6 };
   data.rank.acts = Number.isFinite(data.rank.acts) ? data.rank.acts : 5;
   data.year = Number.isFinite(data.year) ? data.year : 1;
   data.age = Number.isFinite(data.age) ? data.age : 15;
@@ -185,7 +185,7 @@ function render() {
 function renderTitle() {
   view = "title";
   $("app").innerHTML =
-    `<section class="paper hero"><h1>刃のまにまに</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
+    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.4)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
 }
 function renderStatus() {
   G.owned = Array.isArray(G.owned) ? G.owned : [];
