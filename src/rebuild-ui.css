@@ -79,3 +79,25 @@ body #modal-content .assault-v104 h2,body #modal-content .assault-v104 h3,body #
 body .modal-card{color:#3e342b}
 body.black-dark #modal-content .muted,body.black-severe #modal-content .muted{color:#66574a}
 body #app .action-comment{background:#f7f0e4;color:#3e342b;border-color:#bca88a}
+/* v10.6: 顕現記録・コンパクトな更新履歴・帰還ボタン */
+.profile-card::before,.profile-card::after,.profile-card.appointment-document::before,.profile-card.appointment-document::after{content:none!important;display:none!important}
+.home-exit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-exit button{width:100%;min-width:0;white-space:normal;font-size:.85rem;margin:0}
+.update-history{margin-top:12px;padding:12px;color:#54463a;background:#fffcf4}
+.update-history h3{margin:0 0 6px;font-size:1rem}
+.update-history-scroll{height:124px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px;text-align:left}
+.update-history-scroll article{padding:6px 0;border-bottom:1px solid #ddd4c3}
+.update-history-scroll h4{margin:0;font-size:.85rem;color:#54463a}
+.update-history-scroll ul{margin:4px 0;padding-left:1.2em;font-size:.78rem;line-height:1.5}
+.update-history>.muted{font-size:.72rem;margin:6px 0 0;text-align:center}
+.collection-book{color:#54463a;text-align:center}
+.collection-count{font-weight:bold;margin:8px 0}
+.collection-progress{width:100%;height:10px;accent-color:#92845f;margin-bottom:12px}
+.collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.collection-tile{min-width:0;padding:7px 4px;background:#fffdf5;border:1px solid #c8b99c;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#54463a}
+.collection-tile small{font-size:.67rem;color:#796c58}
+.collection-icon{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#efe6d3;border-radius:4px;overflow:hidden}
+.collection-icon img{width:90%;height:90%;object-fit:contain;max-width:100%;max-height:100%}
+.collection-tile strong{font-size:clamp(.67rem,2.8vw,.85rem);overflow-wrap:anywhere;line-height:1.25}
+.collection-tile.undiscovered{background:#e5e1da;border-color:#d1cdc5;color:#68655f}
+.undiscovered .collection-icon{background:#d5d3ce;color:#77736d;font-size:2rem;font-weight:bold}

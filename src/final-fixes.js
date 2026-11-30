@@ -16,7 +16,7 @@
   function startForge() {
     if (!G || forge) return;
     if (!ensureCanRest()) return;
-    if (G.owned.length >= 12) return modalOpen('<h2>本丸の顕現枠がいっぱいです</h2><p>最大12振りまで迎えられます。</p><button class="wide" onclick="closeModal()">戻る</button>');
+    if (G.owned.length >= MAX_OWNED) return modalOpen(`<h2>本丸の顕現枠がいっぱいです</h2><p>最大${MAX_OWNED}振りまで迎えられます。</p><button class="wide" onclick="closeModal()">戻る</button>`);
     const materialKeys = ["wood", "stone", "coal", "iron"];
     if (materialKeys.some((key) => (G.resources[key] || 0) < 100)) return modalOpen('<h2>資材不足</h2><p>鍛刀には木・石・炭・鉄が各100必要です。</p><button class="wide" onclick="closeModal()">戻る</button>');
     const candidates = SWORDS.filter((character) => !owned(character.id));
@@ -52,6 +52,7 @@
       return;
     }
     missionProgress("forge");
+    syncAnnualMissions(G);
     entry(character.name, `鍛刀を行い、${character.name}が顕現した。`);
     consume(); save();
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

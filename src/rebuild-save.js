@@ -23,7 +23,7 @@
   d.actionCounts=d.actionCounts&&typeof d.actionCounts==="object"?d.actionCounts:{};
   d.white=100-number(d.black,0,0,100);d.black=100-d.white;
   d.owned.forEach(o=>{o.aff=number(o.aff,30,0,100);o.trust=o.aff;o.hp=number(o.hp,({健康:100,軽傷:70,中傷:45,重傷:20})[o.condition]??100,0,100);o.fatigue=number(o.fatigue,0,0,100);o.flags=o.flags&&typeof o.flags==="object"?o.flags:{};});
-  if(d.saveVersion!==REBUILD.version){const e=d.globalFlags.currentEvent;if(e){if(e.kind==="cold"&&d.eventCounts.cold){e.prepared=true;e.stage="choice";}else if(e.kind!=="cold"){delete d.globalFlags.currentEvent;d.pendingEvents.unshift({kind:e.kind,id:e.id,threshold:e.threshold,year:e.year});}}delete d.globalFlags.activeEvent;}d.saveVersion=REBUILD.version;return d;
+  if(d.saveVersion!==REBUILD.version){const e=d.globalFlags.currentEvent;if(e){if(e.kind==="cold"&&d.eventCounts.cold){e.prepared=true;e.stage="choice";}else if(e.kind!=="cold"){delete d.globalFlags.currentEvent;d.pendingEvents.unshift({kind:e.kind,id:e.id,threshold:e.threshold,year:e.year});}}delete d.globalFlags.activeEvent;}d.saveVersion=REBUILD.version;syncAnnualMissions(d);return d;
  }
  window.normalizeState=data=>extras(oldNormalize(data));
  window.fresh=()=>extras(oldFresh());
@@ -31,13 +31,13 @@
   try{const raw=localStorage.getItem(REBUILD.saveKey);if(!raw)return null;const d=JSON.parse(raw);
    if(d?.saveVersion!==REBUILD.version && !localStorage.getItem(REBUILD.saveKey+"_backup_v10"))localStorage.setItem(REBUILD.saveKey+"_backup_v10",raw);
    if(d?.actionAllowanceVersion!==1&&!localStorage.getItem(REBUILD.saveKey+"_backup_v104"))localStorage.setItem(REBUILD.saveKey+"_backup_v104",raw);
-   return normalizeState(d);
+   rememberDiscoveries(d);return normalizeState(d);
   }catch(e){console.error("セーブ読込失敗",e);return null;}
  };
  window.save=()=>{
-  if(!G)return;
-  normalizeTrust();G.saveVersion=REBUILD.version;G.white=100-clamp(G.black||0);G.battle=BATTLE||null;
-  try{localStorage.setItem(REBUILD.saveKey,JSON.stringify(G));}
-  catch(e){console.error("セーブ保存失敗",e);if(!window.saveWarningShown){window.saveWarningShown=true;alert("セーブを保存できません。ブラウザの空き容量・設定を確認してください。");}}
+  if(!G)return false;
+  normalizeTrust();syncAnnualMissions(G);G.saveVersion=REBUILD.version;G.white=100-clamp(G.black||0);G.battle=BATTLE||null;
+  try{localStorage.setItem(REBUILD.saveKey,JSON.stringify(G));rememberDiscoveries(G);return true;}
+  catch(e){console.error("セーブ保存失敗",e);if(!window.saveWarningShown){window.saveWarningShown=true;alert("セーブを保存できません。ブラウザの空き容量・設定を確認してください。");}return false;}
  };
 })();

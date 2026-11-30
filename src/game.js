@@ -2,6 +2,7 @@
    キャラクター追加: character-data.js の SWORDS 配列に追加。
    会話は talk.topics の配列に話題を追加。各 topic は choices を持ちます。
 */
+const MAX_OWNED = 20;
 const INIT_IDS = ["kashu", "kasen", "mutsuu", "kunihiro", "honey"];
 const serverNames = [
   "備前国",
@@ -95,7 +96,7 @@ function normalizeState(data) {
   data.owned = data.owned
     .filter((o) => o && typeof o.id === "string" && sword(o.id))
     .filter((o, i, arr) => arr.findIndex((x) => x.id === o.id) === i)
-    .slice(0, 12)
+    .slice(0, MAX_OWNED)
     .map((o) => ({
       ...o,
       level: Number.isFinite(o.level) ? o.level : 1,
@@ -151,7 +152,7 @@ function scrollTop() {
 function renderTitle() {
   view = "title";
   $("app").innerHTML =
-    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.5)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
+    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.6)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
 }
 function renderActions() {
   $("app").innerHTML =
@@ -181,7 +182,7 @@ function chooseInitial(id) {
 }
 function firstForge() {
   let pool = SWORDS.filter((s) => !owned(s.id));
-  if (G.owned.length >= 12 || !pool.length) {
+  if (G.owned.length >= MAX_OWNED || !pool.length) {
     G.phase = "home";
     view = "home";
     save();
@@ -236,7 +237,8 @@ function expedition() {
   G.resources.coins += 35;
   let o = owned(G.adjutant);
   if (o) o.aff = clamp(o.aff + 5);
-  entry(sword(G.adjutant).name, "遠征隊が帰還。資材と小判を持ち帰った。");
+  entry(sword(G.adjutant)?.name || "本丸", "遠征隊が帰還。資材と小判を持ち帰った。");
+  progressExpeditionMission();
 }
 function resetAsk() {
   let s = G && sword(G.adjutant);
@@ -269,7 +271,7 @@ function normalizeTrust() {
 }
 function grant(id) {
   if (!G.owned) G.owned = [];
-  if (owned(id) || G.owned.length >= 12 || !sword(id)) return false;
+  if (owned(id) || G.owned.length >= MAX_OWNED || !sword(id)) return false;
   G.owned.push({
     id,
     level: 1,
@@ -312,7 +314,7 @@ function renderHome() {
       })
       .join(
         "",
-      )}</div></section><section class="paper"><h3 class="section-title">今日の営み</h3><button class="wide" onclick="setView('actions')">今日の行動を選ぶ</button><p class="muted">日々の行動が、刀たちとの縁と本丸の姿を形作ります。</p></section><section class="paper"><button class="wide" onclick="resetAsk()">新しく本丸を始める</button></section>`;
+      )}</div></section><section class="paper"><h3 class="section-title">今日の営み</h3><button class="wide" onclick="setView('actions')">今日の行動を選ぶ</button><p class="muted">日々の行動が、刀たちとの縁と本丸の姿を形作ります。</p></section><section class="paper home-exit"><button onclick="resetAsk()">新しく本丸を始める</button><button onclick="returnToTitle()">最初の画面へ</button></section>`;
 }
 function renderBook() {
   $("app").innerHTML = `<h2>刀帳</h2>${
@@ -646,6 +648,7 @@ function continueGame() {
   scrollTop();
 }
 function resetGame() {
+  rememberDiscoveries(G);
   localStorage.removeItem("hanomanimani_v3");
   G = null;
   BATTLE = null;
