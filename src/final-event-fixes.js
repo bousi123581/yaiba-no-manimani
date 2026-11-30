@@ -9,18 +9,6 @@
     return canonicalAction(name);
   };
 
-  window.restTalk = function () {
-    if (!G || G.actions <= 0) return canonicalAction("休憩");
-    if (G.penaltySeasonsRemaining > 0) {
-      modalOpen('<h2>休憩は選べません</h2><p>任務未達ペナルティ中です。次の季節が終わるまで休憩できません。</p><button class="wide" onclick="closeModal()">確認</button>');
-      return;
-    }
-    const member = owned(G.adjutant);
-    if (member) { member.fatigue = clamp(member.fatigue - 20); member.aff = clamp(member.aff + 5); member.trust = member.aff; }
-    G.black = clamp((G.black || 0) - 3);
-    entry(sword(G.adjutant)?.name || "本丸", "近侍と休憩を取り、疲労が和らいだ。");
-    consume(); save(); closeModal(); TALK_TARGET = G.adjutant; window.openTalk();
-  };
   window.restAll = function () {
     if (!G || G.actions <= 0) return canonicalAction("休憩");
     if (G.penaltySeasonsRemaining > 0) {
