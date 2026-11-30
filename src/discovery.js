@@ -9,7 +9,7 @@ function readDiscoveryStorage() {
   return discoveryMemory;
 }
 function rememberDiscoveries(state) {
-  if (!state || typeof state !== "object") return;
+  if (!state || typeof state !== "object" || state.globalFlags?.devSandbox) return;
   const ids = readDiscoveryStorage();
   const before = ids.size;
   // 初期刀・初鍛刀・所属・破壊履歴の確実な記録だけ移行する。

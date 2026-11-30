@@ -152,7 +152,7 @@ function scrollTop() {
 function renderTitle() {
   view = "title";
   $("app").innerHTML =
-    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.6)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
+    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.7)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
 }
 function renderActions() {
   $("app").innerHTML =
@@ -232,12 +232,10 @@ function setAdjutant(id) {
 }
 
 function expedition() {
-  G.resources.wood += 80;
-  G.resources.stone += 60;
-  G.resources.coins += 35;
+  for(const [key,value] of Object.entries(REBUILD.expeditionReward)) G.resources[key] += value;
   let o = owned(G.adjutant);
   if (o) o.aff = clamp(o.aff + 5);
-  entry(sword(G.adjutant)?.name || "本丸", "遠征隊が帰還。資材と小判を持ち帰った。");
+  entry(sword(G.adjutant)?.name || "本丸", `遠征隊が帰還。木${REBUILD.expeditionReward.wood}・石${REBUILD.expeditionReward.stone}・炭${REBUILD.expeditionReward.coal}・鉄${REBUILD.expeditionReward.iron}・小判${REBUILD.expeditionReward.coins}を持ち帰った。`);
   progressExpeditionMission();
 }
 function resetAsk() {
@@ -297,6 +295,7 @@ function render() {
   else if (view === "actions") renderActions();
   else if (view === "book") renderBook();
   else if (view === "journal") renderJournal();
+  else if (view === "recruitment") renderRecruitment();
   else if (view === "profile") renderProfile();
   else if (view === "initial") renderInitial();
   else if (view === "forgeintro") renderForgeIntro();
@@ -418,7 +417,7 @@ function beginBattle() {
     if (w) w.textContent = "1振り以上、6振り以内で編成してください。";
     return;
   }
-  let nodes = ["出陣", "第一地点", "第二地点", "第三地点", "ボス地点"];
+  let nodes = ["出陣", "道中", "ボス地点"];
   BATTLE = {
     nodes,
     index: 0,
@@ -549,8 +548,8 @@ function advanceBattle() {
 function battleStep() {
   let b = BATTLE;
   if (!b || b.status !== "戦闘中") return;
-  let line = b.steps[b.step++];
-  b.logs.push(line);
+  b.logs.push(...b.steps.slice(b.step));
+  b.step = b.steps.length;
   if (b.step >= b.steps.length) {
     b.status = "戦闘後";
     b.exp += 12 + (b.boss ? 25 : 0);
@@ -560,7 +559,7 @@ function battleStep() {
       o.level += b.boss ? 1 : 0;
       o.aff = clamp(o.aff + 2);
       o.trust = o.aff;
-      o.fatigue = clamp(o.fatigue + 4);
+      o.fatigue = clamp(o.fatigue + 2);
       if (Math.random() < 0.12) o.condition = "軽傷";
     });
     b.logs.push(
@@ -572,6 +571,8 @@ function battleStep() {
       b.logs.push("ボス地点を制圧。特別報酬を確保した。");
       b.loot.coins += 80;
       b.loot.wood += 50;
+      for(const [key,value] of Object.entries(REBUILD.sortieReward)) b.loot[key]=(b.loot[key]||0)+value;
+      b.logs.push(`巡回完了報酬：木${REBUILD.sortieReward.wood}・石${REBUILD.sortieReward.stone}・炭${REBUILD.sortieReward.coal}・鉄${REBUILD.sortieReward.iron}・小判${REBUILD.sortieReward.coins}。`);
     }
   }
   save();
@@ -579,10 +580,9 @@ function battleStep() {
 }
 function continueBattle() {
   if (!BATTLE) return;
+  if(BATTLE.status!=="戦闘後")return;
   BATTLE.status = "進軍中";
-  BATTLE.logs.push("部隊は次の地点へ進む準備を整えた。");
-  save();
-  render();
+  advanceBattle();
 }
 function retreatBattle() {
   if (!BATTLE) return;
@@ -598,19 +598,20 @@ function returnBattle() {
   G.resources.wood += b.loot.wood;
   G.resources.stone += b.loot.stone;
   G.resources.iron += b.loot.iron;
+  G.resources.coal += b.loot.coal || 0;
   G.resources.coins += b.loot.coins;
   G.exp += b.exp;
   (b.party || G.owned.slice(0, 6).map((o) => o.id)).forEach((id) => {
     let o = owned(id);
     if (!o) return;
-    o.fatigue = clamp(o.fatigue + 5);
+    o.fatigue = clamp(o.fatigue + 3);
     if (b.retreated && o.condition === "中傷") o.condition = "軽傷";
   });
   entry(
     "部隊",
-    `出陣から帰還。経験値${b.exp}、木材${b.loot.wood}、砥石${b.loot.stone}、玉鋼${b.loot.iron}、小判${b.loot.coins}を獲得。${b.retreated ? "途中撤退した。" : b.won ? "ボス地点を制圧した。" : "巡回を終えた。"}`,
+    `出陣から帰還。経験値${b.exp}、木材${b.loot.wood}、砥石${b.loot.stone}、玉鋼${b.loot.iron}、木炭${b.loot.coal||0}、小判${b.loot.coins}を獲得。${b.retreated ? "途中撤退した。" : b.won ? "ボス地点を制圧した。" : "巡回を終えた。"}`,
   );
-  let report = `<h2>出陣結果</h2><p>${b.retreated ? "部隊は安全を優先して帰還した。" : b.won ? "ボス地点を制圧し、無事帰還した。" : "巡回を終えて帰還した。"}</p><section class="paper"><p>経験値：${b.exp}</p><p>木材：${b.loot.wood} / 砥石：${b.loot.stone} / 玉鋼：${b.loot.iron} / 小判：${b.loot.coins}</p><p>戦闘回数：${b.encounters}</p><p>疲労・状態は刀帳から確認できます。</p></section><h3>出陣中の出来事</h3>${b.logs.map((x) => `<div class="log">${x}</div>`).join("")}<button class="wide" onclick="finishBattle()">本丸へ戻る</button>`;
+  let report = `<h2>出陣結果</h2><p>${b.retreated ? "部隊は安全を優先して帰還した。" : b.won ? "ボス地点を制圧し、無事帰還した。" : "巡回を終えて帰還した。"}</p><section class="paper"><p>経験値：${b.exp}</p><p>木材：${b.loot.wood} / 砥石：${b.loot.stone} / 玉鋼：${b.loot.iron} / 木炭：${b.loot.coal||0} / 小判：${b.loot.coins}</p><p>戦闘回数：${b.encounters}</p><p>疲労・状態は刀帳から確認できます。</p></section><h3>出陣中の出来事</h3>${b.logs.map((x) => `<div class="log">${x}</div>`).join("")}<button class="wide" onclick="finishBattle()">本丸へ戻る</button>`;
   BATTLE = null;
   consume();
   save();
