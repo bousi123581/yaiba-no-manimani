@@ -26,7 +26,7 @@ body .top #status .calm-stat small{color:#5b4b40}
 .status-resources{display:flex;flex-wrap:wrap;gap:4px 12px}
 body .top #status .statgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 body .top #status.folded{display:none}
-body .rebuild-season-overlay{z-index:1000;pointer-events:auto;animation:fade 1.8s forwards!important;background:#f5f1e8;color:#283e50}
+body .rebuild-season-overlay{z-index:1000;pointer-events:auto;animation:fade .9s forwards!important;background:#f5f1e8;color:#283e50}
 .season-card{display:grid;justify-items:center;gap:.3rem}.season-card strong{font-size:3rem;letter-spacing:.3em}.season-card small{font-size:1rem}
 .rebuild-season-overlay[data-season="春"]{background:#f9e8ed;color:#623648}.rebuild-season-overlay[data-season="夏"]{background:#e5f2e3;color:#24513a}.rebuild-season-overlay[data-season="秋"]{background:#f7ead8;color:#714528}.rebuild-season-overlay[data-season="冬"]{background:#e7edf3;color:#29445c}
 #initial-forge,#forge-hold,.forge-charge,.forge-hold,.forge-scene,.forge-scene *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
@@ -101,3 +101,15 @@ body #app .action-comment{background:#f7f0e4;color:#3e342b;border-color:#bca88a}
 .collection-tile strong{font-size:clamp(.67rem,2.8vw,.85rem);overflow-wrap:anywhere;line-height:1.25}
 .collection-tile.undiscovered{background:#e5e1da;border-color:#d1cdc5;color:#68655f}
 .undiscovered .collection-icon{background:#d5d3ce;color:#77736d;font-size:2rem;font-weight:bold}
+/* タイトルだけの淡い桜画像。紙面と文字のコントラストを維持。 */
+body.title-screen{background:#f8f2ee url('sakura.png') center top / cover fixed no-repeat!important;color:#44382e}
+body.title-screen #app .paper{background:rgba(255,253,247,.96)!important;color:#44382e!important}
+body.title-screen .hero h1,body.title-screen .hero p,body.title-screen .fan-disclaimer,body.title-screen .player-count{color:#4e4038!important;text-shadow:none}
+body.title-screen .player-count{text-align:center;font-size:.75rem;margin:6px auto 12px;padding:5px 10px;background:rgba(255,253,247,.94);border-radius:6px;width:fit-content}
+.dev-event-menu{margin:12px 0;padding:8px;border:1px solid #b9a68f;border-radius:8px}.dev-event-menu button{margin-top:8px}.dev-label{font-size:.8rem;color:#66513e;background:#fff5de;padding:8px;border-radius:6px}.dev-exit{margin-top:12px}.duty-invite .dialog-options{display:grid;gap:8px}.battle-history #battle-log-list{max-height:180px;scroll-behavior:auto!important}.battle-fixed-controls{gap:6px}.battle-summary{padding:10px!important}.battle-summary .route-map{margin:6px 0!important}
+
+/* v10.8: タイトル写真のみ、勧誘・まとめ操作。 */
+body.title-screen{background:#f8f2ee url('sakura.png') center center / cover fixed no-repeat!important}
+body.title-screen #app .hero,body.title-screen #app .fan-disclaimer{background:rgba(255,253,247,.94)!important;color:#44382e!important;border-radius:10px;padding:12px}
+body.title-screen #app button{background:#fffdf7!important;color:#4e4038!important;border:1px solid #a8967f!important}
+.recruit-portrait{display:block;width:min(190px,58vw);height:auto;margin:8px auto 14px}.recruitment-card .dialog-bubble{text-align:left}.batch-panel,.play-guide{display:grid;gap:8px}.batch-panel button{margin:0}.play-guide h3{margin:8px 0 0}.play-guide p{margin:0 0 6px}.recruitment-card .wide{margin-top:8px}#modal-content select{display:block;width:100%;padding:9px;margin:4px 0 10px;border:1px solid #bca88a;border-radius:6px;background:#fffdf7;color:#44382e}

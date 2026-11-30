@@ -14,7 +14,10 @@
   d.deathAge=number(d.deathAge,lifeAge(d.age),d.age,120);
   d.health=number(d.health,d.deathAge<=30?55:85,0,100);
   d.sanName=typeof d.sanName==="string"?d.sanName.slice(0,24):"";
+  // 旧版の8季節周期を、新版の4季節周期の進捗率に換算。
   d.seasonSteps=number(d.seasonSteps,0,0,7);
+  if(d.timelineVersion!==2){if(d.age<35)d.seasonSteps=Math.floor(d.seasonSteps/2);d.timelineVersion=2;}
+  d.seasonSteps=Math.min(3,Math.trunc(d.seasonSteps));
   d.globalFlags=d.globalFlags&&typeof d.globalFlags==="object"?d.globalFlags:{};
   d.destroyed=Array.isArray(d.destroyed)?d.destroyed:[];
   d.eventCounts=d.eventCounts&&typeof d.eventCounts==="object"?d.eventCounts:{};
@@ -36,6 +39,7 @@
  };
  window.save=()=>{
   if(!G)return false;
+  if(G.globalFlags?.devSandbox)return true;
   normalizeTrust();syncAnnualMissions(G);G.saveVersion=REBUILD.version;G.white=100-clamp(G.black||0);G.battle=BATTLE||null;
   try{localStorage.setItem(REBUILD.saveKey,JSON.stringify(G));rememberDiscoveries(G);return true;}
   catch(e){console.error("セーブ保存失敗",e);if(!window.saveWarningShown){window.saveWarningShown=true;alert("セーブを保存できません。ブラウザの空き容量・設定を確認してください。");}return false;}

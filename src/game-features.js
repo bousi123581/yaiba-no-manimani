@@ -1,28 +1,19 @@
 /* Annual objectives and UI/gameplay extensions layered over the base game. */
 (() => {
-  const MISSION_TEMPLATES = [
-    { id: "sortie", label: "出陣を2回行う", target: 2 },
-    { id: "training", label: "演練を1回行う", target: 1 },
-    { id: "forge", label: "鍛刀を1回行う", target: 1 },
-    { id: "duty", label: "内番を1回行う", target: 1 },
-  ];
-  const EXPEDITION_MISSION = { id: "expedition", label: "遠征を1回行う", target: 1 };
-  function normalizeMissions(state, newCycle = false) {
-    const prior = Array.isArray(state.missions) ? state.missions : [];
-    const full = (state.owned || []).length >= MAX_OWNED;
-    const wasExpedition = prior.some(m => m?.id === "expedition");
-    const useExpedition = full || (!newCycle && wasExpedition);
-    const templates = MISSION_TEMPLATES.map(m => m.id === "forge" && useExpedition ? EXPEDITION_MISSION : m);
-    const switched = useExpedition && !wasExpedition && prior.some(m => m?.id === "forge");
-    state.missions = templates.map(m => {
-      const saved = prior.find(x => x?.id === m.id) || (m.id === "expedition" && switched ? prior.find(x => x?.id === "forge") : null);
-      return {...m, progress: newCycle ? 0 : Math.max(0, Math.min(m.target, Number.isFinite(saved?.progress) ? saved.progress : 0))};
-    });
-    if (switched && !newCycle) {
-      state.pendingEvents = Array.isArray(state.pendingEvents) ? state.pendingEvents : [];
-      const goal = state.missions.find(m => m.id === "expedition");
-      state.pendingEvents.push({kind:"missionSwitch", progress:goal.progress, target:goal.target});
-    }
+  // 新年度のみ抽選。旧セーブと年度途中は目標・進捗を維持する。
+  const MISSION_NAMES={sortie:"出陣",training:"演練",forge:"鍛刀",duty:"内番",expedition:"遠征"};
+  const MISSION_PLANS=[{sortie:1,training:1,forge:1,duty:1},{sortie:1,expedition:2,duty:1},{sortie:1,training:2,duty:1},{sortie:1,expedition:1,duty:2}];
+  function normalizeMissions(state,newCycle=false){
+    const prior=Array.isArray(state.missions)?state.missions:[];
+    const full=(state.owned||[]).length>=Math.min(MAX_OWNED,SWORDS.length);
+    if(newCycle){const low=["wood","stone","coal","iron"].some(k=>(state.resources?.[k]??500)<150);state.missionPlan={...(low?MISSION_PLANS[1]:MISSION_PLANS[Math.floor(Math.random()*MISSION_PLANS.length)])};}
+    else if(!state.missionPlan){state.missionPlan=prior.length?Object.fromEntries(prior.filter(m=>MISSION_NAMES[m?.id]).map(m=>[m.id,m.id==="sortie"?1:Math.max(1,Math.min(2,Number(m.target)||1))])):{...MISSION_PLANS[0]};}
+    let plan=state.missionPlan;
+    if(!plan||typeof plan!=="object"||!Object.keys(plan).some(k=>MISSION_NAMES[k]))plan=state.missionPlan={...MISSION_PLANS[0]};
+    const switched=full&&!!plan.forge;
+    if(switched){plan.expedition=(plan.expedition||0)+plan.forge;delete plan.forge;}
+    state.missions=Object.entries(plan).filter(([id])=>MISSION_NAMES[id]).map(([id,raw])=>{const target=Math.max(1,Math.min(4,Number(raw)||1));const saved=prior.find(m=>m.id===id);const carry=switched&&id==="expedition"?(prior.find(m=>m.id==="forge")?.progress||0):0;return {id,label:`${MISSION_NAMES[id]}を${target}回行う`,target,progress:newCycle?0:Math.max(0,Math.min(target,(Number(saved?.progress)||0)+carry))};});
+    if(switched&&!newCycle&&prior.some(m=>m.id==="forge")){state.pendingEvents=Array.isArray(state.pendingEvents)?state.pendingEvents:[];const goal=state.missions.find(m=>m.id==="expedition");state.pendingEvents.push({kind:"missionSwitch",progress:goal.progress,target:goal.target});}
   }
   window.syncAnnualMissions = (state, newCycle = false) => normalizeMissions(state, newCycle);
   window.progressExpeditionMission = () => { if (G) progress("expedition"); };
@@ -131,9 +122,9 @@
     const party = (BATTLE.party || []).map((id) => owned(id)).filter(Boolean);
     if (!party.length) return;
     const target = rand(party);
-    const baseDamage = BATTLE.boss ? 30 : 18;
+    const baseDamage = BATTLE.boss ? 16 : 10;
     const difficulty = Math.max(0, (G.level || 1) - (target.level || 1));
-    const damage = Math.max(6, Math.min(48, baseDamage + Math.floor(difficulty/3) + (target.fatigue >= 70 ? 5 : 0) - Math.floor((target.level || 1)/5)));
+    const damage = Math.max(6, Math.min(26, baseDamage + Math.floor(difficulty/3) + (target.fatigue >= 70 ? 5 : 0) - Math.floor((target.level || 1)/5)));
     target.hp = clamp((Number.isFinite(target.hp) ? target.hp : 100) - damage);
     target.condition = conditionFor(target.hp);
     BATTLE.damageApplied = true;
@@ -148,7 +139,7 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.6)";
+    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.8)";
   }
   window.fresh = () => normalize(base.fresh());
   window.load = () => normalize(base.load());
