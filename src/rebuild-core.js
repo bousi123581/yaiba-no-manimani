@@ -1,7 +1,6 @@
 /* ゲーム進行・イベント・戦闘の統合。既存UIを保ちながら、後からロードして置き換える。 */
 (() => {
- const old={render:render,renderTitle:renderTitle,renderHome:renderHome,renderBook:renderBook,renderActions:renderActions,renderBattleView:renderBattleView,renderStatus:renderStatus,renderInitial:renderInitial,chooseInitial:chooseInitial,firstForge:firstForge,grant:grant,battleStep:battleStep,advanceBattle:advanceBattle,returnBattle:returnBattle,retreatBattle:retreatBattle,closeModal:closeModal,modalOpen:modalOpen,action:action,openTalk:openTalk};
- const labels={duty:"内番",sortie:"出陣",forge:"鍛刀",training:"演練"};
+ const old={render:render,renderTitle:renderTitle,renderHome:renderHome,renderBook:renderBook,renderActions:renderActions,renderBattleView:renderBattleView,renderInitial:renderInitial,chooseInitial:chooseInitial,firstForge:firstForge,grant:grant,battleStep:battleStep,advanceBattle:advanceBattle,returnBattle:returnBattle,closeModal:closeModal,modalOpen:modalOpen,action:action};
  let timer=null, eventAfter=0, seasonUntil=0;
  const ready=()=>G&&G.phase==="home"&&!BATTLE&&$("modal").hidden&&["home","actions","journal","book"].includes(view);
  // 自動イベントの唯一のタイマー。行動終了・モーダル終了の遅い方を基準にする。
@@ -15,7 +14,7 @@
  function mood(delta){G.white=clamp(100-(G.black||0)+delta);G.black=100-G.white;}
  function adj(){return sword(G.adjutant);}
  function queue(event){G.pendingEvents.push(event);}
- function queueMilestones(){for(const o of G.owned){for(const threshold of REBUILD.thresholds){const key="milestone:"+o.id+":"+threshold;if(o.aff>=threshold&&!o.milestones.includes(threshold)&&!G.pendingEvents.some(e=>e.key===key)){queue({kind:"milestone",key,id:o.id,threshold});}}}}
+ function queueMilestones(){for(const o of G.owned){for(const threshold of REBUILD.thresholds){const key="milestone:"+o.id+":"+threshold;if(o.aff>=threshold&&!o.milestones.includes(threshold)&&!(G.globalFlags.currentEvent?.kind==="milestone"&&G.globalFlags.currentEvent.id===o.id&&G.globalFlags.currentEvent.threshold===threshold)&&!G.pendingEvents.some(e=>e.key===key)){queue({kind:"milestone",key,id:o.id,threshold});}}}}
  // 発生できる選択肢を持つルールだけを抽選。クールダウンは保存済みの行動数で判定。
  function validChoices(choices){return Array.isArray(choices)?choices.filter(x=>x&&typeof x.label==="string"&&x.label.trim()):[];}
  function eligibleRules(o){const d=REBUILD_CHARACTERS[o.id];return (Array.isArray(d?.eventRules)?d.eventRules:[]).filter(r=>{if(!r||!validChoices(r.choices).length)return false;const n=o.flags?.[r.id];return r.repeat==="once"?!n:r.repeat==="cooldown"?!n||G.turns-n.turn>=r.cooldown:true;});}
@@ -58,7 +57,7 @@
  window.closeModal=function(...args){
   const e=G?.globalFlags?.currentEvent;
   // 複数段階イベントは結果画面まで閉じない。背景タップでも進行を飛ばさない。
-  if(e&&((["assault","cold","mission"].includes(e.kind)&&e.stage!=="result")||e.stage==="followup"))return;
+  if(e&&((["assault","cold","mission","milestone"].includes(e.kind)&&e.stage!=="result")||e.stage==="followup"))return;
   if(G){delete G.globalFlags.currentEvent;delete G.globalFlags.activeEvent;delete G.globalFlags.dialogue;delete G.globalFlags.restTalkCredit;if(G.phase!=="profile")save();}
   eventAfter=Math.max(eventAfter,Date.now()+REBUILD.eventDelayMs);
   const result=old.closeModal(...args);scheduleDrain();return result;
@@ -66,14 +65,14 @@
  window.render=function(...args){
   if(G&&G.phase==="ending"){renderMemorial();return;}
   const r=old.render(...args);
-  if(!G){const title=$("app").querySelector("h1");if(title)title.textContent="刃のまにまに(試作段階 v10.4)";}
+  if(!G){const title=$("app").querySelector("h1");if(title)title.textContent=`刃のまにまに(試作段階 v${REBUILD.release})`;}
   if(!G||["profile","initial","forgeintro"].includes(G.phase)){$("nav").hidden=true;$("status").hidden=true;$("fold").hidden=true;}
   else{$("status").hidden=false;$("fold").hidden=false;}
   if(G&&G.phase==="home"&&G.black!==undefined){const black=clamp(G.black);document.body.classList.toggle("black-dim",black>=25&&black<55);document.body.classList.toggle("black-dark",black>=55&&black<80);document.body.classList.toggle("black-severe",black>=80);}
   if(ready())scheduleDrain();
   return r;
  };
- window.renderTitle=()=>{old.renderTitle();const app=$("app");app.querySelector("h1").textContent="刃のまにまに(試作段階 v10.4)";
+ window.renderTitle=()=>{old.renderTitle();const app=$("app");app.querySelector("h1").textContent=`刃のまにまに(試作段階 v${REBUILD.release})`;
   const p=document.createElement("p");p.className="fan-disclaimer";p.textContent="当ゲーム『刃のまにまに』はファンが制作した非公式の二次創作ゲームであり、ニトロプラスなど公式の権利者とは関係ありません。";app.insertAdjacentHTML("beforeend",'<button class="wide" onclick="restoreOriginalSave()">旧セーブの復元</button>');app.append(p);$("nav").hidden=true;
  };
  window.restoreOriginalSave=()=>{const raw=localStorage.getItem(REBUILD.saveKey+"_backup_v104")||localStorage.getItem(REBUILD.saveKey+"_backup_v10")||localStorage.getItem(REBUILD.saveKey+"_backup_v9");if(!raw)return alert("退避された旧セーブはありません。");if(!confirm("現在のセーブを置き換えますか？"))return;localStorage.setItem(REBUILD.saveKey,raw);continueGame();};
@@ -191,7 +190,7 @@
    renderCold(e);return;
   }
   if(e.kind==="anniversary"||e.kind==="growth"){modalOpen(`<h2>就任の記念</h2><p>${text(name)}「${text(e.line)}」</p><button onclick="closeModal()">確認</button>`);return;}
-  if(e.kind==="milestone"){if(!REBUILD.thresholds.includes(e.threshold)||o.milestones.includes(e.threshold)){delete G.globalFlags.currentEvent;save();scheduleDrain();return;}showAffinityEvent(c,o,REBUILD.thresholds.indexOf(e.threshold));return;}
+  if(e.kind==="milestone"){if(!REBUILD.thresholds.includes(e.threshold)||(o.milestones.includes(e.threshold)&&e.stage!=="result")){skipEvent();return;}renderMilestone(e,c,o);return;}
   if(e.stage==="followup"){
    const round=e.rounds?.[e.roundIndex||0];
    if(round&&Array.isArray(round.choices))round.choices=round.choices.filter(x=>x&&typeof x.text==="string"&&x.text.trim());
@@ -207,8 +206,8 @@
  function pairLines(lines){return (lines||[]).map(x=>`<div class="dialog-bubble"><span class="speaker">${text(x.name)}</span><p>「${text(x.line)}」</p></div>`).join("");}
  function renderPair(e){const result=e.stage==="result",choice=e.choices?.[e.selectedIndex];if(!result&&!validChoices(e.choices).length){skipEvent();return;}
   modalOpen(`<section class="conversation-scene"><p class="event-kicker">刀剣交流｜${text(e.group)}</p><h2>${text(e.title)}</h2><p class="scene-narration">${text(e.description)}</p>${pairLines(e.pairLines)}${result?`<div class="dialog-bubble player"><span class="speaker">審神者</span><p>『${text(choice?.label||e.selected)}』</p></div><p class="scene-narration">${text(choice?.reply||e.reply)}</p>${pairLines(choice?.pairLines)}<button class="modal-return wide" onclick="closeModal()">本丸へ戻る</button>`:`<div class="dialog-options">${e.choices.map((x,i)=>`<button onclick="answerFreeEvent(${i})">${text(x.label)}</button>`).join("")}</div>`}</section>`);}
- window.answerFreeEvent=i=>{const e=G.globalFlags.currentEvent,x=e?.choices?.[i];if(!x||e.stage==="result"||e.stage==="followup")return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+x.aff);o.trust=o.aff;}if(e.other&&x.aff>0){const other=owned(e.other);if(other){other.aff=clamp(other.aff+2);other.trust=other.aff;}}e.selectedIndex=i;e.selected=x.label;e.reply=x.reply;e.historyChoices=[{text:x.label,reply:x.reply}];e.rounds=Array.isArray(x.rounds)?x.rounds:[];e.roundIndex=0;e.stage=e.rounds[0]?.choices?.length?"followup":"result";log(e.name,`『${x.label}』 ${x.reply}${(x.pairLines||[]).map(l=>` ${l.name}「${l.line}」`).join("")}`,e.kind==="group"?"刀剣交流":"会話");queueMilestones();save();displayEvent(e);};
- window.nextFreeDialogue=i=>{const e=G?.globalFlags.currentEvent;if(e?.stage!=="followup")return;const x=e.rounds?.[e.roundIndex]?.choices?.[i];if(!x)return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+(x.aff||0));o.trust=o.aff;}e.historyChoices.push({text:x.text,reply:x.reply});e.roundIndex++;e.stage=e.rounds[e.roundIndex]?.choices?.length?"followup":"result";log(e.name,`『${x.text}』 ${x.reply}`,"会話");queueMilestones();save();displayEvent(e);};
+ window.answerFreeEvent=i=>{const e=G.globalFlags.currentEvent,x=e?.choices?.[i];if(!x||!(["talk","autonomous","group"].includes(e.kind))||e.stage==="result"||e.stage==="followup")return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+x.aff);o.trust=o.aff;}if(e.other&&x.aff>0){const other=owned(e.other);if(other){other.aff=clamp(other.aff+2);other.trust=other.aff;}}e.selectedIndex=i;e.selected=x.label;e.reply=x.reply;e.historyChoices=[{text:x.label,reply:x.reply}];e.rounds=Array.isArray(x.rounds)?x.rounds:[];e.roundIndex=0;e.stage=e.rounds[0]?.choices?.length?"followup":"result";log(e.name,`『${x.label}』 ${x.reply}${(x.pairLines||[]).map(l=>` ${l.name}「${l.line}」`).join("")}`,e.kind==="group"?"刀剣交流":"会話");queueMilestones();save();displayEvent(e);};
+ window.nextFreeDialogue=i=>{const e=G?.globalFlags.currentEvent;if(e?.stage!=="followup"||!(["talk","autonomous","group"].includes(e.kind)))return;const x=e.rounds?.[e.roundIndex]?.choices?.[i];if(!x)return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+(x.aff||0));o.trust=o.aff;}e.historyChoices.push({text:x.text,reply:x.reply});e.roundIndex++;e.stage=e.rounds[e.roundIndex]?.choices?.length?"followup":"result";log(e.name,`『${x.text}』 ${x.reply}`,"会話");queueMilestones();save();displayEvent(e);};
  // 風邪イベント：ゲーム内の休養選択 → 回復方針 → 結果。行動消費なし。
  function renderCold(e){const name=adj()?.name||"本丸";const stage=e.stage||"intro";let content="";
   if(stage==="intro")content=`<p>${text(name)}から休養を勧められた。</p><p>今日の予定をどうする？</p><button onclick="coldRest(true)">予定を任せて休む</button><button onclick="coldRest(false)">簡単な仕事だけ確認する</button>`;
@@ -240,28 +239,39 @@
   if(G.health<=0){log("本丸","襲撃により任期を終えた。","襲撃");finishLife("襲撃により任期を終えた。");return;}
   if(e.round>=3){e.stage="result";e.outcome=e.ward+e.harmony>=155?"結界は安定し、本丸に朝が戻った":e.ward+e.harmony>=115?"本丸は静けさを取り戻した":"結界は不安定だが、異変は収束した";G.globalFlags.postAssaultColdSeasons=REBUILD.postAssaultColdSeasons;if(e.ward+e.harmony>=155)mood(2);else if(e.ward+e.harmony<115)mood(-3);log("本丸",`襲撃への対応を終えた。${e.outcome}。体調 -${e.healthLoss}。`,"襲撃");}save();renderAssault(e);
  };
+ // 自動テスト・開発用フック。通常のイベント再開は drain が担当。
  window.resumePendingEvent=()=>{if(G?.globalFlags.currentEvent)displayEvent(G.globalFlags.currentEvent);};
  window.resolveAssault=()=>{if(G.globalFlags.currentEvent?.kind!=="assault"){G.globalFlags.currentEvent={kind:"assault"};prepare(G.globalFlags.currentEvent);}advanceAssault();};
  window.battleStep=(...args)=>{const scroll=window.scrollY,b=BATTLE,was=b?.status;const result=old.battleStep(...args);if(b&&was==="戦闘中"&&b.status!=="戦闘中"){destroyZero("出陣");if(!b.party.length){b.retreated=true;b.status="帰還待ち";}save();renderBattleView();}window.scrollTo(0,scroll);return result;};
  window.advanceBattle=(...args)=>{const scroll=window.scrollY;if(BATTLE&&!BATTLE.party.length){BATTLE.retreated=true;BATTLE.status="帰還待ち";renderBattleView();return;}const result=old.advanceBattle(...args);window.scrollTo(0,scroll);return result;};
  window.returnBattle=(...args)=>{if(G)G.globalFlags.actionCategory="出陣";if(BATTLE?.retreated)Object.keys(BATTLE.loot).forEach(k=>BATTLE.loot[k]=0);const r=old.returnBattle(...args);$("modal-content")?.querySelectorAll("p").forEach(p=>{if(/^戦闘回数/.test(p.textContent))p.remove();});return r;};
- window.renderBattleView=(...args)=>{const r=old.renderBattleView(...args);const app=$("app");app.querySelectorAll("button").forEach(b=>{if(/部隊詳細/.test(b.textContent))b.remove();});if(BATTLE&&BATTLE.status!=="帰還待ち"&&![...app.querySelectorAll("button")].some(b=>/撤退/.test(b.textContent)))app.insertAdjacentHTML("beforeend",'<button class="wide" onclick="retreatBattle()">撤退</button>');return r;};
- window.milestoneFor=o=>{if(!o)return null;const n=REBUILD.thresholds.findIndex(t=>o.aff>=t&&!o.milestones.includes(t));return n<0?null:n;};
- window.showAffinityEvent=(c,o,i)=>{const threshold=REBUILD.thresholds[i];if(!threshold||!o)return;modalOpen(`<h2>信頼度 ${threshold} の節目</h2><p>${text(c.name)}「${text(REBUILD_CHARACTERS[c.id].highTrust)}」</p><button onclick="finishMilestone('${c.id}',${threshold})">言葉を受け止める</button>`);};
- window.finishMilestone=(id,t)=>{const o=owned(id);if(o&&!o.milestones.includes(t))o.milestones.push(t);G.pendingEvents=G.pendingEvents.filter(e=>!(e.kind==="milestone"&&e.id===id&&e.threshold===t));log(sword(id).name,`信頼度${t}の節目を迎えた。`,"信頼突破");save();closeModal();};
- const common=[{title:"今日の本丸",choices:[{text:"最近の様子を聞く",reply:"皆、それぞれの務めを果たしているよ。",aff:3}]},{title:"季節の話",choices:[{text:"季節を楽しもう",reply:"季節ごとの景色を大切にしたいね。",aff:3}]}];
- function topics(c,o){const own=REBUILD_CHARACTERS[c.id].topics.filter((t,i)=>o.aff>=(t.minTrust??(i<3?0:REBUILD.topicThresholds[Math.min(2,Math.floor((i-3)/3))])));const duty=c.id===G.adjutant?[{title:"今日の務め",choices:[{text:"予定を確認する",reply:c.lines.duty,aff:3}]},{title:"皆の様子",choices:[{text:"報告を聞く",reply:c.lines.normal,aff:3}]}]:[];return [...common,...own,...duty];}
+ window.renderBattleView=(...args)=>{const r=old.renderBattleView(...args);const app=$("app");if(BATTLE&&BATTLE.status!=="帰還待ち"&&![...app.querySelectorAll("button")].some(b=>/撤退/.test(b.textContent)))app.insertAdjacentHTML("beforeend",'<button class="wide" onclick="retreatBattle()">撤退</button>');return r;};
+ // 信頼の節目：データをイベントにスナップショットし、途中再開・二重加算を防ぐ。無料イベント。
+ function cleanDialogueChoices(xs){return Array.isArray(xs)?xs.filter(x=>x&&typeof x.text==="string"&&x.text.trim()&&typeof x.reply==="string"&&x.reply.trim()).map(x=>({...x,aff:clamp(Number.isFinite(x.aff)?Math.trunc(x.aff):1,1,4)})):[];}
+ function cleanRounds(xs){return (Array.isArray(xs)?xs:[]).map(r=>({choices:cleanDialogueChoices(r?.choices)})).filter(r=>r.choices.length);}
+ function milestoneData(c,t){const m=c.milestones?.[t];if(m&&cleanDialogueChoices(m.choices).length)return m;return {title:"信頼の節目",intro:c.highTrust||c.lines.normal,choices:[{text:"これまでの働きに感謝する",reply:c.lines.duty,aff:2,rounds:[{choices:[{text:"これからも協力しよう",reply:c.lines.normal,aff:1},{text:"皆にも感謝を伝えよう",reply:c.lines.duty,aff:1}]}]},{text:"本丸の務めを振り返る",reply:c.lines.normal,aff:1,rounds:[{choices:[{text:"次の予定を考えよう",reply:c.lines.duty,aff:1},{text:"今日は休もう",reply:c.lines.normal,aff:1}]}]}]};}
+ function renderMilestone(e,c,o){
+  if(!e.milestoneStarted){const m=milestoneData(c,e.threshold);e.title=m.title||"信頼の節目";e.intro=m.intro||c.lines.normal;e.choices=cleanDialogueChoices(m.choices);e.historyChoices=[];e.rounds=[];e.roundIndex=0;e.milestoneStarted=true;e.stage="intro";e.step=0;e.affTotal=0;save();}
+  const done=e.stage==="result",choices=e.stage==="intro"?e.choices:e.rounds?.[e.roundIndex]?.choices;
+  if(!done&&!choices?.length){completeMilestone(e,o,c);return;}
+  modalOpen(`<section class="conversation-scene milestone-scene"><p class="event-kicker">信頼度 ${e.threshold} の節目</p><h2>${text(e.title)}</h2><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(e.intro)}」</p></div>${talkHistory(c,e.historyChoices||[])}${done?`<p>信頼の節目を迎えた。現在 ${o.aff}/100</p><button class="modal-return wide" onclick="closeModal()">本丸へ戻る</button>`:`<p class="dialog-prompt">返す言葉を選ぶ</p><div class="dialog-options">${choices.map((x,i)=>`<button onclick="chooseMilestone(${i},${e.step})">${text(x.text)}</button>`).join("")}</div>`}</section>`);
+ }
+ function completeMilestone(e,o,c){if(e.stage==="result")return;if(!o.milestones.includes(e.threshold)){o.milestones.push(e.threshold);log(c.name,`信頼度${e.threshold}の節目「${e.title}」：${(e.historyChoices||[]).map(x=>`『${x.text}』 ${x.reply}`).join(" / ")}`,"信頼突破");}e.stage="result";G.pendingEvents=G.pendingEvents.filter(p=>!(p.kind==="milestone"&&p.id===e.id&&p.threshold===e.threshold));queueMilestones();save();renderMilestone(e,c,o);}
+ window.chooseMilestone=(i,step)=>{const e=G?.globalFlags.currentEvent;if(e?.kind!=="milestone"||e.stage==="result"||e.step!==step)return;const o=owned(e.id),c=sword(e.id);if(!o||!c)return;const x=e.stage==="intro"?e.choices?.[i]:e.rounds?.[e.roundIndex]?.choices?.[i];if(!x)return;const before=o.aff;o.aff=clamp(o.aff+clamp(Number(x.aff)||1,1,4));o.trust=o.aff;e.affTotal+=o.aff-before;e.historyChoices.push({text:x.text,reply:x.reply});e.step++;if(e.stage==="intro"){e.rounds=cleanRounds(x.rounds);e.roundIndex=0;}else e.roundIndex++;if(e.rounds[e.roundIndex]?.choices?.length){e.stage="followup";save();renderMilestone(e,c,o);}else completeMilestone(e,o,c);};
+ function commonTopics(c){return [{title:"今日の本丸",minTrust:0,choices:[{text:"今日の仕事はどう？",reply:c.lines.duty,aff:2,rounds:[]},{text:"少し休んでいこう",reply:c.lines.normal,aff:1,rounds:[]}]},{title:"季節の話",minTrust:0,choices:[{text:"庭の様子を見に行こう",reply:c.lines.normal,aff:2,rounds:[]},{text:"季節の記録をつけよう",reply:c.lines.duty,aff:1,rounds:[]}]}];}
+ function topics(c,o){const own=REBUILD_CHARACTERS[c.id].topics.filter((t,i)=>t&&cleanDialogueChoices(t.choices).length&&o.aff>=(t.minTrust??(i<3?0:REBUILD.topicThresholds[Math.min(2,Math.floor((i-3)/3))])));const duty=c.id===G.adjutant?[{title:"今日の務め",choices:[{text:"予定を確認する",reply:c.lines.duty,aff:2,rounds:[]},{text:"無理のない予定にしよう",reply:c.actionComment||c.lines.normal,aff:1,rounds:[]}]},{title:"皆の様子",choices:[{text:"報告を聞く",reply:c.lines.normal,aff:2,rounds:[]},{text:"皆の都合を聞いておこう",reply:c.lines.duty,aff:1,rounds:[]}]}]:[];return [...commonTopics(c),...own,...duty];}
  function talkHistory(c,history){return history.map(x=>`<div class="dialog-bubble player"><span class="speaker">審神者</span><p>『${text(x.text)}』</p></div><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(x.reply)}」</p></div>`).join("");}
+ window.startTalk=id=>{if(!G||locked()||!owned(id))return;TALK_TARGET=id;openTalk();};
  window.openTalk=()=>{if(!G||locked())return;const id=TALK_TARGET||G.adjutant,c=sword(id),o=owned(id);if(!c||!o)return;
   if((G.actions<=0&&!G.globalFlags.restTalkCredit)||G.penaltySeasonsRemaining>0){modalOpen('<h2>今は話せません</h2><button class="modal-return wide" onclick="closeModal()">戻る</button>');return;}
-  TALK_TARGET=id;const list=topics(c,o);modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><p>${text(c.name)}「${text(c.talk.intro)}」</p><div class="dialog-options topic-options">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}</button>`).join("")}</div>${o.aff>=100?`<button onclick="openAIConversation('${id}')">AI自由会話</button>`:""}<button class="modal-return wide" onclick="closeModal()">戻る</button>`);};
+  TALK_TARGET=id;const list=topics(c,o);modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><p>${text(c.name)}「${text(c.talk.intro)}」</p><div class="dialog-options topic-options">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}</button>`).join("")}</div><button class="modal-return wide" onclick="closeModal()">戻る</button>`);};
  window.talkTopic=i=>{const c=sword(TALK_TARGET),o=owned(TALK_TARGET),t=c&&o?topics(c,o)[i]:null;if(!t)return;
   if(o.aff<15&&Math.random()<(.15+G.black/500)){modalOpen(`<h2>${text(c.name)}</h2><p>${text(c.name)}「${text(REBUILD_CHARACTERS[c.id].lowTrust)}」</p><button class="modal-return wide" onclick="closeModal()">戻る</button>`);return;}
   modalOpen(`<h2>${text(t.title)}</h2><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(c.talk.intro)}」</p></div><p class="dialog-prompt">返す言葉を選ぶ</p><div class="dialog-options">${t.choices.map((x,j)=>`<button onclick="talkChoice(${i},${j})">${text(x.text)}</button>`).join("")}</div><button class="modal-return wide" onclick="openTalk()">話題に戻る</button>`);};
  // 会話の追加往復は各選択肢の rounds 配列。未指定なら従来の2往復。
- window.talkChoice=(i,j)=>{const c=sword(TALK_TARGET),o=owned(TALK_TARGET),t=c&&o?topics(c,o)[i]:null,x=t?.choices[j];if(!x||(G.actions<=0&&!G.globalFlags.restTalkCredit))return;
-  const rounds=Array.isArray(x.rounds)?x.rounds:[{choices:[{text:"もう少し話を聞く",reply:c.lines.normal,aff:1},{text:"ありがとう",reply:c.lines.normal,aff:0}]}];
-  G.globalFlags.dialogue={id:c.id,title:t.title,history:[{text:x.text,reply:x.reply}],aff:x.aff||0,rounds,index:0};showDialogue();};
+ window.talkChoice=(i,j)=>{const c=sword(TALK_TARGET),o=owned(TALK_TARGET),t=c&&o?topics(c,o)[i]:null,x=t?.choices[j];if(!x||locked()||(G.actions<=0&&!G.globalFlags.restTalkCredit))return;
+  const rounds=cleanRounds(x.rounds);
+  G.globalFlags.dialogue={id:c.id,title:t.title,history:[{text:x.text,reply:x.reply}],aff:clamp(Number(x.aff)||1,1,4),rounds,index:0};showDialogue();};
  function showDialogue(){const d=G.globalFlags.dialogue,c=sword(d.id),round=d.rounds[d.index];if(!round?.choices?.length){finishDialogue();return;}
   modalOpen(`<h2>${text(d.title)}</h2>${talkHistory(c,d.history)}<p class="dialog-prompt">返す言葉を選ぶ</p><div class="dialog-options">${round.choices.map((x,j)=>`<button onclick="nextDialogue(${j})">${text(x.text)}</button>`).join("")}</div>`);}
  window.nextDialogue=j=>{const d=G?.globalFlags.dialogue,x=d?.rounds[d.index]?.choices?.[j];if(!x)return;d.history.push({text:x.text,reply:x.reply});d.aff+=x.aff||0;d.index++;showDialogue();};
@@ -275,7 +285,7 @@
  window.finishLife=finishLife;
  function memorialText(){return [`刃のまにまに — 本丸の記録`,`審神者：${G.sanName||"審神者"}`,`就任：${G.year}年目／${G.age}歳`,G.ending?.reason||"",`結び：${G.ending?.tone||"日々の記録"}`,`本丸の穏やかさ：${100-G.black}/100`,`霊力：${G.rank?.r||"不明"}／審神者Lv.${G.level}`,`初期刀：${sword(G.initialSword)?.name||G.initialSword||"不明"}`,`初鍛刀：${sword(G.initialForge)?.name||"不明"}`,`最後の近侍：${sword(G.ending?.adjutant)?.name||"なし"}`,`最後の言葉：${G.ending?.lastWords||"未記録"}`,`行動：${G.turns}回`,...Object.entries(G.actionCounts).map(([k,v])=>`${k}：${v}回`),...G.owned.map(o=>`${sword(o.id).name}　信頼度 ${o.aff}/100`),...G.destroyed.map(o=>`${o.name}　${o.year}年目 ${o.season} ${o.cause}`),...G.logs.slice().reverse().map(x=>`${x.year}年目 ${x.season} ${x.who}：${x.text}`)].join("\n");}
  function renderMemorial(){$("nav").hidden=true;$("status").hidden=true;$("fold").hidden=true;$("app").innerHTML=`<section class="paper"><h2>本丸の記録</h2><pre class="memorial">${text(memorialText())}</pre>${G.ending?.lastWords?"":'<button onclick="finalDialogue()">最後の会話</button>'}<button onclick="copyMemorial()">全内容をコピー</button><button onclick="saveMemorialImage()">記録を画像保存</button><button onclick="resetAsk()">最初から</button><p class="fan-disclaimer">刃のまにまに</p></section>`;}
- window.finalDialogue=()=>{const id=G.ending?.adjutant,c=sword(id);modalOpen(`<h2>最後の会話</h2><p>${text(c?.name||"本丸")}「${text(G.ending.tone==="静かな本丸"?(c?.lines.dark||"静かに記録を残そう。"):(c?.lines.farewell||"これまでの日々を記録に残そう。"))}」</p><button onclick="recordFarewell()">感謝を伝える</button>${c?`<button onclick="openAIConversation('${id}',true)">AI自由入力</button>`:""}`);};
+ window.finalDialogue=()=>{const id=G.ending?.adjutant,c=sword(id);modalOpen(`<h2>最後の会話</h2><p>${text(c?.name||"本丸")}「${text(G.ending.tone==="静かな本丸"?(c?.lines.dark||"静かに記録を残そう。"):(c?.lines.farewell||"これまでの日々を記録に残そう。"))}」</p><button onclick="recordFarewell()">感謝を伝える</button>`);};
  window.recordFarewell=()=>{G.ending.lastWords="これまでありがとう。";save();closeModal();};
  window.copyMemorial=async()=>{try{await navigator.clipboard.writeText(memorialText());alert("コピーしました。");}catch{const el=document.createElement("textarea");el.value=memorialText();document.body.append(el);el.select();document.execCommand("copy");el.remove();}};
  // 記録全体をページ分割し、スマホで保存しやすいPNGを生成する。

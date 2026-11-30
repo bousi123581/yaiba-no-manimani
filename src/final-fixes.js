@@ -1,16 +1,6 @@
 /* Final integration fixes layered after existing feature and compatibility scripts. */
 (() => {
-  const previous = {
-    action: window.action,
-    talkChoice: window.talkChoice,
-    startTalk: window.startTalk,
-    openTalk: window.openTalk,
-    journal: window.renderJournal,
-    affinityChoice: window.affinityChoice,
-    personalAffinityChoice: window.personalAffinityChoice,
-    save: window.save,
-  };
-  let restTalkPending = false;
+  const previousAction=window.action;
   let forge = null;
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -18,36 +8,10 @@
     const mission = G?.missions?.find((entry) => entry.id === id);
     if (mission) mission.progress = Math.min(mission.target, mission.progress + count);
   };
-  function showRestChoices() {
-    modalOpen('<h2>休憩</h2><p>どちらも行動回数を1回消費します。</p><div class="choice"><button onclick="restTalkAtCost()">近侍と話す</button><button onclick="restAllAtCost()">本丸みんなで休憩（疲労回復）</button></div><button class="wide" onclick="closeModal()">戻る</button>');
-  }
   function ensureCanRest() {
     if (!G || G.actions > 0) return true;
     modalOpen('<h2>行動回数が尽きた</h2><p>季節を進めて休息を取りましょう。</p><button class="wide" onclick="advanceSeason()">季節を進める</button>');
     return false;
-  }
-  function blockedByPenalty() {
-    modalOpen('<h2>休憩は選べません</h2><p>任務未達のペナルティ中です。次の季節が終わるまで休憩できません。</p><button class="wide" onclick="closeModal()">確認</button>');
-  }
-  function restAll() {
-    if (!ensureCanRest()) return;
-    if (G.penaltySeasonsRemaining > 0) return blockedByPenalty();
-    G.owned.forEach((member) => { member.fatigue = clamp(member.fatigue - 20); });
-    G.black = clamp((G.black || 0) - 3);
-    entry("本丸", "本丸のみんなで休憩を取り、全員の疲労が和らいだ。");
-    consume(); save(); closeModal(); setView("journal");
-  }
-  function restTalk() {
-    if (!ensureCanRest()) return;
-    if (G.penaltySeasonsRemaining > 0) return blockedByPenalty();
-    const member = owned(G.adjutant);
-    if (member) { member.fatigue = clamp(member.fatigue - 20); member.aff = clamp(member.aff + 5); member.trust = member.aff; }
-    G.black = clamp((G.black || 0) - 3);
-    entry(sword(G.adjutant)?.name || "本丸", "近侍と休憩を取り、疲労が和らいだ。");
-    consume(); save(); closeModal();
-    restTalkPending = true;
-    TALK_TARGET = G.adjutant;
-    window.openTalk();
   }
   function startForge() {
     if (!G || forge) return;
@@ -119,21 +83,10 @@
   }
   // Keep the installed feature layer's action routing, replacing only the requested interactions.
   window.action = function (name) {
-    if (["休憩", "休息・万屋"].includes(name)) return showRestChoices();
     if (name === "鍛刀") return startForge();
     if (name === "演練") return trainingMenu();
-    return previous.action(name);
+    return previousAction(name);
   };
-  window.restTalkAtCost = function () {
-    if (!ensureCanRest()) return;
-    if (G.penaltySeasonsRemaining > 0) return blockedByPenalty();
-    const member = owned(G.adjutant);
-    if (member) { member.fatigue = clamp(member.fatigue - 20); member.aff = clamp(member.aff + 5); member.trust = member.aff; }
-    G.black = clamp((G.black || 0) - 3);
-    entry(sword(G.adjutant)?.name || "本丸", "近侍と休憩を取り、疲労が和らいだ。");
-    consume(); save(); closeModal(); restTalkPending = true; TALK_TARGET = G.adjutant; window.openTalk();
-  };
-  window.restAllAtCost = restEveryone;
   window.toggleTrainingMember = function (id, checked) {
     const selection = window.trainingSelection || [];
     if (checked && selection.length >= 6) {
@@ -148,7 +101,7 @@
   window.confirmTraining = function () {
     const selection = (window.trainingSelection || []).filter((id) => owned(id));
     if (!selection.length || selection.length > 6) { const warning = $("training-warning"); if (warning) warning.textContent = "1〜6振りを選択してください。"; return; }
-    selection.forEach((id) => { const member = owned(id); member.level++; member.trainingExp = 0; member.aff = clamp(member.aff + 2); member.trust = member.aff; });
+    selection.forEach((id) => { const member = owned(id); member.level++; member.aff = clamp(member.aff + 2); member.trust = member.aff; });
     G.level = (G.level || 1) + 1; G.exp = (G.exp || 0) + 15;
     missionProgress("training");
     entry("部隊", `演練を行い、${selection.map((id) => sword(id).name).join("、")}がそれぞれ1レベル成長した。`);
@@ -157,56 +110,6 @@
   };
   window.holdForgePower = holdForge;
   window.releaseForgePower = releaseForge;
-  window.stopForgePower = releaseForge;
-  // Repair action-free journal rows at render-time by consulting saved metadata, not text substitutions alone.
-  window.renderJournal = function () {
-    previous.journal();
-    const root = $("app");
-    if (!root) return;
-    const cards = [...root.querySelectorAll(":scope > section.paper")];
-    cards.forEach((card, index) => {
-      const meta = card.querySelector(".muted");
-      const log = G.logs[index];
-      if (!meta || !log) return;
-      if (Number.isFinite(log.n)) meta.textContent = `${log.year}年目 ${log.season} 行動${log.n}回目 / ${log.who}`;
-      else meta.textContent = `${log.year}年目 ${log.season} / ${log.who}`;
-    });
-  };
-  // Player-selected talk consumes an action, except the dialogue reached from an already-paid rest action.
-  window.talkChoice = function (topicIndex, choiceIndex) {
-    if (G?.penaltySeasonsRemaining > 0) return window.openTalk();
-    const id = TALK_TARGET || G.adjutant;
-    const character = sword(id);
-    const member = owned(id);
-    const choice = character?.talk?.topics?.[topicIndex]?.choices?.[choiceIndex];
-    if (!character || !member || !choice) return;
-    member.aff = clamp(member.aff + choice.aff);
-    member.trust = member.aff;
-    member.fatigue = clamp(member.fatigue - 5);
-    G.white = clamp((G.white || 0) + 1);
-    entry(character.name, `${character.name}と「${character.talk.topics[topicIndex].title}」について話した。${choice.reply}（信頼度 +${choice.aff}）`);
-    save();
-    const milestone = milestoneFor(member);
-    modalOpen(`<div class="portrait">${escapeHtml(character.art)}</div><h2>${escapeHtml(character.name)}</h2><p class="dialog-line">${escapeHtml(ageIntro(choice.reply))}</p><p>信頼度 +${choice.aff}　現在 ${member.aff}/100</p>${milestone !== null ? `<button class="wide" onclick="showAffinityEvent(sword('${id}'),owned('${id}'),${milestone})">信頼イベントを見る</button>` : ""}<button class="wide" onclick="closeModal()">本丸へ戻る</button>`);
-    if (restTalkPending) restTalkPending = false;
-    else consume();
-    save();
-  };
-  const priorStartTalk = previous.startTalk;
-  window.startTalk = function (id) {
-    if (G?.penaltySeasonsRemaining > 0) return window.openTalk();
-    TALK_TARGET = id;
-    return window.openTalk();
-  };
-  // Wrap affinity selections so the event is an action, without changing its story or reward logic.
-  window.affinityChoice = function (...args) { previous.affinityChoice?.(...args); consume(); save(); };
-  window.personalAffinityChoice = function (...args) { previous.personalAffinityChoice?.(...args); consume(); save(); };
-  window.openCrossTalk = function (id) {
-    if (G?.penaltySeasonsRemaining > 0) return window.openTalk();
-    const before = G.logs.length;
-    previous.openCrossTalk?.(id);
-    if (G.logs.length > before) { consume(); save(); }
-  };
   document.addEventListener("click", (event) => {
     if (forge && event.target?.classList?.contains("modal-backdrop")) failForge();
   });

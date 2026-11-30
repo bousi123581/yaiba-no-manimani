@@ -61,12 +61,8 @@ function fresh() {
     logs: [],
     turns: 0,
     dayAction: 0,
-    affEvents: {},
     ending: null,
   };
-}
-function save() {
-  if (G) localStorage.setItem("hanomanimani_v3", JSON.stringify(G));
 }
 function normalizeState(data) {
   if (!data || typeof data !== "object") return null;
@@ -149,123 +145,30 @@ function sword(id) {
 function owned(id) {
   return G && Array.isArray(G.owned) ? G.owned.find((x) => x.id === id) : null;
 }
-function grant(id) {
-  if (owned(id)) return false;
-  G.owned.push({
-    id,
-    level: 1,
-    aff: 30,
-    fatigue: 0,
-    milestones: [],
-    timedEvents: [],
-  });
-  return true;
-}
 function scrollTop() {
   window.scrollTo({ top: 0, behavior: "instant" });
-}
-function render() {
-  if (!G) {
-    $("status").innerHTML = "";
-    $("nav").hidden = true;
-    renderTitle();
-    return;
-  }
-  $("nav").hidden = false;
-  renderStatus();
-  if (view === "home") renderHome();
-  else if (view === "actions") renderActions();
-  else if (view === "book") renderBook();
-  else if (view === "journal") renderJournal();
-  else if (view === "profile") renderProfile();
-  else if (view === "initial") renderInitial();
-  else if (view === "forgeintro") renderForgeIntro();
-  scrollTop();
 }
 function renderTitle() {
   view = "title";
   $("app").innerHTML =
-    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.4)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
-}
-function renderStatus() {
-  G.owned = Array.isArray(G.owned) ? G.owned : [];
-  G.resources = G.resources || {
-    wood: 0,
-    stone: 0,
-    iron: 0,
-    coal: 0,
-    coins: 0,
-  };
-  G.rank = G.rank || { flower: "桜", r: "B" };
-  let a = G.owned.find((x) => x.id === G.adjutant),
-    s = a ? sword(a.id) : null;
-  $("status").className = "status" + (folded ? " folded" : "");
-  $("status").innerHTML =
-    `<div class="statgrid"><div class="stat">就任 ${G.year}年目 / ${G.age}歳</div><div class="stat">${seasonEmoji[G.season]} ${G.season}</div><div class="stat">審神者Lv.${G.level}</div><div class="stat">霊力 ${G.rank.flower}(${G.rank.r})</div><div class="stat">本丸 ${G.black > 60 ? "黒寄り" : G.black < 15 ? "穏やか" : "中立"} ${G.black}</div><div class="stat">木 ${G.resources.wood} 石 ${G.resources.stone}</div><div class="stat">鉄 ${G.resources.iron} 炭 ${G.resources.coal} 小判 ${G.resources.coins}</div><div class="stat">近侍 ${s ? s.name : "未設定"} / 行動 ${G.actions}/${G.maxActions}</div></div>`;
-}
-function renderHome() {
-  let a = owned(G.adjutant),
-    s = a ? sword(a.id) : null;
-  $("app").innerHTML =
-    `<section class="paper hero"><h2>本丸へようこそ</h2><p>${G.year}年目・${G.season}。 ${s ? s.lines.normal : "まだ静かな本丸です。"}</p><p class="muted">本丸の空気：${G.black < 20 ? "柔らかな空気が流れている。" : G.black < 55 ? "皆、少し疲れているようだ。" : "張り詰めた気配が漂っている。"}</p></section><section class="paper"><h3 class="section-title">近侍</h3>${s ? `<div class="portrait">${s.art}</div><h3>${s.name}</h3><p>${s.personality}</p>` : "近侍を選んでください"}<div class="row"><button onclick="changeAdjutant()">近侍を変更</button><button onclick="openTalk()">近侍と語らう</button></div></section><section class="paper"><h3 class="section-title">今日の営み</h3><button class="wide" onclick="setView('actions')">今日の行動を選ぶ</button><p class="muted">日々の行動が、刀たちとの縁と本丸の姿を形作ります。</p></section><section class="paper"><button class="wide" onclick="resetAsk()">新しく本丸を始める</button></section>`;
+    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.5)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
 }
 function renderActions() {
   $("app").innerHTML =
-    `<h2>今日の行動</h2><section class="paper actions">${["出陣", "鍛刀", "内番", "遠征", "演練", "休息・万屋"].map((x, i) => `<button onclick="action('${x}')">${["⚔️ 出陣", "🔨 鍛刀", "🌱 内番", "🧭 遠征", "🥋 演練", "🍵 休息・万屋"][i]}</button>`).join("")}</section><button class="wide" onclick="setView('home')">本丸へ戻る</button><button class="wide" onclick="showEndings()">節目の記録</button>`;
-}
-function renderBook() {
-  $("app").innerHTML = `<h2>刀帳</h2>${G.owned
-    .map((o) => {
-      let s = sword(o.id);
-      return `<section class="paper"><div class="row"><div class="portrait" style="flex:0 0 80px;height:80px">${s.art}</div><div><h3>${s.name}</h3><p>${s.type} / ${s.personality}</p><p>Lv.${o.level}　信頼度 ${o.aff}/100　疲労 ${o.fatigue}</p></div></div></section>`;
-    })
-    .join(
-      "",
-    )}<button class="wide" onclick="setView('home')">本丸へ戻る</button>`;
+    `<h2>今日の行動</h2><section class="paper actions">${["出陣", "鍛刀", "内番", "遠征", "演練", "休息・万屋"].map((x, i) => `<button onclick="action('${x}')">${["⚔️ 出陣", "🔨 鍛刀", "🌱 内番", "🧭 遠征", "🥋 演練", "🍵 休息・万屋"][i]}</button>`).join("")}</section><button class="wide" onclick="setView('home')">本丸へ戻る</button>`;
 }
 function renderJournal() {
   $("app").innerHTML =
     `<h2>本丸日誌</h2>${G.logs.length ? G.logs.map((l) => `<section class="paper"><div class="muted">${l.year}年目 ${l.season} 行動${l.n}回目 / ${l.who}</div><div class="log">${l.text}</div></section>`).join("") : "<p>日誌はまだ白紙です。</p>"}<button class="wide" onclick="setView('home')">本丸へ戻る</button>`;
 }
-function renderProfile() {
-  $("app").innerHTML =
-    `<section class="paper hero"><div style="font-size:2.5rem">📜 ✨ 🏯</div><h2>審神者就任の儀</h2><p class="dialog-line">「時の政府より、正式に辞令を交付する。あなたの霊力と判断をもって、歴史を守る刀剣たちの居場所を築いてほしい。焦らず、周囲と協力し、健やかな本丸を育てることを期待する。」</p><p>政府より、あなたへ本丸の管理を委ねる辞令が届いた。</p><p>サーバー：${G.server}</p><p>霊力：${G.rank.flower}(${G.rank.r})</p><p>年齢：${G.age}歳</p><p>就任理由：${G.reason}</p><p>${G.rank.r === "S" ? "強い霊力は時空の歪みにも感知されやすい。" : "霊力は本丸を支える力となる。"}</p><button class="wide" onclick="goInitial()">辞令を受け取る</button></section>`;
-}
 function renderInitial() {
   $("app").innerHTML =
     `<h2>初期刀を選ぶ</h2><p>五振りの中から、最初の近侍を選んでください。</p><section class="paper choice">${INIT_IDS.map((id) => `<button onclick="chooseInitial('${id}')">${sword(id).name}</button>`).join("")}</section>`;
-}
-function renderForgeIntro() {
-  $("app").innerHTML =
-    `<section class="paper hero"><h2>初鍛刀</h2><p>政府から届いた資材と鍛刀道具。最初の刀を迎える時が来た。</p><button class="wide" onclick="firstForge()">初期刀と鍛刀を始める</button></section>`;
 }
 function setView(v) {
   view = v;
   render();
   scrollTop();
-}
-function newStart() {
-  G = fresh();
-  view = "profile";
-  render();
-  save();
-  scrollTop();
-}
-function continueGame() {
-  G = load();
-  if (!G) {
-    renderTitle();
-    return;
-  }
-  save();
-  view = G.phase === "home" ? "home" : G.phase;
-  render();
-  scrollTop();
-}
-function goInitial() {
-  G.phase = "initial";
-  view = "initial";
-  render();
 }
 function chooseInitial(id) {
   grant(id);
@@ -326,278 +229,7 @@ function setAdjutant(id) {
   save();
   closeModal();
 }
-function ageIntro(base) {
-  return G.age < 10
-    ? "まだ幼い審神者にもわかるよう、ゆっくりと言葉を選ぶ。 " + base
-    : G.age < 16
-      ? "成長途中の審神者を気遣い、少し柔らかな言い回しで話す。 " + base
-      : G.age < 25
-        ? base
-        : "経験を重ねた審神者へ、落ち着いた調子で話す。 " + base;
-}
-function openTalk() {
-  let s = sword(G.adjutant);
-  if (!s) return;
-  let o = owned(s.id);
-  if (o) {
-    let m = milestoneFor(o);
-    if (m !== null) {
-      showAffinityEvent(s, o, m);
-      return;
-    }
-  }
-  let topics = s.talk.topics;
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}との語らい</h2><p class="dialog-line">${ageIntro(s.talk.intro)}</p><h3>話題を選ぶ</h3><div class="choice">${topics.map((t, i) => `<button onclick="talkTopic(${i})">${t.title}</button>`).join("")}</div><button class="wide" onclick="closeModal()">今日はここまで</button>`,
-  );
-}
-function talkTopic(i) {
-  let s = sword(G.adjutant),
-    topic = s.talk.topics[i];
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name} — ${topic.title}</h2><p>${ageIntro(s.talk.intro)}</p><div class="choice">${topic.choices.map((c, j) => `<button onclick="talkChoice(${i},${j})">${c.text}</button>`).join("")}</div><button class="wide" onclick="openTalk()">話題に戻る</button>`,
-  );
-}
-function talkChoice(i, j) {
-  let s = sword(G.adjutant),
-    c = s.talk.topics[i].choices[j],
-    o = owned(s.id),
-    old = o.aff;
-  o.aff = clamp(o.aff + c.aff);
-  o.fatigue = clamp(o.fatigue - 10);
-  G.white = clamp(G.white + 1);
-  entry(
-    s.name,
-    `${s.name}と「${s.talk.topics[i].title}」について話した。${c.reply} (信頼度 +${c.aff})`,
-  );
-  save();
-  let m = milestoneFor(o);
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p class="dialog-line">${ageIntro(c.reply)}</p><p>信頼度 +${c.aff}</p>${m !== null ? `<button class="wide" onclick="showAffinityEvent(sword('${s.id}'),owned('${s.id}'),${m})">信頼の節目イベントへ</button>` : ""}<button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
 
-function personalizedAffinityEvent(s, o, t) {
-  let data = PERSONAL_EVENTS[s.id] || [
-    [
-      "本丸でのひととき",
-      "本丸で穏やかな時間を過ごした。",
-      "これからも互いに支え合っていこう。",
-    ],
-  ];
-  let idx = Math.min(t, data.length - 1);
-  let ev = data[idx];
-  let response = [
-    "ありがとう。そう言ってもらえると励みになる。",
-    "互いに無理のない形で続けよう。",
-    "その考えも大切にしたい。",
-  ];
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${["小さな信頼", "協力の実感", "絆の確認", "長い歩み"][t]}</h2><p>${ev[1]}</p><p class="dialog-line">${s.name}：「${ev[2]}」</p><div class="choice"><button onclick="personalAffinityChoice('${s.id}',${[40, 60, 80, 100][t]},0)">感謝を伝える</button><button onclick="personalAffinityChoice('${s.id}',${[40, 60, 80, 100][t]},1)">皆で続けていこうと提案する</button><button onclick="personalAffinityChoice('${s.id}',${[40, 60, 80, 100][t]},2)">日誌に記録する</button></div>`,
-  );
-}
-function personalAffinityChoice(id, threshold, i) {
-  let o = owned(id),
-    s = sword(id);
-  if (!o.milestones) o.milestones = [];
-  if (!o.milestones.includes(threshold)) o.milestones.push(threshold);
-  let replies = [
-    "感謝の言葉を交わした。",
-    "これからも協力することを確認した。",
-    "今日の出来事を日誌に残した。",
-  ];
-  o.aff = clamp(o.aff + 2);
-  entry(s.name, `信頼イベント「${threshold}」：${replies[i]}`);
-  save();
-  modalOpen(
-    `<h2>${s.name}</h2><p>${replies[i]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
-function personalTimedEvent(o, s) {
-  let list = PERSONAL_EVENTS[s.id] || [
-    [
-      "本丸でのひととき",
-      "本丸で穏やかな時間を過ごした。",
-      "これからも互いに支え合っていこう。",
-    ],
-  ];
-  let idx = (o.timedEvents || []).length % list.length;
-  let ev = list[idx];
-  if (!o.timedEvents) o.timedEvents = [];
-  o.timedEvents.push(idx);
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${ev[0]}</h2><p>${ev[1]}</p><p class="dialog-line">${s.name}：「${ev[2]}」</p><div class="choice"><button onclick="timedPersonalChoice('${o.id}',0,'${ev[0]}')">話を聞く</button><button onclick="timedPersonalChoice('${o.id}',1,'${ev[0]}')">一緒に取り組む</button><button onclick="timedPersonalChoice('${o.id}',2,'${ev[0]}')">日誌に残す</button></div>`,
-  );
-}
-function timedPersonalChoice(id, i, title) {
-  let o = owned(id),
-    s = sword(id);
-  let msgs = [
-    "落ち着いて話す時間を持った。",
-    "協力して小さな仕事を進めた。",
-    "出来事を日誌に記録した。",
-  ];
-  o.aff = clamp(o.aff + [2, 4, 3][i]);
-  o.fatigue = clamp(o.fatigue - 2);
-  G.white = clamp(G.white + 1);
-  entry(s.name, `${title}：${msgs[i]} (信頼度 +${[2, 4, 3][i]})`);
-  save();
-  modalOpen(
-    `<h2>${s.name}</h2><p>${msgs[i]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
-function milestoneFor(o) {
-  if (!o) return null;
-  let thresholds = [40, 60, 80, 100];
-  if (!o.milestones) o.milestones = [];
-  return thresholds.findIndex(
-    (t, i) => o.aff >= t && !o.milestones.includes(t),
-  ) >= 0
-    ? thresholds.findIndex((t, i) => o.aff >= t && !o.milestones.includes(t))
-    : null;
-}
-function showAffinityEvent(s, o, t) {
-  personalizedAffinityEvent(s, o, t);
-  return;
-  let threshold = [40, 60, 80, 100][t],
-    title = ["信頼の芽生え", "支え合う仲", "確かな絆", "揺るがぬ信頼"][t],
-    story = [
-      `${s.name}は、あなたが日々の小さな約束を守ってきたことに気づいたようだ。\n「……以前より、安心して話せるようになった」`,
-      ` ${s.name}は本丸の仕事を終え、協力することの意味を語る。\n「一人で抱えず、これからも相談し合おう」`,
-      ` ${s.name}は本丸の仲間たちとあなたの連携を見て、静かに頷いた。\n「この場所を、皆で守っていきたい」`,
-      ` ${s.name}は長い歩みを振り返る。\n「積み重ねた信頼は、簡単には揺らがないものだな」`,
-    ][t];
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${title}</h2><p>${story}</p><div class="choice"><button onclick="affinityChoice('${s.id}',${threshold},0)">言葉を受け止め、感謝する</button><button onclick="affinityChoice('${s.id}',${threshold},1)">少し照れながら話題を変える</button><button onclick="affinityChoice('${s.id}',${threshold},2)">今は返事を保留して、仕事に戻る</button></div>`,
-  );
-}
-function affinityChoice(id, threshold, choice) {
-  let o = owned(id),
-    s = sword(id);
-  if (!o.milestones) o.milestones = [];
-  if (!o.milestones.includes(threshold)) o.milestones.push(threshold);
-  let replies = [
-    "「こちらこそ、ありがとう。これからもよろしく頼む。」",
-    "「はは、無理に言葉にしなくてもいいさ。」",
-    "「了解。必要なときにまた話そう。」",
-  ];
-  entry(s.name, `信頼度${threshold}の節目：${replies[choice]}`);
-  save();
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p>${replies[choice]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
-function timedChoice(id, i, title) {
-  let o = owned(id),
-    s = sword(id);
-  let msg = [
-    "皆で穏やかな時間を過ごした。",
-    "相談を通して、互いの考えを知る機会になった。",
-    "気遣いが本丸に広がった。",
-  ][i];
-  o.aff = clamp(o.aff + 2);
-  G.white = clamp(G.white + 1);
-  entry(s.name, `${title}：${msg} (信頼度 +2)`);
-  save();
-  modalOpen(
-    `<h2>${s.name}</h2><p>${msg}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
-function action(name) {
-  if (G.actions <= 0) {
-    modalOpen(
-      `<h2>行動回数が尽きた</h2><p>季節を進めて休息を取ろう。</p><button class="wide" onclick="advanceSeason()">季節を進める</button>`,
-    );
-    return;
-  }
-  switch (name) {
-    case "休息・万屋":
-      rest();
-      return;
-    case "鍛刀":
-      forge();
-      return;
-    case "内番":
-      duty();
-      break;
-    case "遠征":
-      expedition();
-      break;
-    case "演練":
-      training();
-      break;
-    case "出陣":
-      combat();
-      return;
-  }
-  consume();
-  setView("journal");
-}
-function rest() {
-  let o = owned(G.adjutant);
-  if (o) {
-    o.fatigue = clamp(o.fatigue - 20);
-    o.aff = clamp(o.aff + 5);
-  }
-  G.black = clamp(G.black - 3);
-  entry(
-    sword(G.adjutant).name,
-    "休息を取り、近侍と語らう時間を持った。疲労が和らぎ、信頼度が上がった。",
-  );
-  consume();
-  save();
-  setView("home");
-  openTalk();
-}
-function forge() {
-  if (G.owned.length >= 12) {
-    modalOpen(
-      `<h2>本丸の顕現枠がいっぱいです</h2><p>この本丸に迎えられる刀剣男士は最大12振りです。</p><button class="wide" onclick="closeModal()">戻る</button>`,
-    );
-    return;
-  }
-  if (G.resources.wood < 100 || G.resources.iron < 100) {
-    modalOpen(
-      `<h2>資材不足</h2><p>木材と鉄が各100必要です。</p><button class="wide" onclick="closeModal()">戻る</button>`,
-    );
-    return;
-  }
-  let pool = SWORDS.filter((s) => !owned(s.id));
-  if (!pool.length) {
-    modalOpen(
-      `<h2>顕現できる刀剣男士はいません</h2><p>実装済みの刀剣男士は全員本丸にいます。</p><button class="wide" onclick="closeModal()">戻る</button>`,
-    );
-    return;
-  }
-  G.resources.wood -= 100;
-  G.resources.iron -= 100;
-  let id = rand(pool).id;
-  if (!grant(id)) {
-    modalOpen(
-      `<h2>顕現できませんでした</h2><p>本丸の枠を確認してください。</p><button class="wide" onclick="closeModal()">戻る</button>`,
-    );
-    return;
-  }
-  entry(sword(id).name, `鍛刀を行い、${sword(id).name}が顕現した。`);
-  consume();
-  save();
-  setView("journal");
-  showModal(
-    `<div class="portrait">${sword(id).art} ✨</div><h2>${sword(id).name} 顕現</h2><p>${sword(id).lines.normal}</p><button class="wide" onclick="closeModal()">日誌へ戻る</button>`,
-  );
-}
-function duty() {
-  let o = owned(G.adjutant);
-  if (o) {
-    o.aff = clamp(o.aff + 8);
-    o.fatigue = clamp(o.fatigue + 4);
-  }
-  G.resources.coins += 15;
-  entry(
-    sword(G.adjutant).name,
-    "畑・馬・手合せなどの内番を行った。小さな働きが本丸を支える。",
-  );
-}
 function expedition() {
   G.resources.wood += 80;
   G.resources.stone += 60;
@@ -606,80 +238,11 @@ function expedition() {
   if (o) o.aff = clamp(o.aff + 5);
   entry(sword(G.adjutant).name, "遠征隊が帰還。資材と小判を持ち帰った。");
 }
-function training() {
-  G.level++;
-  G.exp += 15;
-  let o = owned(G.adjutant);
-  if (o) o.aff = clamp(o.aff + 4);
-  entry(
-    sword(G.adjutant).name,
-    "演練を行い、互いの技を磨いた。審神者レベルが上がった。",
-  );
-}
-function combat() {
-  let s = sword(G.adjutant),
-    o = owned(G.adjutant);
-  modalOpen(
-    `<h2>出陣</h2><div class="portrait">${s.art}</div><p>${s.lines.expedition}</p><p>戦況を判断してください。</p><div class="choice"><button onclick="battleResolve(false)">慎重に進み、撤退も視野に入れる</button><button onclick="battleResolve(true)">さらに進軍する（危険）</button></div>`,
-  );
-}
-function battleResolve(risky) {
-  let o = owned(G.adjutant),
-    s = sword(G.adjutant);
-  if (risky && G.black > 35) {
-    G.black = clamp(G.black + 8);
-    entry(
-      s.name,
-      "危険な進軍は避けられず、部隊は消耗した。無理を重ねる前に立て直す必要がある。",
-    );
-  } else {
-    G.resources.coins += 20;
-    G.exp += 20;
-    o.level++;
-    o.aff = clamp(o.aff + 6);
-    entry(s.name, "出陣を終え、部隊は無事帰還。経験を積み、連携が深まった。");
-    if (Math.random() < 0.2) {
-      let pool = SWORDS.filter((x) => !owned(x.id));
-      if (pool.length) {
-        let id = rand(pool).id;
-        grant(id);
-        entry(
-          sword(id).name,
-          `${sword(id).name}が戦場の縁から本丸に加わった。`,
-        );
-      }
-    }
-  }
-  consume();
-  save();
-  setView("journal");
-}
-function showEndings() {
-  let ending =
-    G.black >= 70
-      ? "張り詰めた本丸"
-      : G.white >= 70
-        ? "穏やかな本丸"
-        : G.year >= 20
-          ? "長く続く本丸"
-          : "これから築く本丸";
-  modalOpen(
-    `<h2>本丸の節目</h2><p>現在の歩みから見える姿：<strong>${ending}</strong></p><p>${G.year}年目、${G.age}歳。日々の選択は、本丸の空気や刀たちとの信頼に積み重なっていく。</p><button class="wide" onclick="closeModal()">閉じる</button>`,
-  );
-}
 function resetAsk() {
   let s = G && sword(G.adjutant);
   modalOpen(
     `<h2>本丸を閉じる？</h2><p>${s ? s.lines.farewell : "これまでの記録が消えます。"}<br>保存データを初期化しますか？</p><div class="row"><button onclick="resetGame()">新しく始める</button><button onclick="closeModal()">やめる</button></div>`,
   );
-}
-function resetGame() {
-  localStorage.removeItem("hanomanimani_v3");
-  G = null;
-  view = "title";
-  $("modal").hidden = true;
-  render();
-  scrollTop();
 }
 $("fold").onclick = () => {
   folded = !folded;
@@ -692,8 +255,6 @@ $("nav").addEventListener("click", (e) => {
 $("modal").addEventListener("click", (e) => {
   if (e.target.classList.contains("modal-backdrop")) closeModal();
 });
-renderTitle();
-
 //
 let TALK_TARGET = null;
 let BATTLE = null;
@@ -717,15 +278,8 @@ function grant(id) {
     fatigue: 0,
     condition: "健康",
     milestones: [],
-    timedEvents: [],
   });
   return true;
-}
-function save() {
-  if (G) {
-    normalizeTrust();
-    localStorage.setItem("hanomanimani_v3", JSON.stringify(G));
-  }
 }
 function render() {
   if (!G) {
@@ -786,52 +340,6 @@ function startTalkSelect() {
       .join(
         "",
       )}</div><button class="wide" onclick="closeModal()">閉じる</button>`,
-  );
-}
-function startTalk(id) {
-  TALK_TARGET = id;
-  openTalk();
-}
-function openTalk() {
-  let id = TALK_TARGET || G.adjutant;
-  let s = sword(id);
-  if (!s || !owned(id)) return;
-  TALK_TARGET = id;
-  let o = owned(id);
-  let m = milestoneFor(o);
-  if (m !== null) {
-    showAffinityEvent(s, o, m);
-    return;
-  }
-  let topics = s.talk.topics;
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}との語らい</h2><p class="dialog-line">${ageIntro(s.talk.intro)}</p><h3>話題を選ぶ</h3><div class="choice">${topics.map((t, i) => `<button onclick="talkTopic(${i})">${t.title}</button>`).join("")}</div><button class="wide" onclick="closeModal()">今日はここまで</button>`,
-  );
-}
-function talkTopic(i) {
-  let s = sword(TALK_TARGET || G.adjutant),
-    topic = s.talk.topics[i];
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name} — ${topic.title}</h2><p>${ageIntro(s.talk.intro)}</p><div class="choice">${topic.choices.map((c, j) => `<button onclick="talkChoice(${i},${j})">${c.text}</button>`).join("")}</div><button class="wide" onclick="openTalk()">話題に戻る</button>`,
-  );
-}
-function talkChoice(i, j) {
-  let id = TALK_TARGET || G.adjutant,
-    s = sword(id),
-    c = s.talk.topics[i].choices[j],
-    o = owned(id);
-  o.aff = clamp(o.aff + c.aff);
-  o.trust = o.aff;
-  o.fatigue = clamp(o.fatigue - 5);
-  G.white = clamp(G.white + 1);
-  entry(
-    s.name,
-    `${s.name}と「${s.talk.topics[i].title}」について話した。${c.reply}（信頼度 +${c.aff}）`,
-  );
-  save();
-  let m = milestoneFor(o);
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p class="dialog-line">${ageIntro(c.reply)}</p><p>信頼度 +${c.aff}　現在 ${o.aff}/100</p>${m !== null ? `<button class="wide" onclick="showAffinityEvent(sword('${id}'),owned('${id}'),${m})">信頼度の節目イベントへ</button>` : ""}<button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
   );
 }
 function duty() {
@@ -982,7 +490,7 @@ function renderBattleView() {
       })
       .join(
         "",
-      )}</div></details></section><section class="paper battle-history"><h3 class="section-title">戦闘・進軍ログ</h3><div id="battle-log-list" aria-live="polite">${b.logs.map((x, i) => `<div class="log ${i === b.logs.length - 1 ? "latest-log" : ""}">${x}</div>`).join("")}</div></section><div class="battle-fixed-controls"><button class="wide primary-action" onclick="${actionFn}">${actionLabel}</button>${canRetreat ? `<div class="row"><button onclick="inspectParty()">部隊詳細</button><button onclick="retreatBattle()">撤退する</button></div>` : ""}</div>`;
+      )}</div></details></section><section class="paper battle-history"><h3 class="section-title">戦闘・進軍ログ</h3><div id="battle-log-list" aria-live="polite">${b.logs.map((x, i) => `<div class="log ${i === b.logs.length - 1 ? "latest-log" : ""}">${x}</div>`).join("")}</div></section><div class="battle-fixed-controls"><button class="wide primary-action" onclick="${actionFn}">${actionLabel}</button>${canRetreat ? `<div class="row"><button onclick="retreatBattle()">撤退する</button></div>` : ""}</div>`;
   let logbox = $("battle-log-list");
   if (logbox) {
     let latest = logbox.querySelector?.(".latest-log");
@@ -1074,20 +582,6 @@ function continueBattle() {
   save();
   render();
 }
-function inspectParty() {
-  let ids = BATTLE?.party || G.owned.slice(0, 6).map((o) => o.id);
-  let html = `<h2>部隊の状態</h2>${ids
-    .map((id) => owned(id))
-    .filter(Boolean)
-    .map(
-      (o) =>
-        `<section class="paper"><b>${sword(o.id).name}</b><p>Lv.${o.level} / 信頼度 ${o.aff}/100 / 疲労 ${o.fatigue} / 状態 ${o.condition || "健康"}</p></section>`,
-    )
-    .join(
-      "",
-    )}<button class="wide" onclick="closeModal()">進軍画面へ戻る</button>`;
-  modalOpen(html);
-}
 function retreatBattle() {
   if (!BATTLE) return;
   BATTLE.retreated = true;
@@ -1125,54 +619,12 @@ function finishBattle() {
   closeModal();
   setView("home");
 }
-function battleResolve(risky) {
-  beginBattle();
-}
-function affinityChoice(id, threshold, choice) {
-  let o = owned(id),
-    s = sword(id);
-  if (!o.milestones) o.milestones = [];
-  if (!o.milestones.includes(threshold)) o.milestones.push(threshold);
-  let replies = [
-    "「こちらこそ、ありがとう。これからもよろしく頼む。」",
-    "「はは、無理に言葉にしなくてもいいさ。」",
-    "「了解。必要なときにまた話そう。」",
-  ];
-  entry(s.name, `信頼度${threshold}の節目：${replies[choice]}`);
-  save();
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}</h2><p>${replies[choice]}</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
 // v8.1: 行動消費の重複防止、特殊会話、進軍中セーブ
 function action(name) {
-  if (G.actions <= 0) {
-    modalOpen(
-      `<h2>行動回数が尽きた</h2><p>季節を進めて休息を取りましょう。</p><button class="wide" onclick="advanceSeason()">季節を進める</button>`,
-    );
-    return;
-  }
-  if (name === "休息・万屋") {
-    rest();
-    return;
-  }
-  if (name === "鍛刀") {
-    forge();
-    return;
-  }
-  if (name === "内番") {
-    duty();
-    return;
-  }
-  if (name === "出陣") {
-    combat();
-    return;
-  }
-  if (name === "遠征") expedition();
-  else if (name === "演練") training();
-  consume();
-  save();
-  setView("journal");
+  if (!G || G.actions<=0) return;
+  if (name==="内番") return duty();
+  if (name==="出陣") return combat();
+  if (name==="遠征") { expedition(); consume(); save(); setView("journal"); }
 }
 function save() {
   if (G) {
@@ -1219,78 +671,5 @@ function renderStatus() {
   $("status").innerHTML =
     `<div class="statgrid"><div class="stat">就任 ${G.year}年目 / ${G.age}歳</div><div class="stat">${seasonEmoji[G.season]} ${G.season}</div><div class="stat">審神者Lv.${G.level}</div><div class="stat">霊力 ${G.rank.flower}(${G.rank.r})</div><div class="stat">本丸 ${G.black > 60 ? "黒寄り" : G.black < 15 ? "穏やか" : "中立"} ${G.black}</div><div class="stat">木 ${G.resources.wood} 石 ${G.resources.stone}</div><div class="stat">鉄 ${G.resources.iron} 炭 ${G.resources.coal} 小判 ${G.resources.coins}</div><div class="stat">近侍 ${s ? s.name : "未設定"} / 行動 ${G.actions}/${G.maxActions}</div></div>`;
 }
-const CROSS_TALKS = [
 
-  {
-    a: "mikazuki",
-    b: "tsuru",
-    title: "月夜の趣向",
-    line: "三日月と鶴丸が、縁側で月見の席に小さな趣向を添えようと相談している。",
-    reply:
-      "三日月「さて、どのような席になるか楽しみだな」　鶴丸「驚きは控えめに、皆が喜ぶものにしよう」",
-  },
-  {
-    a: "chougi",
-    b: "kunihiro",
-    title: "記録と稽古",
-    line: "長義と山姥切が、稽古の記録を見ながら改善点を話し合っている。",
-    reply:
-      "長義「記録を見れば、次に何をすべきか分かる」　山姥切「……ああ。次の稽古に活かそう」",
-  },
-  {
-    a: "yagen",
-    b: "fudou",
-    title: "休憩のすすめ",
-    line: "薬研が不動に休憩を勧め、二振りで温かい茶を用意している。",
-    reply: "薬研「無理は禁物だぜ」　不動「うん。今日は少しゆっくりしてみるよ」",
-  },
-  {
-    a: "kasen",
-    b: "jikkyu",
-    title: "季節の献立",
-    line: "歌仙と実休が、旬の食材を使った献立を考えている。",
-    reply:
-      "歌仙「季節を味わう献立にしよう」　実休「皆がほっとできる食卓にしたいね」",
-  },
-];
-function openCrossTalk(id) {
-  let pairs = CROSS_TALKS.filter(
-    (x) => (x.a === id && owned(x.b)) || (x.b === id && owned(x.a)),
-  );
-  if (!pairs.length) {
-    modalOpen(
-      `<h2>特別な会話</h2><p>この刀と特別な会話をする相手は、まだ本丸にいないようです。</p><button class="wide" onclick="openTalk()">戻る</button>`,
-    );
-    return;
-  }
-  let p = rand(pairs);
-  entry("本丸", `特殊会話「${p.title}」：${p.line}`);
-  G.owned
-    .filter((o) => o.id === p.a || o.id === p.b)
-    .forEach((o) => {
-      o.aff = clamp(o.aff + 2);
-      o.trust = o.aff;
-    });
-  save();
-  modalOpen(
-    `<h2>${p.title}</h2><p>${p.line}</p><p class="dialog-line">${p.reply}</p><p>二振りの信頼度がそれぞれ2上がった。</p><button class="wide" onclick="closeModal()">本丸へ戻る</button>`,
-  );
-}
-// 通常会話画面に、所持状況に応じた刀同士の特殊会話入口を追加
-const _v8OpenTalk = openTalk;
-function openTalk() {
-  let id = TALK_TARGET || G.adjutant,
-    s = sword(id);
-  if (!s || !owned(id)) return;
-  let o = owned(id),
-    m = milestoneFor(o);
-  if (m !== null) {
-    showAffinityEvent(s, o, m);
-    return;
-  }
-  let topics = s.talk.topics;
-  modalOpen(
-    `<div class="portrait">${s.art}</div><h2>${s.name}との語らい</h2><p class="dialog-line">${ageIntro(s.talk.intro)}</p><h3>話題を選ぶ</h3><div class="choice">${topics.map((t, i) => `<button onclick="talkTopic(${i})">${t.title}</button>`).join("")}</div><button class="wide" onclick="openCrossTalk('${id}')">刀剣男士同士の特別会話</button><button class="wide" onclick="closeModal()">今日はここまで</button>`,
-  );
-}
-
+renderTitle();

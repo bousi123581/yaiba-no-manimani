@@ -1,8 +1,5 @@
 /* Annual objectives and UI/gameplay extensions layered over the base game. */
 (() => {
-  const MATERIALS = ["wood", "stone", "coal", "iron"];
-  const RESOURCE_KEYS = [...MATERIALS, "coins"];
-  const RESOURCE_LABELS = { wood: "木", stone: "石", coal: "炭", iron: "鉄", coins: "小判" };
   const MISSION_TEMPLATES = [
     { id: "sortie", label: "出陣を2回行う", target: 2 },
     { id: "training", label: "演練を1回行う", target: 1 },
@@ -13,10 +10,9 @@
   const base = {
     fresh, load, save, render, renderTitle, renderHome, renderActions, renderBook,
     renderJournal, renderBattleView, renderStatus, action,
-    talkChoice, doDuty, battleStep, advanceBattle, returnBattle,
+    doDuty, battleStep, advanceBattle, returnBattle,
     entry, resetGame,
   };
-  let forgeSession = null;
 
   function conditionFor(hp) {
     if (hp <= 20) return "重症";
@@ -37,12 +33,10 @@
     state.missionCycle = Number.isFinite(state.missionCycle) ? state.missionCycle : 0;
     state.penaltySeasonsRemaining = Math.max(0, Number.isFinite(state.penaltySeasonsRemaining) ? state.penaltySeasonsRemaining : 0);
     state.penaltyActive = state.penaltySeasonsRemaining > 0;
-    state.spontaneousEventTurns = Number.isFinite(state.spontaneousEventTurns) ? state.spontaneousEventTurns : -1;
     (state.owned || []).forEach((member) => {
       if (!Number.isFinite(member.hp)) member.hp = ({ 健康: 100, 軽傷: 70, 中傷: 45, 重傷: 20, 重症: 20 })[member.condition] ?? 100;
       member.hp = clamp(member.hp, 0, 100);
       member.condition = conditionFor(member.hp);
-      member.trainingExp = Number.isFinite(member.trainingExp) ? member.trainingExp : 0;
       member.fatigue = Number.isFinite(member.fatigue) ? clamp(member.fatigue) : 0;
     });
     if (Array.isArray(state.logs)) state.logs.forEach((log) => {
@@ -64,9 +58,6 @@
     normalize(G);
     const done = G.missions.filter((mission) => mission.progress >= mission.target).length;
     return `<section class="paper annual-missions"><h3>年間任務目標</h3><p class="mission-limit">第${(G.missionCycle||0)+1}期　期限：冬の終わり（残り ${4-seasons.indexOf(G.season)} 季節）</p><p class="muted">全目標達成で各資源+50。期限内に達成できない場合、資源減少と次季の会話制限が発生します。</p><ul>${G.missions.map((mission) => `<li class="${mission.progress >= mission.target ? "is-complete" : ""}"><span>${mission.progress >= mission.target ? "✓" : "□"} ${mission.label}</span><b>${mission.progress}/${mission.target}</b></li>`).join("")}</ul><p class="mission-total">達成 ${done}/${G.missions.length}</p>${G.penaltyActive ? '<p class="danger">任務未達ペナルティ中：刀剣との会話はできません。</p>' : ""}</section>`;
-  }
-  function showTalkPenalty() {
-    modalOpen('<h2>会話できません</h2><p>年間任務未達のペナルティ中です。次の季節が終わるまで刀剣男士との会話はできません。</p><button class="wide" onclick="closeModal()">確認</button>');
   }
   function addMissionToHome() {
     const app = $("app");
@@ -144,62 +135,8 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.4)";
+    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.5)";
   }
-  function restEveryone() {
-    if (!G || G.actions <= 0) return action("休憩");
-    G.owned.forEach((member) => { member.fatigue = clamp(member.fatigue - 20); });
-    G.black = clamp((G.black || 0) - 3);
-    base.entry("本丸", "本丸の皆で休憩を取り、全員の疲労が和らいだ。");
-    consume();
-    save();
-    closeModal();
-    setView("journal");
-  }
-  function openRestMenu() {
-    if (!G || G.actions <= 0) return base.action("休憩");
-    if (G.penaltySeasonsRemaining > 0) {
-      modalOpen('<h2>休憩は選べません</h2><p>任務未達ペナルティ中のため、次の季節が終わるまで休憩できません。</p><button class="wide" onclick="closeModal()">確認</button>');
-      return;
-    }
-    modalOpen(`<h2>休憩</h2><p>誰と休憩しますか？どちらも行動回数を1回消費します。</p><div class="choice"><button onclick="restAdjutant()">近侍と休憩する</button><button onclick="restEveryone()">本丸のみんなで休憩する</button></div><button class="wide" onclick="closeModal()">戻る</button>`);
-  }
-  function beginForge() {
-    if (forgeSession) return;
-    const costs = { wood: 100, stone: 100, coal: 100, iron: 100 };
-    if (G.owned.length >= 12) return modalOpen('<h2>本丸の顕現枠がいっぱいです</h2><p>最大12振りまで迎えられます。</p><button class="wide" onclick="closeModal()">戻る</button>');
-    if (MATERIALS.some((key) => G.resources[key] < costs[key])) return modalOpen('<h2>資材不足</h2><p>鍛刀には木・石・炭・鉄が各100必要です。</p><button class="wide" onclick="closeModal()">戻る</button>');
-    const pool = SWORDS.filter((item) => !owned(item.id));
-    if (!pool.length) return modalOpen('<h2>顕現できる刀剣男士はいません</h2><p>実装済みの刀剣男士は全員本丸にいます。</p><button class="wide" onclick="closeModal()">戻る</button>');
-    forgeSession = { id: rand(pool).id, charged: false };
-    modalOpen('<div class="forge-scene"><div class="forge-spark">✦</div><h2>資源を投入しています</h2><p>木・石・炭・鉄を各100ずつ、鍛刀釜へ。</p><div class="forge-materials">🌲　🪨　⚫　⚙️</div><div class="forge-progress"><span></span></div></div>');
-    setTimeout(() => {
-      if (!forgeSession) return;
-      const sw = sword(forgeSession.id);
-      modalOpen(`<div class="forge-scene forge-reveal"><div class="forge-sword">${sw.art}</div><h2>鍛刀が完了しました</h2><p>刀身に霊力を込めてください。画面を長押しすると霊力が集まります。</p><button id="forge-charge" class="forge-charge" onpointerdown="startForgeCharge(event)" onpointerup="stopForgeCharge()" onpointercancel="stopForgeCharge()" onpointerleave="stopForgeCharge()">長押しして霊力を込める</button><div class="charge-track"><span id="charge-progress"></span></div><p id="charge-hint" aria-live="polite">長押しを続けてください</p></div>`);
-    }, 850);
-  }
-  function completeForge() {
-    if (!forgeSession || forgeSession.charged) return;
-    if (G.owned.length >= 12 || MATERIALS.some((key) => G.resources[key] < 100)) {
-      forgeSession = null;
-      return modalOpen('<h2>顕現できませんでした</h2><p>枠または資材を確認してください。</p><button class="wide" onclick="closeModal()">戻る</button>');
-    }
-    forgeSession.charged = true;
-    MATERIALS.forEach((key) => { G.resources[key] -= 100; });
-    const id = forgeSession.id;
-    grant(id);
-    progress("forge");
-    const sw = sword(id);
-    base.entry(sw.name, `鍛刀を行い、${sw.name}が顕現した。`);
-    consume();
-    save();
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    modalOpen(`<div class="forge-scene forge-blossom ${reducedMotion ? "reduced-motion" : ""}"><div class="petal-burst" aria-hidden="true">🌸　✿　🌸　✿　🌸</div><div class="forge-sword">${sw.art}</div><h2>${sw.name} 顕現</h2><p>${sw.lines.normal}</p><button class="wide" onclick="closeModal()">本丸へ</button></div>`);
-    forgeSession = null;
-    renderStatus();
-  }
-
   window.fresh = () => normalize(base.fresh());
   window.load = () => normalize(base.load());
   window.save = () => { normalize(G); return base.save(); };
@@ -237,8 +174,6 @@
   window.action = (name) => {
     if (!G) return;
     normalize(G);
-    if (["休憩", "休息・万屋"].includes(name)) return openRestMenu();
-    if (name === "鍛刀") return beginForge();
     if (name === "手入れ") {
       const injured = G.owned.filter((member) => member.hp < 100);
       if (!injured.length) return modalOpen('<h2>手入れは不要です</h2><p>負傷している刀剣はいません。</p><button class="wide" onclick="closeModal()">戻る</button>');
@@ -246,58 +181,7 @@
       modalOpen(`<h2>手入れ</h2><p>玉鋼50・砥石50を使い、刀剣のHPを50回復します。</p>${canTreat ? "" : '<p class="danger">資材が不足しています。</p>'}<div class="choice">${injured.map((member) => `<button ${canTreat ? "" : "disabled"} onclick="treatSword('${member.id}')">${sword(member.id).name}　${conditionFor(member.hp)}　HP ${member.hp}/100</button>`).join("")}</div><button class="wide" onclick="closeModal()">戻る</button>`);
       return;
     }
-    if (name === "演練") {
-      if (!G.owned.length) return modalOpen('<h2>演練できません</h2><p>先に刀剣男士を迎えましょう。</p><button class="wide" onclick="closeModal()">戻る</button>');
-      modalOpen(`<h2>演練する刀剣を選ぶ</h2><p>選んだ刀剣に経験値20を付与します。</p><div class="choice">${G.owned.map((member) => `<button onclick="trainSword('${member.id}')">${sword(member.id).name}　Lv.${member.level}　${conditionFor(member.hp)}</button>`).join("")}</div><button class="wide" onclick="closeModal()">戻る</button>`);
-      return;
-    }
     return base.action(name);
-  };
-  window.restAdjutant = () => {
-    if (!G || G.actions <= 0) return base.action("休憩");
-    if (G.penaltySeasonsRemaining > 0) {
-      modalOpen('<h2>休憩は選べません</h2><p>ペナルティ中のため、次の季節が終わるまで休憩できません。</p><button class="wide" onclick="closeModal()">確認</button>');
-      return;
-    }
-    const member = owned(G.adjutant);
-    if (member) { member.fatigue = clamp(member.fatigue - 20); member.aff = clamp(member.aff + 5); member.trust = member.aff; }
-    G.black = clamp((G.black || 0) - 3);
-    base.entry(sword(G.adjutant)?.name || "本丸", "近侍と休憩を取り、疲労が和らいだ。");
-    consume(); save(); closeModal(); setView("journal");
-  };
-  window.restEveryone = () => {
-    if (!G) return;
-    if (G.actions <= 0) return base.action("休憩");
-    if (G.penaltySeasonsRemaining > 0) {
-      modalOpen('<h2>休憩は選べません</h2><p>ペナルティ中のため、次の季節が終わるまで休憩できません。</p><button class="wide" onclick="closeModal()">確認</button>');
-      return;
-    }
-    G.owned.forEach((member) => { member.fatigue = clamp(member.fatigue - 20); });
-    G.black = clamp((G.black || 0) - 3);
-    base.entry("本丸", "本丸のみんなで休憩を取り、全員の疲労が和らいだ。");
-    consume(); save(); closeModal(); setView("journal");
-  };
-  window.openTalk = () => {
-    if (G?.penaltySeasonsRemaining > 0) return showTalkPenalty();
-    return baseOpenTalk();
-  };
-  window.startTalk = (id) => {
-    if (G?.penaltySeasonsRemaining > 0) return showTalkPenalty();
-    TALK_TARGET = id;
-    return window.openTalk();
-  };
-  window.talkChoice = (...args) => {
-    if (G?.penaltySeasonsRemaining > 0) return showTalkPenalty();
-    base.talkChoice(...args);
-    consume();
-    save();
-  };
-  const baseCrossTalk = openCrossTalk;
-  window.openCrossTalk = (id) => {
-    if (G?.penaltySeasonsRemaining > 0) return showTalkPenalty();
-    const oldLogCount = G.logs.length;
-    baseCrossTalk(id);
-    if (G.logs.length > oldLogCount) { consume(); save(); }
   };
   window.doDuty = (id) => { base.doDuty(id); progress("duty"); save(); };
   window.treatSword = (id) => {
@@ -307,43 +191,6 @@
     member.hp = clamp(member.hp + 50); member.condition = conditionFor(member.hp);
     base.entry(sword(id).name, `手入れを行い、HPが${member.hp}/100に回復した。状態：${member.condition}。`);
     consume(); save(); closeModal(); setView("journal");
-  };
-  window.trainSword = (id) => {
-    const member = owned(id);
-    if (!member) return;
-    member.trainingExp += 20;
-    while (member.trainingExp >= member.level * 30) { member.trainingExp -= member.level * 30; member.level++; }
-    G.level++; G.exp += 15; member.aff = clamp(member.aff + 4); member.trust = member.aff;
-    progress("training"); base.entry(sword(id).name, `演練を行い、${sword(id).name}が経験を積んだ。`);
-    consume(); save(); closeModal(); setView("journal");
-  };
-  window.beginForgeCharge = () => {};
-  window.startForgeCharge = (event) => {
-    if (!forgeSession || forgeSession.charged || forgeSession.timer) return;
-    event?.preventDefault?.();
-    const button = $("forge-charge");
-    button?.classList.add("charging");
-    const started = Date.now();
-    forgeSession.timer = setInterval(() => {
-      const amount = Math.min(100, ((Date.now() - started) / 1400) * 100);
-      const bar = $("charge-progress");
-      if (bar) bar.style.width = `${amount}%`;
-      if (amount >= 100) {
-        clearInterval(forgeSession.timer);
-        forgeSession.timer = null;
-        completeForge();
-      }
-    }, 30);
-  };
-  window.stopForgeCharge = () => {
-    if (!forgeSession?.timer) return;
-    clearInterval(forgeSession.timer);
-    forgeSession.timer = null;
-    const bar = $("charge-progress");
-    if (bar) bar.style.width = "0%";
-    $("forge-charge")?.classList.remove("charging");
-    const hint = $("charge-hint");
-    if (hint) hint.textContent = "霊力が途切れました。もう一度長押ししてください。";
   };
   window.advanceBattle = (...args) => {
     const result = base.advanceBattle(...args);
@@ -367,6 +214,6 @@
   if (header && status && status.parentElement !== header) header.append(status);
   const foldButton = $("fold");
   if (foldButton) foldButton.onclick = () => { folded = !folded; renderCompactStatus(); foldButton.setAttribute("aria-expanded", String(!folded)); };
-  window.resetGame = () => { base.resetGame(); folded = false; forgeSession = null; };
+  window.resetGame = () => { base.resetGame(); folded = false; };
   normalize(G);
 })();

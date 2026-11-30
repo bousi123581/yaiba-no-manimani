@@ -1,5 +1,4 @@
 /* Existing layout plus atmosphere and battle-log status accents. */
-.short-season-transition .season-overlay { animation-duration: .85s; }
 .forge-failed { border-color: #b64a4a; background: #fff0ef; }
 .forge-failed h2 { color: #983d3d; }
 .petal-burst { z-index: 1; }
@@ -44,4 +43,3 @@ body.black-dark .bottom-nav, body.black-severe .bottom-nav { background: #171b22
 body.first-forge-pending .bottom-nav { display: none !important; }
 #battle-log-list .battle-log-injury { color: #a1262d; border-left-color: #b52e36; background: #fff0ed; font-weight: 700; }
 #battle-log-list .battle-log-feat { color: #735600; border-left-color: #d0a21a; background: #fff8d8; font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .short-season-transition .season-overlay { animation-duration: .01ms; } }
