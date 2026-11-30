@@ -6,6 +6,26 @@
     { id: "forge", label: "鍛刀を1回行う", target: 1 },
     { id: "duty", label: "内番を1回行う", target: 1 },
   ];
+  const EXPEDITION_MISSION = { id: "expedition", label: "遠征を1回行う", target: 1 };
+  function normalizeMissions(state, newCycle = false) {
+    const prior = Array.isArray(state.missions) ? state.missions : [];
+    const full = (state.owned || []).length >= MAX_OWNED;
+    const wasExpedition = prior.some(m => m?.id === "expedition");
+    const useExpedition = full || (!newCycle && wasExpedition);
+    const templates = MISSION_TEMPLATES.map(m => m.id === "forge" && useExpedition ? EXPEDITION_MISSION : m);
+    const switched = useExpedition && !wasExpedition && prior.some(m => m?.id === "forge");
+    state.missions = templates.map(m => {
+      const saved = prior.find(x => x?.id === m.id) || (m.id === "expedition" && switched ? prior.find(x => x?.id === "forge") : null);
+      return {...m, progress: newCycle ? 0 : Math.max(0, Math.min(m.target, Number.isFinite(saved?.progress) ? saved.progress : 0))};
+    });
+    if (switched && !newCycle) {
+      state.pendingEvents = Array.isArray(state.pendingEvents) ? state.pendingEvents : [];
+      const goal = state.missions.find(m => m.id === "expedition");
+      state.pendingEvents.push({kind:"missionSwitch", progress:goal.progress, target:goal.target});
+    }
+  }
+  window.syncAnnualMissions = (state, newCycle = false) => normalizeMissions(state, newCycle);
+  window.progressExpeditionMission = () => { if (G) progress("expedition"); };
   // Capture originals before replacing globals; the previous wrapper accidentally recursed into itself.
   const base = {
     fresh, load, save, render, renderTitle, renderHome, renderActions, renderBook,
@@ -22,14 +42,7 @@
   }
   function normalize(state) {
     if (!state) return state;
-    if (!Array.isArray(state.missions) || state.missions.length !== MISSION_TEMPLATES.length) {
-      state.missions = MISSION_TEMPLATES.map((mission) => ({ ...mission, progress: 0 }));
-    } else {
-      state.missions = MISSION_TEMPLATES.map((template) => {
-        const saved = state.missions.find((mission) => mission.id === template.id);
-        return { ...template, progress: Math.max(0, Math.min(template.target, Number.isFinite(saved?.progress) ? saved.progress : 0)) };
-      });
-    }
+    normalizeMissions(state);
     state.missionCycle = Number.isFinite(state.missionCycle) ? state.missionCycle : 0;
     state.penaltySeasonsRemaining = Math.max(0, Number.isFinite(state.penaltySeasonsRemaining) ? state.penaltySeasonsRemaining : 0);
     state.penaltyActive = state.penaltySeasonsRemaining > 0;
@@ -135,7 +148,7 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.5)";
+    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.6)";
   }
   window.fresh = () => normalize(base.fresh());
   window.load = () => normalize(base.load());
