@@ -1,0 +1,15 @@
+name = "honmaru-player-counter"
+main = "worker.mjs"
+compatibility_date = "2026-11-29"
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-USER.github.io"
+[[durable_objects.bindings]]
+name = "PLAYER_COUNTER"
+class_name = "PlayerCounter"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlayerCounter"]
+[[ratelimits]]
+name = "COUNTER_LIMITER"
+namespace_id = "1007"
+simple = { limit = 20, period = 60 }
