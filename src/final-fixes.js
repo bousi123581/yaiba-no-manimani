@@ -48,7 +48,7 @@
     forge = null;
     if (!grant(id)) {
       save();
-      modalOpen('<h2>鍛刀失敗</h2><p>顕現枠を確保できず、刀は顕現しませんでした。</p><button class="wide" onclick="closeModal()">戻る</button>');
+      modalOpen('<div class="forge-scene forge-failed"><h2>鍛刀失敗</h2><p>顕現枠を確保できず、刀は顕現しませんでした。</p><button class="wide" onclick="closeModal()">戻る</button></div>');
       return;
     }
     missionProgress("forge");

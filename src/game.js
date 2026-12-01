@@ -234,7 +234,7 @@ function setAdjutant(id) {
 function expedition() {
   for(const [key,value] of Object.entries(REBUILD.expeditionReward)) G.resources[key] += value;
   let o = owned(G.adjutant);
-  if (o) o.aff = clamp(o.aff + 5);
+  if (o) {o.aff = clamp(o.aff + 5);recordStoryTrip(o.id,"expeditions");}
   entry(sword(G.adjutant)?.name || "本丸", `遠征隊が帰還。木${REBUILD.expeditionReward.wood}・石${REBUILD.expeditionReward.stone}・炭${REBUILD.expeditionReward.coal}・鉄${REBUILD.expeditionReward.iron}・小判${REBUILD.expeditionReward.coins}を持ち帰った。`);
   progressExpeditionMission();
 }
@@ -431,6 +431,7 @@ function beginBattle() {
     retreated: false,
     won: false,
   };
+  for(const id of BATTLE.party)recordStoryTrip(id,"sorties");
   entry(
     "部隊",
     `時の歪み・第一巡回路へ${BATTLE.party.map((id) => sword(id).name).join("、")}の${BATTLE.party.length}振りで出陣した。`,
@@ -581,11 +582,14 @@ function battleStep() {
 function continueBattle() {
   if (!BATTLE) return;
   if(BATTLE.status!=="戦闘後")return;
-  BATTLE.status = "進軍中";
+  const b=BATTLE,previousIndex=b.index;
+  b.status = "進軍中";
   advanceBattle();
+  if(BATTLE===b&&b.index===previousIndex&&b.status==="進軍中")b.status="戦闘後";
 }
 function retreatBattle() {
-  if (!BATTLE) return;
+  if (!BATTLE || BATTLE.status === "帰還待ち") return;
+  if(!confirm("撤退すると今回の出陣で得た資源は失われます。撤退しますか？"))return;
   BATTLE.retreated = true;
   BATTLE.logs.push("部隊の状態を考慮し、無理をせず撤退を決定した。");
   BATTLE.status = "帰還待ち";
