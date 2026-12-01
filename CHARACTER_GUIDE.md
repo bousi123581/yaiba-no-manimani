@@ -335,3 +335,7 @@ v10.4では添付版の全12振り・120話題をそのまま使用していま�
 ## v10.10 追加台詞の編集
 
 `story.age`（20・35・50・70歳）、`story.memory`（care/order/humor）、`story.farewell`（life/health/assault）、`story.replies`（care/order/humor/rest）は上記テンプレート内で編集します。詳しい発生条件・タグは `STORY_GUIDE.md` 参照。省略は可能で、未設定の項目だけ共通台詞になります。従来の `lines.farewell` や `milestones` は別の場面でも使われるので削除しないでください。刀剣交流は従来通り同じファイル末尾の `PAIR_TALKS` / `GENERIC_PAIR_TALKS` に追記します。
+
+
+## v10.11 の追加項目
+`story.personalityTopics`、`story.childGiftScene`、`story.dutyFeedback` を各刀剣の `story` に追記する。詳細は PERSONALITY_GUIDE.md。既存の話題・台詞は削除不要。
