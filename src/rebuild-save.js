@@ -19,7 +19,7 @@
   if(d.timelineVersion!==2){if(d.age<35)d.seasonSteps=Math.floor(d.seasonSteps/2);d.timelineVersion=2;}
   d.seasonSteps=Math.min(3,Math.trunc(d.seasonSteps));
   d.globalFlags=d.globalFlags&&typeof d.globalFlags==="object"?d.globalFlags:{};
-  normalizeStoryMemory(d);
+  normalizeStoryMemory(d);normalizePersonality(d);
   d.destroyed=Array.isArray(d.destroyed)?d.destroyed:[];
   d.eventCounts=d.eventCounts&&typeof d.eventCounts==="object"?d.eventCounts:{};
   if((d.eventCounts.cold||0)>0&&!Number.isFinite(d.globalFlags.lastColdYear))d.globalFlags.lastColdYear=d.year;

@@ -152,7 +152,7 @@ function scrollTop() {
 function renderTitle() {
   view = "title";
   $("app").innerHTML =
-    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.7)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p>`;
+    `<section class="paper hero"><h1>刃のまにまに(試作段階 v10.7)</h1><p>— 本丸歳時記 —</p><p class="muted">桜の便りと、刀の声が紡ぐ日々。</p></section><section class="paper choice"><button class="wide" onclick="newStart()">新しく本丸を開く</button><button class="wide" ${load() ? "" : "disabled"} onclick="continueGame()">前回の続きから</button></section><p class="muted">和紙の頁に、あなたの本丸の物語を。</p><section class="title-contact"><p>各刀剣のセリフは現在仮置きで調整中です。不自然な場合がありますがご了承ください。バグ等があれば製作者へ報告下さい。</p><a class="contact-link" href="https://x.com/kaburimono_cos?s=11" target="_blank" rel="noopener noreferrer">連絡先</a></section>`;
 }
 function renderActions() {
   $("app").innerHTML =
@@ -306,14 +306,14 @@ function renderHome() {
   let a = owned(G.adjutant),
     s = a ? sword(a.id) : null;
   $("app").innerHTML =
-    `<section class="paper hero"><h2>本丸へようこそ</h2><p>${G.year}年目・${G.season}。 ${s ? s.lines.normal : "まだ静かな本丸です。"}</p><p class="muted">本丸の空気：${G.black < 20 ? "柔らかな空気が流れている。" : G.black < 55 ? "皆、少し疲れているようだ。" : "張り詰めた気配が漂っている。"}</p></section><section class="paper"><h3 class="section-title">近侍</h3>${s ? `<div class="portrait">${s.art}</div><h3>${s.name}</h3><p>${s.personality}</p>` : "近侍を選んでください"}<div class="row"><button onclick="changeAdjutant()">近侍を変更</button><button onclick="startTalkSelect()">刀剣男士と語らう</button></div></section><section class="paper"><h3 class="section-title">本丸の皆</h3><div class="owned-grid">${G.owned
+    `<section class="paper hero honmaru-season-panel" data-season="${safeText(G.season)}"><h2 class="honmaru-season" data-season="${safeText(G.season)}">${G.year}年目・${safeText(G.season)}</h2><p class="muted">本丸の空気：${G.black < 20 ? "柔らかな空気が流れている。" : G.black < 55 ? "皆、少し疲れているようだ。" : "張り詰めた気配が漂っている。"}</p></section><section class="paper"><h3 class="section-title">近侍</h3>${s ? `<div class="portrait">${s.art}</div><h3>${s.name}</h3><p>${s.personality}</p><div class="adjutant-comment"><span>近侍の言葉</span><p>「${s.lines.normal}」</p>${G.age>=50&&["春","冬"].includes(G.season)&&a.aff>=50?`<p>「${safeText(storyVoice(s,G.age>=70?3:2))}」</p>`:""}</div>` : "近侍を選んでください"}<div class="row"><button onclick="changeAdjutant()">近侍を変更</button><button onclick="startTalkSelect()">刀剣男士と語らう</button></div></section><section class="paper"><h3 class="section-title">本丸の皆</h3><div class="owned-grid">${G.owned
       .map((o) => {
         let x = sword(o.id);
         return `<button class="member-chip" onclick="startTalk('${o.id}')">${x.art} ${x.name}<small>信頼度 ${o.aff}/100</small></button>`;
       })
       .join(
         "",
-      )}</div></section><section class="paper"><h3 class="section-title">今日の営み</h3><button class="wide" onclick="setView('actions')">今日の行動を選ぶ</button><p class="muted">日々の行動が、刀たちとの縁と本丸の姿を形作ります。</p></section><section class="paper home-exit"><button onclick="resetAsk()">新しく本丸を始める</button><button onclick="returnToTitle()">最初の画面へ</button></section>`;
+      )}</div></section><section class="paper"><h3 class="section-title">今日の営み</h3><button class="wide" onclick="setView('actions')">今日の行動を選ぶ</button><p class="muted">日々の行動が、刀たちとの縁と本丸の姿を形作ります。</p></section>`;
 }
 function renderBook() {
   $("app").innerHTML = `<h2>刀帳</h2>${
