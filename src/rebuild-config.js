@@ -1,6 +1,6 @@
 /* 調整値：追加ゲームシステムの数値をここで管理。 */
 const REBUILD = Object.freeze({
- version:10, release:"10.10", aiTestEnabled:true, aiTestPrefix:"bousi0821", saveKey:"hanomanimani_v3", maxAge:120, initialTrust:45, ordinaryTrust:30,
+ version:10, release:"10.11", aiTestEnabled:true, aiTestPrefix:"bousi0821", saveKey:"hanomanimani_v3", maxAge:120, initialTrust:45, ordinaryTrust:30,
  destroyBlack:15, coldChance:.04, coldHealthFactor:.00012, postAssaultColdBonus:.10, postAssaultColdSeasons:3, coldMaxLifetime:4, coldGapYears:4, coldLoss:6, coldRecovery:4, fatigueRecovery:10,
  // 自動イベント待ち・季節カットイン。aiEndpoint は開発テスト用の公開URL。
  // 空欄の時だけ開発画面で保存したURLを使用。APIキーやトークンは書かない。

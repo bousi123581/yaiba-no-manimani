@@ -29,7 +29,7 @@
       if (!forge) return;
       forge.phase = "power";
       const character = sword(forge.id);
-      modalOpen(`<div class="forge-scene forge-reveal"><div class="forge-sword">${escapeHtml(character.art)}</div><h2>刀身が姿を現した</h2><p>霊力を込めてください。長押しの途中で手を離すと鍛刀失敗になります。</p><button id="forge-hold" class="forge-charge" onpointerdown="holdForgePower(event)" onpointerup="releaseForgePower()" onpointercancel="releaseForgePower()" onpointerleave="releaseForgePower()">長押しして霊力を込める</button><div class="charge-track"><span id="forge-power-progress"></span></div><p>1.5秒間押し続けてください</p></div>`);
+      modalOpen(`<div class="forge-scene forge-reveal"><div class="forge-sword">${escapeHtml(character.art)}</div><h2>刀身が姿を現した</h2><p>霊力を込めてください。長押しの途中で手を離すと鍛刀失敗になります。</p><button id="forge-hold" class="forge-charge" onpointerdown="holdForgePower(event)" onpointerup="releaseForgePower()" onpointercancel="releaseForgePower()" onpointerleave="releaseForgePower()">長押しして霊力を込める</button><div class="charge-track"><span id="forge-power-progress"></span></div><p>${forgeHoldMs(G.rank.r)/1000}秒間押し続けてください</p></div>`);
     }, 700);
   }
   function failForge() {
@@ -66,14 +66,14 @@
     $("forge-hold")?.classList.add("charging");
     forge.holdTimer = setInterval(() => {
       if (!forge) return;
-      const percent = Math.min(100, ((Date.now() - forge.holdStart) / 1500) * 100);
+      const percent = Math.min(100, ((Date.now() - forge.holdStart) / forgeHoldMs(G.rank.r)) * 100);
       const bar = $("forge-power-progress");
       if (bar) bar.style.width = `${percent}%`;
       if (percent >= 100) completeForge();
     }, 25);
   }
   function releaseForge() {
-    if (forge?.phase === "power" && forge.holdTimer) failForge();
+    if (forge?.phase === "power" && forge.holdTimer) {if(Date.now()-forge.holdStart>=forgeHoldMs(G.rank.r))completeForge();else failForge();}
   }
   function trainingMenu() {
     if (!G?.owned?.length) return modalOpen('<h2>演練できません</h2><p>先に刀剣男士を迎えましょう。</p><button class="wide" onclick="closeModal()">戻る</button>');
