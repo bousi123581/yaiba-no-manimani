@@ -139,7 +139,7 @@
   }
   function refreshTitleSuffix() {
     const heading = $("app")?.querySelector(".hero h1");
-    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.8)";
+    if (heading) heading.textContent = "刃のまにまに(試作段階 v10.10)";
   }
   window.fresh = () => normalize(base.fresh());
   window.load = () => normalize(base.load());
