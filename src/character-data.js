@@ -14444,3 +14444,6 @@ const GENERIC_PAIR_TALKS = [
     ]
   }
 ];
+
+/* v10.12 制作室：公開用の監修済み追加データ。原本を上に保持。 */
+const STUDIO_PATCHES = [];

@@ -43,7 +43,7 @@
   if(!G||G.phase!=="home"||G.actions<=0||locked())return;
   G.actions--;G.dayAction++;G.turns++;const category=G.globalFlags.actionCategory||"会話";G.actionCounts[category]=(G.actionCounts[category]||0)+1;delete G.globalFlags.actionCategory;
   let neglected=false;for(const o of G.owned){if(o.hp<50||o.fatigue>=70){o.aff=clamp(o.aff-1);o.trust=o.aff;neglected=true;}}if(neglected)mood(-1);
-  scheduleAction();save();deferEvents();
+  scheduleAction();StudioRuntime.schedule("action",category);save();deferEvents();
  };
  // 自動イベントの入口は consume / advanceSeason / drain のみ。
  function drain(){
@@ -61,7 +61,7 @@
  window.closeModal=function(...args){
   const e=G?.globalFlags?.currentEvent;
   // 複数段階イベントは結果画面まで閉じない。背景タップでも進行を飛ばさない。
-  if(e&&((["assault","cold","mission","missionSwitch","milestone","dutyInvite","lifeStage","ageMemory"].includes(e.kind)&&e.stage!=="result")||e.stage==="followup"))return;
+  if(e&&((["assault","cold","mission","missionSwitch","milestone","dutyInvite","lifeStage","ageMemory","studio"].includes(e.kind)&&e.stage!=="result")||e.stage==="followup"))return;
   if(G){delete G.globalFlags.currentEvent;delete G.globalFlags.activeEvent;delete G.globalFlags.dialogue;delete G.globalFlags.restTalkCredit;if(! ["profile","recruitment"].includes(G.phase))save();}
   eventAfter=Math.max(eventAfter,Date.now()+REBUILD.eventDelayMs);
   talkMenuNonce++;const result=old.closeModal(...args);scheduleDrain();return result;
@@ -149,6 +149,7 @@
   // 生涯最大3回、新規発生間隔は5暦年。初回強制発生は廃止。
   const last=G.globalFlags.lastColdYear??-100;const extraCold=(G.globalFlags.postAssaultColdSeasons||0)>0?REBUILD.postAssaultColdBonus:0;G.globalFlags.postAssaultColdSeasons=Math.max(0,(G.globalFlags.postAssaultColdSeasons||0)-1);
   if((G.eventCounts.cold||0)<REBUILD.coldMaxLifetime&&G.year-last>=REBUILD.coldGapYears&&!G.pendingEvents.some(e=>e.kind==="cold")&&Math.random()<REBUILD.coldChance+(100-G.health)*REBUILD.coldHealthFactor+extraCold){queue({kind:"cold"});G.globalFlags.lastColdYear=G.year;G.globalFlags.cold=true;}
+  StudioRuntime.schedule("season");
   log("本丸",`${G.year}年目、${G.season}を迎えた。`,"季節");save();$("modal").hidden=true;modal=null;
   if(G.age>=G.deathAge||G.health<=0){finishLife("任期を終え、本丸の歩みを記録することとなった。");return;}
   seasonUntil=Date.now()+REBUILD.seasonCutinMs;eventAfter=seasonUntil+REBUILD.eventDelayMs;
@@ -195,6 +196,7 @@
  }
  function skipEvent(){delete G.globalFlags.currentEvent;save();scheduleDrain();}
  function displayEvent(e){
+  if(e.kind==="studio"){if(!StudioRuntime.prepare(e)){skipEvent();return;}save();renderStudioEvent(e);return;}
   const o=owned(e.id),c=sword(e.id)||adj();
   if(!["assault","cold","mission","missionSwitch","anniversary","growth","lifeStage","milestone","talk","autonomous","group","dutyInvite","ageMemory"].includes(e.kind)){skipEvent();return;}
   if(["talk","autonomous","group","milestone"].includes(e.kind)&&!o){delete G.globalFlags.currentEvent;save();scheduleDrain();return;}
@@ -224,6 +226,9 @@
   if(!validChoices(e.choices).length){skipEvent();return;}e.choices=validChoices(e.choices);
   modalOpen(conversationMarkup({title:e.title,scene:e.description,speaker:name,intro:e.line,choices:e.choices,handler:i=>`answerFreeEvent(${i})`}));
  }
+ function renderStudioEvent(e){const choices=e.stage==="result"?[]:e.studio.nodes[e.node].choices;modalOpen(conversationMarkup({title:e.studio.title,scene:e.studio.category,history:StudioRuntime.bubbles(e),choices,handler:i=>`answerStudioEvent(${i},${e.step})`,result:e.stage==="result"?'<button class="wide modal-return" onclick="closeModal()">本丸へ戻る</button>':""}));}
+ window.answerStudioEvent=(i,step)=>{const e=G?.globalFlags?.currentEvent;if(e?.kind!=="studio"||e.stage==="result"||e.step!==step)return;const c=e.studio.nodes[e.node]?.choices[i];if(!c)return;if(Object.values(c.effects||{}).some(v=>v<0)&&!confirm("数値が減少する選択です。続けますか？"))return;if(!StudioRuntime.choose(e,i,step))return;if(e.stage==="result"){StudioRuntime.finish(e);if(e.manual){delete G.globalFlags.currentEvent;if(G.globalFlags.restTalkCredit)delete G.globalFlags.restTalkCredit;else{G.globalFlags.actionCategory="会話";consume();}G.globalFlags.currentEvent=e;}queueMilestones();}save();renderStudioEvent(e);};
+ window.startStudioManual=(i,nonce)=>{if(nonce!==talkMenuNonce||!G||locked()||G.phase!=="home"||G.penaltySeasonsRemaining>0||(!G.actions&&!G.globalFlags.restTalkCredit))return;const e=StudioRuntime.manual(TALK_TARGET)[i];if(!e)return;talkMenuNonce++;G.globalFlags.currentEvent={kind:"studio",id:e.actors[0],studio:StudioData.clone(e),manual:true};displayEvent(G.globalFlags.currentEvent);};
  function pairLines(lines,first=lines?.[0]?.name){return (lines||[]).map(x=>`<div class="dialog-bubble ${x.name===first?"pair-a":"pair-b"}"><span class="speaker">${text(x.name)}</span><p>「${text(x.line)}」</p></div>`).join("");}
  function renderPair(e){const result=e.stage==="result",choice=e.choices?.[e.selectedIndex];if(!result&&!validChoices(e.choices).length){skipEvent();return;}const lead=`<p class="event-kicker">刀剣交流｜${text(e.group)}</p>${pairLines(e.pairLines,e.pairLines[0]?.name||sword(e.id)?.name)}`;modalOpen(conversationMarkup({title:e.title,scene:e.description,history:lead+(result?`<div class="dialog-bubble player"><span class="speaker">審神者</span><p>『${text(choice?.label||e.selected)}』</p></div><p class="scene-narration">${text(choice?.reply||e.reply)}</p>${pairLines(choice?.pairLines,e.pairLines[0]?.name||sword(e.id)?.name)}`:""),choices:e.choices,handler:i=>`answerFreeEvent(${i})`,result:result?'<button class="wide modal-return" onclick="closeModal()">本丸へ戻る</button>':""}));}
  window.answerFreeEvent=i=>{const e=G.globalFlags.currentEvent,x=e?.choices?.[i];if(!x||!(["talk","autonomous","group"].includes(e.kind))||e.stage==="result"||e.stage==="followup")return;if(!confirmStoryChoice(x))return;const o=owned(e.id);if(o){o.aff=clamp(o.aff+x.aff);o.trust=o.aff;recordStoryChoice(o.id,x);}if(storyBlackDelta(x))mood(-storyBlackDelta(x));if(e.other&&x.aff>0){const other=owned(e.other);if(other){other.aff=clamp(other.aff+2);other.trust=other.aff;recordStoryChoice(other.id,x,false);}}e.selectedIndex=i;e.selected=x.label;e.reply=x.reply;e.historyChoices=[{text:x.label,reply:x.reply}];e.rounds=Array.isArray(x.rounds)?x.rounds:[];e.roundIndex=0;e.stage=e.rounds[0]?.choices?.length?"followup":"result";if(e.stage==="result"){recordStoryTalk(e.id,!!e.other);if(e.other)recordStoryTalk(e.other,true);}log(e.name,`『${x.label}』 ${x.reply}${(x.pairLines||[]).map(l=>` ${l.name}「${l.line}」`).join("")}`,e.kind==="group"?"刀剣交流":"会話");queueMilestones();save();displayEvent(e);};
@@ -284,7 +289,7 @@
  window.startTalk=id=>{if(!G||locked()||!owned(id))return;TALK_TARGET=id;openTalk();};
  window.openTalk=()=>{if(!G||locked())return;const id=TALK_TARGET||G.adjutant,c=sword(id),o=owned(id);if(!c||!o)return;
   if((G.actions<=0&&!G.globalFlags.restTalkCredit)||G.penaltySeasonsRemaining>0){modalOpen('<h2>今は話せません</h2><button class="modal-return wide" onclick="closeModal()">戻る</button>');return;}
-  TALK_TARGET=id;const list=topics(c,o);modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(c.talk.intro)}」</p></div><div class="dialog-options topic-options">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}${t.trait?`<small class="personality-tag trait-${t.trait}">${PERSONALITY_LABELS[t.trait]} ${t.minPersonality}+</small>`:""}</button>`).join("")}</div><button class="modal-return wide" onclick="closeModal()">戻る</button>`);};
+  TALK_TARGET=id;const list=topics(c,o),studioNonce=++talkMenuNonce;modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(c.talk.intro)}」</p></div><div class="dialog-options topic-options">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}${t.trait?`<small class="personality-tag trait-${t.trait}">${PERSONALITY_LABELS[t.trait]} ${t.minPersonality}+</small>`:""}</button>`).join("")}${StudioRuntime.manual(id).map((t,i)=>`<button onclick="startStudioManual(${i},${studioNonce})">${text(t.title)} <small>追加会話</small></button>`).join("")}</div><button class="modal-return wide" onclick="closeModal()">戻る</button>`);};
  window.talkTopic=i=>{const c=sword(TALK_TARGET),o=owned(TALK_TARGET),t=c&&o?topics(c,o)[i]:null;if(!t)return;
   if(o.aff<15&&Math.random()<(.15+G.black/500)){modalOpen(`<h2>${text(c.name)}</h2><p>${text(c.name)}「${text(REBUILD_CHARACTERS[c.id].lowTrust)}」</p><button class="modal-return wide" onclick="closeModal()">戻る</button>`);return;}
   const nonce=++talkMenuNonce;modalOpen(conversationMarkup({title:t.title,speaker:c.name,intro:t.intro||c.talk.intro,choices:t.choices,handler:j=>`talkChoice(${i},${j},${nonce})`,footer:'<button class="modal-return wide" onclick="openTalk()">話題に戻る</button>'}));};
