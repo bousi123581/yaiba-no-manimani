@@ -31,11 +31,13 @@
   if(!REBUILD.aiTestEnabled||!G||G.phase!=="profile"||view!=="profile"||!REBUILD_CHARACTERS[id]||$("san-name")?.value.trim()!==REBUILD.aiTestPrefix+REBUILD_CHARACTERS[id].name)return;
   testSession={id,game:G,history:[],draft:"",notice:"",stage:"conversation",request:0};showTestConversation();
  };
+ window.openScenarioStudioFromAI=()=>{if(!activeTest())return;testSession.draft=$("ai-message")?.value||"";testSession.stage="studio";testSession.request++;openScenarioStudio();};
+ window.returnStudioAI=()=>{if(activeTest())showTestConversation();};
  function showTestConversation(){
   const session=testSession;if(!activeTest())return;
   session.stage="conversation";session.request++;
   const c=REBUILD_CHARACTERS[session.id];
-  modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${safeText(c.name)}とのAI会話テスト</h2><p class="muted">開発用テスト・セーブや行動回数に影響しません。送信には接続設定が必要です。</p><p>入力と直近のテスト会話を外部AIへ送信します。個人情報は入力しないでください。</p>${session.history.map(x=>`<p>『${safeText(x.message)}』</p><p>${safeText(c.name)}「${safeText(x.reply)}」</p>`).join("")}${session.notice?`<p class="muted" role="status">${safeText(session.notice)}</p>`:""}<label for="ai-message">話したいこと</label><textarea id="ai-message" maxlength="1000" rows="4" placeholder="ゲーム内で話したいこと">${safeText(session.draft)}</textarea><button id="ai-send" onclick="sendAITestConversation()">同意して送信</button><button onclick="openAISettings()">接続設定</button><details class="dev-event-menu"><summary>イベントテスト</summary>${[["assault","襲撃"],["cold","風邪"],["sortie","出陣"],["dutyInvite","審神者参加型内番"]].map(([k,l])=>`<button class="wide" onclick="startEventTest('${k}')">${l}</button>`).join("")}</details><button onclick="closeModal()">テストを終了（辞令画面へ）</button>`);
+  modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${safeText(c.name)}とのAI会話テスト</h2><p class="muted">開発用テスト・セーブや行動回数に影響しません。送信には接続設定が必要です。</p><p>入力と直近のテスト会話を外部AIへ送信します。個人情報は入力しないでください。</p>${session.history.map(x=>`<p>『${safeText(x.message)}』</p><p>${safeText(c.name)}「${safeText(x.reply)}」</p>`).join("")}${session.notice?`<p class="muted" role="status">${safeText(session.notice)}</p>`:""}<label for="ai-message">話したいこと</label><textarea id="ai-message" maxlength="1000" rows="4" placeholder="ゲーム内で話したいこと">${safeText(session.draft)}</textarea><button id="ai-send" onclick="sendAITestConversation()">同意して送信</button><button onclick="openAISettings()">接続設定</button><button class="wide" onclick="openScenarioStudioFromAI()">シナリオ制作室（制作者用）</button><details class="dev-event-menu"><summary>イベントテスト</summary>${[["assault","襲撃"],["cold","風邪"],["sortie","出陣"],["dutyInvite","審神者参加型内番"]].map(([k,l])=>`<button class="wide" onclick="startEventTest('${k}')">${l}</button>`).join("")}</details><button onclick="closeModal()">テストを終了（辞令画面へ）</button>`);
  }
  window.sendAITestConversation=async()=>{
   const session=testSession;if(!session||G?.phase!=="profile"||view!=="profile"||session.stage!=="conversation"||session.busy)return;
