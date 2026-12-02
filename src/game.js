@@ -199,7 +199,7 @@ function firstForge() {
   );
   save();
   showModal(
-    `<div class="portrait">${sword(id).art} ✨</div><h2>${sword(id).name} 顕現</h2><p>${sword(id).lines.normal}</p><button class="wide" onclick="closeModal()">本丸へ</button>`,
+    `<div class="portrait">${characterImage(id)}</div><h2>${sword(id).name} 顕現</h2><p>${sword(id).lines.normal}</p><button class="wide" onclick="closeModal()">本丸へ</button>`,
   );
 }
 function modalOpen(html) {
@@ -306,7 +306,7 @@ function renderHome() {
   let a = owned(G.adjutant),
     s = a ? sword(a.id) : null;
   $("app").innerHTML =
-    `<section class="paper hero honmaru-season-panel" data-season="${safeText(G.season)}"><h2 class="honmaru-season" data-season="${safeText(G.season)}">${G.year}年目・${safeText(G.season)}</h2><p class="muted">本丸の空気：${G.black < 20 ? "柔らかな空気が流れている。" : G.black < 55 ? "皆、少し疲れているようだ。" : "張り詰めた気配が漂っている。"}</p></section><section class="paper"><h3 class="section-title">近侍</h3>${s ? `<div class="portrait">${s.art}</div><h3>${s.name}</h3><p>${s.personality}</p><div class="adjutant-comment"><span>近侍の言葉</span><p>「${s.lines.normal}」</p>${G.age>=50&&["春","冬"].includes(G.season)&&a.aff>=50?`<p>「${safeText(storyVoice(s,G.age>=70?3:2))}」</p>`:""}</div>` : "近侍を選んでください"}<div class="row"><button onclick="changeAdjutant()">近侍を変更</button><button onclick="startTalkSelect()">刀剣男士と語らう</button></div></section><section class="paper"><h3 class="section-title">本丸の皆</h3><div class="owned-grid">${G.owned
+    `<section class="paper hero honmaru-season-panel" data-season="${safeText(G.season)}"><h2 class="honmaru-season" data-season="${safeText(G.season)}">${G.year}年目・${safeText(G.season)}</h2><p class="muted">本丸の空気：${G.black < 20 ? "柔らかな空気が流れている。" : G.black < 55 ? "皆、少し疲れているようだ。" : "張り詰めた気配が漂っている。"}</p></section><section class="paper"><h3 class="section-title">近侍</h3>${s ? `<div class="portrait">${characterImage(s.id)}</div><h3>${s.name}</h3><p>${s.personality}</p><div class="adjutant-comment"><span>近侍の言葉</span><p>「${s.lines.normal}」</p>${G.age>=50&&["春","冬"].includes(G.season)&&a.aff>=50?`<p>「${safeText(storyVoice(s,G.age>=70?3:2))}」</p>`:""}</div>` : "近侍を選んでください"}<div class="row"><button onclick="changeAdjutant()">近侍を変更</button><button onclick="talkToAdjutant()">近侍と話す</button></div></section><section class="paper"><h3 class="section-title">本丸の皆</h3><div class="owned-grid">${G.owned
       .map((o) => {
         let x = sword(o.id);
         return `<button class="member-chip" onclick="startTalk('${o.id}')">${x.art} ${x.name}<small>信頼度 ${o.aff}/100</small></button>`;
@@ -320,7 +320,7 @@ function renderBook() {
     G.owned
       .map((o) => {
         let s = sword(o.id);
-        return `<section class="paper"><div class="row"><div class="portrait book-portrait">${s.art}</div><div class="book-info"><h3>${s.name}</h3><p>${s.type} / ${s.personality}</p><p>Lv.${o.level}　信頼度 ${o.aff}/100　疲労 ${o.fatigue}</p><button onclick="startTalk('${o.id}')">この刀と話す</button><button onclick="setAdjutant('${o.id}')">近侍に任命</button></div></div></section>`;
+        return `<section class="paper"><div class="row"><div class="portrait book-portrait">${characterImage(s.id)}</div><div class="book-info"><h3>${s.name}</h3><p>${s.type} / ${s.personality}</p><p>Lv.${o.level}　信頼度 ${o.aff}/100　疲労 ${o.fatigue}</p><button onclick="startTalk('${o.id}')">この刀と話す</button><button onclick="setAdjutant('${o.id}')">近侍に任命</button></div></div></section>`;
       })
       .join("") || "<p>まだ刀剣男士はいません。</p>"
   }<button class="wide" onclick="setView('home')">本丸へ戻る</button>`;

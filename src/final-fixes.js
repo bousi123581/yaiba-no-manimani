@@ -29,7 +29,7 @@
       if (!forge) return;
       forge.phase = "power";
       const character = sword(forge.id);
-      modalOpen(`<div class="forge-scene forge-reveal"><div class="forge-sword">${escapeHtml(character.art)}</div><h2>刀身が姿を現した</h2><p>霊力を込めてください。長押しの途中で手を離すと鍛刀失敗になります。</p><button id="forge-hold" class="forge-charge" onpointerdown="holdForgePower(event)" onpointerup="releaseForgePower()" onpointercancel="releaseForgePower()" onpointerleave="releaseForgePower()">長押しして霊力を込める</button><div class="charge-track"><span id="forge-power-progress"></span></div><p>${forgeHoldMs(G.rank.r)/1000}秒間押し続けてください</p></div>`);
+      modalOpen(`<div class="forge-scene forge-reveal"><div class="forge-sword">${characterImage(null)}</div><h2>刀身が姿を現した</h2><p>霊力を込めてください。長押しの途中で手を離すと鍛刀失敗になります。</p><button id="forge-hold" class="forge-charge" onpointerdown="holdForgePower(event)" onpointerup="releaseForgePower()" onpointercancel="releaseForgePower()" onpointerleave="releaseForgePower()">長押しして霊力を込める</button><div class="charge-track"><span id="forge-power-progress"></span></div><p>${forgeHoldMs(G.rank.r)/1000}秒間押し続けてください</p></div>`);
     }, 700);
   }
   function failForge() {
@@ -56,7 +56,7 @@
     entry(character.name, `鍛刀を行い、${character.name}が顕現した。`);
     consume(); save();
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    modalOpen(`<div class="forge-scene forge-blossom ${reduced ? "reduced-motion" : ""}"><div class="petal-burst" aria-hidden="true">🌸　✿　🌸　✿　🌸</div><div class="forge-sword">${escapeHtml(character.art)}</div><h2>${escapeHtml(character.name)} 顕現</h2><p>${escapeHtml(character.lines.normal)}</p><button class="wide" onclick="closeModal()">本丸へ</button></div>`);
+    modalOpen(`<div class="forge-scene forge-blossom ${reduced ? "reduced-motion" : ""}"><div class="petal-burst" aria-hidden="true">🌸　✿　🌸　✿　🌸</div><div class="forge-sword">${characterImage(id)}</div><h2>${escapeHtml(character.name)} 顕現</h2><p>${escapeHtml(character.lines.normal)}</p><button class="wide" onclick="closeModal()">本丸へ</button></div>`);
   }
   function holdForge(event) {
     if (!forge || forge.phase !== "power" || forge.holdTimer) return;
