@@ -2,7 +2,10 @@
 (() => {
  const old={render:render,renderTitle:renderTitle,renderHome:renderHome,renderBook:renderBook,renderActions:renderActions,renderBattleView:renderBattleView,renderInitial:renderInitial,chooseInitial:chooseInitial,firstForge:firstForge,grant:grant,battleStep:battleStep,advanceBattle:advanceBattle,returnBattle:returnBattle,closeModal:closeModal,modalOpen:modalOpen,action:action};
  let timer=null, eventAfter=0, seasonUntil=0,talkMenuNonce=0;
- const ready=()=>G&&G.phase==="home"&&!BATTLE&&$("modal").hidden&&["home","actions","journal","book"].includes(view);
+ const missionKinds=["mission","missionSwitch"];
+ const hasMissionNotice=()=>!!G&&(G.pendingEvents.some(e=>missionKinds.includes(e.kind))||missionKinds.includes(G.globalFlags.currentEvent?.kind)||!!G.globalFlags.missionNotices?.length);
+ const ready=()=>G&&G.phase==="home"&&!BATTLE&&$("modal").hidden&&(["home","actions","journal","book"].includes(view)||hasMissionNotice());
+ function restoreMissionNotices(){for(const e of G.globalFlags.missionNotices||[]){if(!G.pendingEvents.some(x=>x.noticeId===e.noticeId)&&G.globalFlags.currentEvent?.noticeId!==e.noticeId)G.pendingEvents.unshift({...e});}}
  // 自動イベントの唯一のタイマー。行動終了・モーダル終了の遅い方を基準にする。
  function deferEvents(delay=REBUILD.eventDelayMs){eventAfter=Math.max(eventAfter,Date.now()+delay);scheduleDrain();}
  function scheduleDrain(){if(timer!==null)clearTimeout(timer);if(!ready())return;const game=G;timer=setTimeout(()=>{timer=null;if(G===game)drain();},Math.max(0,eventAfter-Date.now(),seasonUntil-Date.now()));}
@@ -13,7 +16,7 @@
  function log(who,txt,category="日常"){entry(who,txt);G.logs[0].category=category;}
  function mood(delta){G.white=clamp(100-(G.black||0)+delta);G.black=100-G.white;}
  function adj(){return sword(G.adjutant);}
- function queue(event){G.pendingEvents.push(event);}
+ function queue(event){if(missionKinds.includes(event.kind)){event.noticeId??=`${event.kind}:${event.cycle??G.missionCycle}`;const notices=G.globalFlags.missionNotices??=[];if(!notices.some(e=>e.noticeId===event.noticeId))notices.push({...event});}G.pendingEvents.push(event);}
  function queueMilestones(){for(const o of G.owned){for(const threshold of REBUILD.thresholds){const key="milestone:"+o.id+":"+threshold;if(o.aff>=threshold&&!o.milestones.includes(threshold)&&!(G.globalFlags.currentEvent?.kind==="milestone"&&G.globalFlags.currentEvent.id===o.id&&G.globalFlags.currentEvent.threshold===threshold)&&!G.pendingEvents.some(e=>e.key===key)){queue({kind:"milestone",key,id:o.id,threshold});}}}}
  // 発生できる選択肢を持つルールだけを抽選。クールダウンは保存済みの行動数で判定。
  function validChoices(choices){return Array.isArray(choices)?choices.filter(x=>x&&typeof x.label==="string"&&x.label.trim()):[];}
@@ -51,8 +54,9 @@
   if(Date.now()<Math.max(eventAfter,seasonUntil)){scheduleDrain();return;}
   if(G.globalFlags.currentEvent){displayEvent(G.globalFlags.currentEvent);return;}
   if(G.health<=0||G.age>=G.deathAge){finishLife("本丸での務めを終えた。");return;}
+  restoreMissionNotices();
   if(G.pendingEvents.length){
-   const order={assault:0,mission:1,missionSwitch:1,milestone:2,cold:2,anniversary:2,growth:2,lifeStage:2,ageMemory:2,dutyInvite:3,talk:3,autonomous:3,group:3};
+   const order={assault:0,mission:-1,missionSwitch:-1,milestone:2,cold:2,anniversary:2,growth:2,lifeStage:2,ageMemory:2,dutyInvite:3,talk:3,autonomous:3,group:3};
    G.pendingEvents.sort((a,b)=>(order[a.kind]??5)-(order[b.kind]??5));
    const event=G.pendingEvents.shift();G.globalFlags.currentEvent=event;save();displayEvent(event);return;
   }
@@ -62,7 +66,7 @@
   const e=G?.globalFlags?.currentEvent;
   // 複数段階イベントは結果画面まで閉じない。背景タップでも進行を飛ばさない。
   if(e&&((["assault","cold","mission","missionSwitch","milestone","dutyInvite","lifeStage","ageMemory","studio"].includes(e.kind)&&e.stage!=="result")||e.stage==="followup"))return;
-  if(G){delete G.globalFlags.currentEvent;delete G.globalFlags.activeEvent;delete G.globalFlags.dialogue;delete G.globalFlags.restTalkCredit;if(! ["profile","recruitment"].includes(G.phase))save();}
+  if(G){if(e?.noticeId&&missionKinds.includes(e.kind))G.globalFlags.missionNotices=(G.globalFlags.missionNotices||[]).filter(x=>x.noticeId!==e.noticeId);delete G.globalFlags.currentEvent;delete G.globalFlags.activeEvent;delete G.globalFlags.dialogue;delete G.globalFlags.restTalkCredit;if(! ["profile","recruitment"].includes(G.phase))save();}
   eventAfter=Math.max(eventAfter,Date.now()+REBUILD.eventDelayMs);
   talkMenuNonce++;const result=old.closeModal(...args);scheduleDrain();return result;
  };
@@ -137,7 +141,7 @@
   }else G.penaltySeasonsRemaining=Math.max(0,(G.penaltySeasonsRemaining||0)-1);
   G.penaltyActive=G.penaltySeasonsRemaining>0;
   const span=4;
-  if(G.seasonSteps>=span){const before=G.year, age=G.age, delta=age<35?2:age<50?5:age<70?10:15;G.seasonSteps=0;
+  if(G.seasonSteps>=span){const before=G.year, age=G.age, delta=yearsPerCycle(age);G.seasonSteps=0;
    const actual=Math.min(delta,G.deathAge-G.age);G.age+=actual;G.year+=actual;
    G.health=clamp(G.health+(age<35?2:age<50?-3:-7));
    const period=age<35?5:20;for(let y=before+1;y<=G.year;y++)if((y-1)%period===0)queue({kind:"anniversary",year:y-1});
@@ -182,7 +186,7 @@
     const names=ids.map(id=>sword(id)?.name||"刀剣"),sub=x=>String(x??"").replaceAll("{A}",names[0]).replaceAll("{B}",names[1]);
     const lines=xs=>(Array.isArray(xs)?xs:[]).filter(x=>Array.isArray(x)&&["A","B"].includes(x[0])&&typeof x[1]==="string").map(x=>({name:names[x[0]==="A"?0:1],line:sub(x[1])}));
     e.other=ids.find(id=>id!==o.id);e.group=scene.group||REBUILD_CHARACTERS[ids[0]].groups.find(g=>REBUILD_CHARACTERS[ids[1]].groups.includes(g))||"本丸の仲間";e.title=scene.title;e.description=sub(scene.scene);e.pairLines=lines(scene.lines);e.line="";e.name=names.join("・");
-    e.choices=validChoices(scene.choices).map(x=>({label:x.label,reply:sub(x.result),pairLines:lines(x.lines),aff:Number.isFinite(x.aff)?x.aff:0,tag:x.tag,tags:x.tags,blackDelta:x.blackDelta}));G.globalFlags.lastPairScene=scene.id;G.globalFlags.seenPairScenes=[...new Set([...seen,scene.id])];
+    e.choices=validChoices(scene.choices).map(x=>({label:x.label,reply:sub(x.result),pairLines:lines(x.lines),aff:Number.isFinite(x.aff)?x.aff:0,tag:x.tag,tags:x.tags,personalityTags:x.personalityTags,blackDelta:x.blackDelta}));G.globalFlags.lastPairScene=scene.id;G.globalFlags.seenPairScenes=[...new Set([...seen,scene.id])];
 
    }else{
     const rules=eligibleRules(o),unseen=rules.filter(r=>!o.flags?.[r.id]);const r=pick(unseen.length?unseen:rules);if(!r&&G.age>15)return false;
@@ -285,10 +289,10 @@
  function commonTopics(c){return [{title:"今日の本丸",minTrust:0,choices:[{text:"今日の仕事はどう？",reply:c.lines.duty,aff:2,rounds:[]},{text:"少し休んでいこう",reply:c.lines.normal,aff:1,rounds:[]}]},{title:"季節の話",minTrust:0,choices:[{text:"庭の様子を見に行こう",reply:c.lines.normal,aff:2,rounds:[]},{text:"季節の記録をつけよう",reply:c.lines.duty,aff:1,rounds:[]}]}];}
  function adjutantTopics(c){return [{title:"今日の務め",choices:[{text:"予定を確認する",reply:c.lines.duty,aff:2,rounds:[]},{text:"無理のない予定にしよう",reply:c.actionComment||c.lines.normal,aff:1,rounds:[]}]},{title:"皆の様子",choices:[{text:"報告を聞く",reply:c.lines.normal,aff:2,rounds:[]},{text:"皆の都合を聞いておこう",reply:c.lines.duty,aff:1,rounds:[]}]}];}
  window.characterArchiveCommonTopics=c=>({common:commonTopics(c),adjutant:adjutantTopics(c)});
- function topics(c,o){const own=REBUILD_CHARACTERS[c.id].topics.filter((t,i)=>t&&cleanDialogueChoices(t.choices).length&&o.aff>=(t.minTrust??(i<3?0:REBUILD.topicThresholds[Math.min(2,Math.floor((i-3)/3))])));const duty=c.id===G.adjutant?adjutantTopics(c):[];const ageTopic=storyAgeTopic(c,G.age),memoryTopic=storyMemoryTopic(c,o);return [...commonTopics(c),...own,...duty,...personalityTopics(c,o),...(ageTopic&&o.aff>=ageTopic.minTrust?[ageTopic]:[]),...(memoryTopic?[memoryTopic]:[])];}
+ function topics(c,o){const own=REBUILD_CHARACTERS[c.id].topics.filter((t,i)=>t&&cleanDialogueChoices(t.choices).length&&o.aff>=(t.minTrust??(i<3?0:REBUILD.topicThresholds[Math.min(2,Math.floor((i-3)/3))])));const duty=c.id===G.adjutant?adjutantTopics(c):[];const ageTopic=storyAgeTopic(c,G.age),memoryTopic=storyMemoryTopic(c,o);return [...commonTopics(c),...own,...duty,...personalityTopics(c,o),...(ageTopic&&o.aff>=ageTopic.minTrust?[ageTopic]:[]),...(memoryTopic?[memoryTopic]:[]),...(personalityStarterTopic(c)?[personalityStarterTopic(c)]:[])];}
  function conversationMarkup({title,scene,speaker,intro,history="",choices=[],handler,result="",footer=""}){return `<section class="conversation-scene"><h2>${text(title)}</h2>${scene?`<p class="scene-narration">${text(scene)}</p>`:""}${intro?`<div class="dialog-bubble"><span class="speaker">${text(speaker)}</span><p>「${text(intro)}」</p></div>`:""}${history}${result||(!choices?.length?'<button class="modal-return wide" onclick="closeModal()">本丸へ戻る</button>':`<p class="dialog-prompt">返す言葉を選ぶ</p><div class="dialog-options">${choices.map((x,i)=>`<button ${storyRisk(x)?'class="risky-choice"':""} onclick="${handler(i)}">${text(x.text??x.label)}${personalityBadges(x)}${storyRisk(x)?'<small>信頼度・本丸状態に影響</small>':""}</button>`).join("")}</div>`)}${footer}</section>`;}
  function talkHistory(c,history){return history.map(x=>`<div class="dialog-bubble player"><span class="speaker">審神者</span><p>『${text(x.text)}』</p></div><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(x.reply)}」</p></div>`).join("");}
- window.startTalk=id=>{if(!G||locked()||!owned(id))return;TALK_TARGET=id;openTalk();};
+ window.startTalk=id=>{if(!G||locked()||!owned(id))return;if(hasMissionNotice()){scheduleDrain();return;}TALK_TARGET=id;openTalk();};
  window.openTalk=()=>{if(!G||locked())return;const id=TALK_TARGET||G.adjutant,c=sword(id),o=owned(id);if(!c||!o)return;
   if((G.actions<=0&&!G.globalFlags.restTalkCredit)||G.penaltySeasonsRemaining>0){modalOpen('<h2>今は話せません</h2><button class="modal-return wide" onclick="closeModal()">戻る</button>');return;}
   TALK_TARGET=id;const list=topics(c,o),studioNonce=++talkMenuNonce;modalOpen(`<div class="portrait">${characterImage(c.id)}</div><h2>${text(c.name)}との会話</h2><div class="dialog-bubble"><span class="speaker">${text(c.name)}</span><p>「${text(c.talk.intro)}」</p></div><div class="dialog-options topic-options">${list.map((t,i)=>`<button onclick="talkTopic(${i})">${text(t.title)}${t.trait?`<small class="personality-tag trait-${t.trait}">${PERSONALITY_LABELS[t.trait]} ${t.minPersonality}+</small>`:""}</button>`).join("")}${StudioRuntime.manual(id).map((t,i)=>`<button onclick="startStudioManual(${i},${studioNonce})">${text(t.title)} <small>追加会話</small></button>`).join("")}</div><button class="modal-return wide" onclick="closeModal()">戻る</button>`);};
@@ -303,11 +307,13 @@
   modalOpen(conversationMarkup({title:d.title,speaker:c.name,intro:d.intro,history:talkHistory(c,d.history),choices:round.choices,handler:j=>`nextDialogue(${j},${d.index})`}));}
  window.nextDialogue=(j,step)=>{const d=G?.globalFlags.dialogue,x=d?.rounds[d.index]?.choices?.[j];if(!x||(step!==undefined&&step!==d.index)||!confirmStoryChoice(x))return;d.blackDelta=(d.blackDelta||0)+storyBlackDelta(x);d.tags.push(...storyChoiceTags(x));d.history.push({text:x.text,reply:x.reply});d.aff+=x.aff||0;d.index++;showDialogue();};
  window.finishDialogue=()=>{const d=G.globalFlags.dialogue;if(!d||(G.actions<=0&&!G.globalFlags.restTalkCredit))return closeModal();delete G.globalFlags.dialogue;const c=sword(d.id),o=owned(d.id);if(!o)return closeModal();o.aff=clamp(o.aff+d.aff);o.trust=o.aff;o.fatigue=clamp(o.fatigue-3);for(const tag of d.tags||[])recordStoryChoice(o.id,{tag});recordStoryTalk(o.id);mood(1-(d.blackDelta||0));G.globalFlags.actionCategory="会話";log(c.name,`${d.title}：${d.history.map(x=>`『${x.text}』 ${x.reply}`).join(" / ")}`,"会話");if(G.globalFlags.restTalkCredit){delete G.globalFlags.restTalkCredit;}else consume();save();modalOpen(conversationMarkup({title:d.title,speaker:c.name,intro:d.intro,history:talkHistory(c,d.history),result:`<p>信頼度 ${o.aff}/100</p><button class="modal-return wide" onclick="closeModal()">本丸へ戻る</button>`}));};
- window.restTalk=()=>{if(!G||G.actions<=0||G.penaltySeasonsRemaining>0)return closeModal();const o=owned(G.adjutant);if(o){o.fatigue=clamp(o.fatigue-20);o.aff=clamp(o.aff+5);o.trust=o.aff;}mood(3);G.globalFlags.actionCategory="休憩";consume();G.globalFlags.restTalkCredit=true;TALK_TARGET=G.adjutant;save();if(o)openTalk();else closeModal();};
+ window.talkToAdjutant=()=>{if(owned(G?.adjutant))startTalk(G.adjutant);else modalOpen('<h2>近侍がいません</h2><button onclick="closeModal()">戻る</button>');};
+ window.restTalk=()=>{if(!G||G.actions<=0||G.penaltySeasonsRemaining>0||locked())return closeModal();modalOpen(`<h2>誰と休憩しますか？</h2><p>選んだ刀剣と話します。行動は1回消費します。</p><div class="choice">${G.owned.map(o=>`<button onclick="restTalkWith('${text(o.id)}')">${characterImage(o.id)}${text(sword(o.id).name)}</button>`).join("")}</div><button class="wide" onclick="closeModal()">戻る</button>`);};
+ window.restTalkWith=id=>{if(!G||G.actions<=0||G.penaltySeasonsRemaining>0||locked()||G.globalFlags.restTalkCredit)return;const o=owned(id);if(!o)return;o.fatigue=clamp(o.fatigue-20);o.aff=clamp(o.aff+5);o.trust=o.aff;mood(3);G.globalFlags.actionCategory="休憩";consume();G.globalFlags.restTalkCredit=true;TALK_TARGET=id;save();openTalk();};
  const oldContinue=continueGame;
  window.continueGame=()=>{eventAfter=Date.now()+REBUILD.eventDelayMs;seasonUntil=0;oldContinue();if(G&&G.phase==="home"){registerPlayer();delete G.globalFlags.dialogue;queueMilestones();save();scheduleDrain();}};
  const oldSetView=setView;window.setView=v=>{if(locked()&&G?.phase==="home")return;return oldSetView(v);};
- window.action=name=>{if(!G||G.phase!=="home"||BATTLE||locked())return;if(G.pendingEvents.length){scheduleDrain();return;}if(G.actions<=0){scheduleDrain();return;}G.globalFlags.actionCategory=name;return old.action(name);};
+ window.action=name=>{if(!G||G.phase!=="home"||BATTLE||locked())return;if(G.pendingEvents.length||hasMissionNotice()){scheduleDrain();return;}if(G.actions<=0){scheduleDrain();return;}G.globalFlags.actionCategory=name;return old.action(name);};
  // 同じ行動を最大3回。毎回既存の消費・任務・資源処理を使用し、イベント待機で中断。
  window.executeBatch=(kind,amount,target,delegate=false)=>{
   if(!G||G.phase!=="home"||BATTLE||locked()||G.pendingEvents.length||G.actions<=0||G.globalFlags.devSandbox)return;

@@ -3,7 +3,7 @@
   const canonicalAction = window.action;
   window.action = function (name) {
     if (name === "休憩" || name === "休息・万屋") {
-      modalOpen('<h2>休憩</h2><p>どちらも行動回数を1回消費します。</p><div class="choice"><button onclick="restTalk()">近侍と話す</button><button onclick="restAll()">本丸みんなで休憩（疲労回復）</button></div><button class="wide" onclick="closeModal()">戻る</button>');
+      modalOpen('<h2>休憩</h2><p>どちらも行動回数を1回消費します。</p><div class="choice"><button onclick="restTalk()">刀剣男士と話す</button><button onclick="restAll()">本丸みんなで休憩（疲労回復）</button></div><button class="wide" onclick="closeModal()">戻る</button>');
       return;
     }
     return canonicalAction(name);

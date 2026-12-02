@@ -13,13 +13,28 @@ function storyInt(n){return Number.isFinite(n)?Math.max(0,Math.min(1000000,Math.
 // 保存は本丸単位。再顕現時も過去の本丸内記録として残す。実際の人物の性格判定ではない。
 function normalizeStoryMemory(g){if(!g?.globalFlags)return;const old=g.globalFlags.relationshipMemory;const clean={};for(const c of SWORDS){const r=old?.[c.id];if(!r||typeof r!=="object")continue;clean[c.id]={care:storyInt(r.care),order:storyInt(r.order),humor:storyInt(r.humor),talks:storyInt(r.talks),streak:storyInt(r.streak),maxStreak:storyInt(r.maxStreak),sorties:storyInt(r.sorties),expeditions:storyInt(r.expeditions)};}g.globalFlags.relationshipMemory=clean;}
 function storyMemory(id){if(!G?.globalFlags||!sword(id))return null;const root=G.globalFlags.relationshipMemory??=(Object.create(null));return root[id]??={care:0,order:0,humor:0,talks:0,streak:0,maxStreak:0,sorties:0,expeditions:0};}
-// 選択肢に tag または tags を任意指定可能。未設定の既存台詞は明確なキーワードのみ補助分類。
-function storyChoiceTags(x){if(!x)return [];const explicit=x.tags??x.tag;if(explicit!==undefined)return [...new Set((Array.isArray(explicit)?explicit:[explicit]).filter(t=>STORY_TAGS.includes(t)))];const s=String(x.text??x.label??"");const tags=[];if(/休|無理|穏やか|ゆっくり|優し|ありがとう|気遣|気づかい|気配り|ありがとう|感謝|手伝|見守|相談|大切|労|寄り添|任せ/.test(s))tags.push("care");if(/冷静|理由|確かめ|確認|点検|記録|整理|計画|予定|規則|分担|効率|報告|段取り|準備|任務/.test(s))tags.push("order");if(/ユーモア|楽しい名前|洒落|冗談|笑|驚|いたずら|仕掛け|面白|おどろ|わら/.test(s))tags.push("humor");return tags;}
+// 性格値は選択者の意図を表す。単語の部分一致では加算しない。
+function storyChoiceTags(x){
+ if(!x)return [];
+ const s=String(x.text??x.label??"").trim(), reply=String(x.reply??x.result??"");
+ const clean=v=>[...new Set((Array.isArray(v)?v:[v]).filter(t=>STORY_TAGS.includes(t)))];
+ if(x.personalityTags!==undefined)return clean(x.personalityTags);
+ if(Object.prototype.hasOwnProperty.call(PERSONALITY_CHOICE_REVIEW,s))return clean(PERSONALITY_CHOICE_REVIEW[s]);
+ const explicit=x.tags??x.tag;
+ if(explicit!==undefined)return clean(explicit);
+ // 未タグの既存会話は、行為・相手の意思が明確な文だけ。普通の質問や感想は中立。
+ if(!reply||!s)return [];
+ if(/^(?:無理(?:は|を)?(?:しない|するな|せず)|話したくなったら|話せる時に|話したい時に|嫌なら|嫌だったら|急がなくていい|ゆっくり考えて|一人でいたい時は|困ったら(?:声を|教えて)|気持ちを尊重|皆の(?:意見|事情|気持ち)を(?:聞|確かめ)|休んで(?:いい|ほしい|ね)|安心して休)/.test(s))return ["care"];
+ if(/^(?:まず(?:原因|理由|状況|必要な|期限|優先)|(?:次の担当|次の当番).*(?:記録|伝え|残)|(?:分担|当番表|計画|手順|優先順位).*(?:見直|決め|考え|整理|確認)|(?:記録|報告).*(?:照合|比較|確認)|(?:条件|理由|根拠).*(?:確認|整理|説明)|(?:必要な|足りない).*(?:先に|揃|補))/ .test(s))return ["order"];
+ if(/^(?:冗談を(?:言|返)|洒落を(?:言|考)|面白い名前を(?:考|つけ)|(?:皆が|みんなが)笑える(?:企画|冗談|仕掛け|話)を考)/.test(s))return ["humor"];
+ return [];
+}
 // 性格は本丸全体の値。既存の刀剣別記憶とは別に、同じ選択を一度だけ加算。
 const PERSONALITY_LABELS={humor:"ユーモア",care:"穏やか",order:"冷静"};
 function normalizePersonality(g){if(!g?.globalFlags)return {};const raw=g.globalFlags.personality||{};return g.globalFlags.personality=Object.fromEntries(STORY_TAGS.map(t=>[t,storyInt(raw[t])]));}
 function personalityValues(g=G){return normalizePersonality(g);}
 function personalityBadges(x){return storyChoiceTags(x).map(t=>`<small class="personality-tag trait-${t}">[+${PERSONALITY_LABELS[t]}]</small>`).join("");}
+function personalityStarterTopic(c){return c?.story?.personalityStarter||PERSONALITY_STARTER_TOPICS[c?.id]||null;}
 function personalityTopics(c,o){const p=personalityValues();return (c?.story?.personalityTopics||[]).filter(t=>STORY_TAGS.includes(t.trait)&&p[t.trait]>=t.minPersonality&&o.aff>=t.minTrust);}
 function personalityRules(c,o){return personalityTopics(c,o).map(t=>({id:t.id,title:t.title,description:"",line:t.intro,repeat:"once",choices:t.choices.map(x=>({...x,label:x.text}))}));}
 function recordPersonalityChoice(x){const p=personalityValues();for(const t of storyChoiceTags(x))p[t]=storyInt(p[t]+1);}

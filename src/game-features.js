@@ -13,7 +13,7 @@
     const switched=full&&!!plan.forge;
     if(switched){plan.expedition=(plan.expedition||0)+plan.forge;delete plan.forge;}
     state.missions=Object.entries(plan).filter(([id])=>MISSION_NAMES[id]).map(([id,raw])=>{const target=Math.max(1,Math.min(4,Number(raw)||1));const saved=prior.find(m=>m.id===id);const carry=switched&&id==="expedition"?(prior.find(m=>m.id==="forge")?.progress||0):0;return {id,label:`${MISSION_NAMES[id]}を${target}回行う`,target,progress:newCycle?0:Math.max(0,Math.min(target,(Number(saved?.progress)||0)+carry))};});
-    if(switched&&!newCycle&&prior.some(m=>m.id==="forge")){state.pendingEvents=Array.isArray(state.pendingEvents)?state.pendingEvents:[];const goal=state.missions.find(m=>m.id==="expedition");state.pendingEvents.push({kind:"missionSwitch",progress:goal.progress,target:goal.target});}
+    if(switched&&!newCycle&&prior.some(m=>m.id==="forge")){state.pendingEvents=Array.isArray(state.pendingEvents)?state.pendingEvents:[];const goal=state.missions.find(m=>m.id==="expedition");const event={kind:"missionSwitch",cycle:state.missionCycle||0,noticeId:`missionSwitch:${state.missionCycle||0}`,progress:goal.progress,target:goal.target};state.globalFlags??={};const notices=state.globalFlags.missionNotices??=[];if(!notices.some(e=>e.noticeId===event.noticeId))notices.push({...event});if(!state.pendingEvents.some(e=>e.noticeId===event.noticeId))state.pendingEvents.push(event);}
   }
   window.syncAnnualMissions = (state, newCycle = false) => normalizeMissions(state, newCycle);
   window.progressExpeditionMission = () => { if (G) progress("expedition"); };
