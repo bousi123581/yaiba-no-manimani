@@ -2,9 +2,9 @@
 const RECRUITMENT_LINES={
  "政府からのスカウト":[["時の政府・人材開発課","初めまして。時の政府人材開発課の者です。健康診断の結果から、審神者の適性が見つかりました。まずは職務についてご説明します。"]],
  "家系の継承":[["親族","貴方にも審神者の適性があることが分かりました。家に伝わる役目ですが、急いで決めなくていいのですよ。まずは話を聞いてみませんか？"]],
- "偶然の適性":[["時の政府・調査員","不思議な気配を感じたことはありませんか？　調査の結果、貴方には刀剣男士の声を聞く力があるようです。"]],
+ "偶然の適性":[["時の政府・調査員","不思議な気配を感じたことはありませんか？　調査の結果、貴方には物の想いを奮起させる力があるようです。1度、ご説明の機会を頂けませんか？"]],
  "古い記録に導かれて":[["記録管理官","古い記録に、貴方の霊力と一致する記述が見つかりました。時の政府から説明の機会を設けたいのですが、よろしいでしょうか。"]],
- "現代遠征中の刀剣男士からのスカウト":[["白い衣の人影","おっ、俺が見えるのか！　君、驚きの多い仕事に興味はないか？　詳しい話は政府の者に聞いてくれ。"],["明るい声の人影","おお、わしの声が聞こえゆうか！　新しい仕事の話があるんじゃ。まず説明を聞いてみんか？"],["落ち着いた声の人影","俺が見えるんだな。どうやら適性があるらしい。大事な話だから、政府の説明をよく聞いてくれよ。"],["穏やかな声の人影","ほう、こちらが見えるか。これは珍しい縁だな。話だけでも聞いていくとよい。"]]
+ "現代遠征中の刀剣男士からのスカウト":[["白い衣の人影","おっ、俺が見えるのか！　君、驚きの多い仕事に興味はないか？　詳しい話は政府の者に聞いてくれ。"],["明るい声の人影","おお、わしの姿がみえゆうがか！　新しい仕事の話があるんじゃ。まず説明を聞いてみんか？"],["フードの人影","……俺が見えるのか。どうやら適性があるらしい。大事な話をしたいんだが、説明を聞いてくれるか。"],["穏やかな声の人影","ほう、俺が見えるか。これは珍しい縁だな。話だけでも聞いていかぬか？"]]
 };
 function chooseRecruitment(reason){const rows=RECRUITMENT_LINES[reason]||RECRUITMENT_LINES["偶然の適性"];const [speaker,line]=rows[Math.floor(Math.random()*rows.length)];return {speaker,line};}
 function recruitmentMarkup(g){const r=g.recruitment||chooseRecruitment(g.reason);return `<section class="paper hero recruitment-card"><p class="event-kicker">就任前のお話</p><h2>ある日の出会い</h2><img src="recruit-silhouette.svg" class="recruit-portrait" alt="勧誘者の人影"><div class="dialog-bubble"><span class="speaker">${safeText(r.speaker)}</span><p>「${safeText(r.line)}」</p></div>${g.age<=15?'<p class="muted">保護者にも説明し、今後のことを相談する。</p>':''}<button class="wide" onclick="acceptRecruitment()">説明を聞き、辞令へ進む</button><button class="wide modal-return" onclick="cancelAppointment()">最初の画面へ戻る</button></section>`;}
