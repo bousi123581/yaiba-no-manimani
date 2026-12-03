@@ -18,3 +18,34 @@ window.CHARACTERS=[
 ];
 // 個別の参照先。Wikiは有志資料、Pixivは取得できなかったため未参照。
 for(const c of CHARACTERS){c.sources=[`https://www.toukenranbu.jp/character/${c.official}/`,`https://wikiwiki.jp/toulove/${encodeURIComponent(c.name)}`];c.reviewStatus='独自創作・未監修';if(['mutsunokami.png','sasanuki.png','tsurumaru.png','ookurikara.png','tomoe.png'].includes(c.icon)){c.expectedIcon=c.icon;c.icon='tbc_sord.png';}c.addresses={};c.enabled=true;c.weight=100;}
+
+// スカウト時の創作台詞。姿の差し替えは scoutArt に画像名を指定。
+const SCOUT_LINES={
+ kashuu_kiyomitsu:'あれ、こっちが見えるんだ？　ちょっと珍しいね。政府に話を聞いてみない？',
+ kasen_kanesada:'おや、僕の姿が見えるのかい。君には歴史に関わる素質があるようだね。',
+ mutsunokami_yoshiyuki:'おお、わしが見えるがか！　こりゃあ、政府にも知らせんといかんな。',
+ yamanbagiri_kunihiro:'……俺が見えるのか。政府に確認してもらうことがある。',
+ hachisuka_kotetsu:'俺の姿が分かるのかい？　どうやら特別な素質があるようだ。',
+ jikkyuu_mitsutada:'おや、僕が見えるんだね。政府に相談してみるといいかもしれない。',
+ hizen_tadahiro:'……おい、見えてんのか。政府の連中に聞いてみな。',
+ sasanuki:'へえ、見えるんだ。面白い縁だね。政府に話を通しておこうか。',
+ tsurumaru_kuninaga:'おっと、俺が見えるのか？　こいつは驚いた。なあ、驚きに満ちた仕事に興味はあるか？',
+ ookurikara:'……見えるのか。政府に確認しておけ。',
+ tomoegata_naginata:'こちらの姿が見えるのか。政府に適性の確認を依頼するとしよう。',
+ heshikiri_hasebe:'俺の姿が見えるのですね。政府の担当者に確認を取って参ります。'
+};
+for(const c of CHARACTERS){c.dialogue.scout=[SCOUT_LINES[c.id]||'政府の担当者に相談してみよう。'];c.scoutArt='';c.dialogue.chatReply=c.dialogue.trust.slice();c.dialogue.chatEnd=c.dialogue.care.slice();}
+
+// 就任前の縁がある刀を迎えた場合の会話。新しい台詞はこの配列で編集。
+const CHILD_ECHO={
+ sasanuki:'昔、博物館で歴史に触れたことがあるんだって？　へえ、そういう縁も面白いね。',
+ jikkyuu_mitsutada:'草花の世話をしたことがあるんだね。ここの庭も、少しずつ見ていくといいよ。',
+ mutsunokami_yoshiyuki:'知らん土地を見に行くがは面白いきに。昔の思い出も、いつか聞かせてくれや。',
+ kashuu_kiyomitsu:'昔から色を選んだりするのが好きなんだ？　今度、庭の飾りも一緒に考えよ。',
+ kasen_kanesada:'ものづくりを楽しんできたのかい。なら、ここでも風雅なものを見つけられそうだね。',
+ heshikiri_hasebe:'資料整理のご経験がおありなのですね。必要な記録は分かりやすく整えておきます。',
+ tomoegata_naginata:'人の歴史や物語に関心があったのか。こちらも、その話を聞いてみたい。',
+ ookurikara:'自分のやり方で学んできたのか。……それでいいだろう。',
+ tsurumaru_kuninaga:'新しいことに興味があったんだな。ここでも、思いがけない発見があるかもしれんぞ。'
+};
+for(const c of CHARACTERS)c.dialogue.childhoodEcho=[CHILD_ECHO[c.id]||c.dialogue.daily[0]];
