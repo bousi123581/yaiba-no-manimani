@@ -14,3 +14,6 @@ CFG.version=3;
 CFG.holdByRank=[2000,1600,1200,850,500];
 CFG.scoutIds=['jikkyuu_mitsutada','hizen_tadahiro','sasanuki','tsurumaru_kuninaga','tomoegata_naginata'];
 CFG.investigationLevels=[3,6,10,15,21,28,36,45,55,70,85,100];
+// 0.4 出陣頻度：月単位。危機時は間隔を短縮（架空の調査イベント）。
+CFG.version=4;
+CFG.journey={minMonths:6,maxMonths:12,urgentMin:3,urgentMax:6,urgentStability:50,teamMax:3};

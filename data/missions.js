@@ -18,3 +18,32 @@ window.PUZZLES.sortieGlyphs=['桜','月','星','風','雲','雪'];
 // 本編ではレベル順に一度ずつ発生。旧来の任務は開発画面で確認可能。
 window.INVESTIGATIONS=CFG.investigationLevels.map((level,i)=>({id:`investigation_${i+1}`,name:`特命調査・${['春霞','青葉','夕凪','月影','紅葉','初雪','花明かり','星渡り','風待ち','暁','時の庭','巡る季節'][i%12]}`,rank:0,level,kind:'sortie',reward:i<2?1:i<5?2:3,resources:180+i*30,desc:'時空に現れた架空の紋様を照合し、調査記録を完成させる。'}));
 MISSIONS.push(...INVESTIGATIONS);
+// 0.4: 歴史知識不要の架空の時代調査。旧問題は資料として保持し、本編から除外。
+window.JOURNEY_TYPES={
+ light:{name:'軽めの遠征',desc:'過去の季節の記録を持ち帰る、小さな調査。',rounds:1,resources:80},
+ normal:{name:'通常出陣',desc:'時の記録に現れた欠けを確かめる調査。',rounds:2,resources:150},
+ important:{name:'重要出陣',desc:'政府から託された時の記録の復元調査。',rounds:3,resources:230}
+};
+window.JOURNEY_POLICIES=[{text:'慎重に、無理なく',score:1,fatigue:3},{text:'積極的に記録を集める',score:2,fatigue:7},{text:'皆の意見を尊重する',score:1,fatigue:4}];
+// ヒントを読み、架空の記憶の断片を選ぶ。実際の歴史や戦術の知識は不要。
+window.JOURNEY_SCENES=[
+ {title:'春の記録',text:'古い日誌に「花が開いた朝」とだけ記されている。',hint:'花の記録に対応する断片を選ぼう。',options:['花の香り','雪の音','月の光'],correct:0},
+ {title:'雨上がりの記録',text:'時の記録から、雨上がりの音が聞こえてきた。',hint:'水の音に対応する断片を選ぼう。',options:['乾いた葉','水滴の音','星の瞬き'],correct:1},
+ {title:'夕暮れの記録',text:'古い記録には「日が沈む頃」とある。',hint:'夕暮れの色に対応する断片を選ぼう。',options:['朝露','昼の光','夕焼け'],correct:2},
+ {title:'冬の記録',text:'白い庭を写した記録に、一部分だけ空白がある。',hint:'冬の庭を思わせる断片を選ぼう。',options:['雪の結晶','夏の蝉','青い稲'],correct:0},
+ {title:'海辺の記録',text:'遠い海辺の記録に、繰り返す音が残っている。',hint:'海の音を選ぼう。',options:['鐘の音','波の音','紙の音'],correct:1},
+ {title:'夜の記録',text:'灯りが消えた庭に、空の光が残っている。',hint:'夜空の断片を選ぼう。',options:['朝の雲','昼の陽','月明かり'],correct:2}
+];
+window.JOURNEY_CARE=['おかえり。まずはゆっくり休んで','どんな景色だった？　話を聞かせて','皆で記録をまとめよう'];
+for(const m of INVESTIGATIONS){m.kind='journey';m.desc='過去の時代に残された架空の記録を集める。歴史知識は不要。';}
+// 旧出陣の入口も新しい調査へ。旧歴史問題のデータそのものは削除しない。
+for(const m of MISSIONS.filter(m=>m.id==='sortie'||m.id==='history'||m.id==='sort')){m.kind='journey';m.desc='過去の時代の記録を調査する。歴史の問題は出ません。';}
+// 追加の選択形式。史実暗記は一切不要。
+JOURNEY_SCENES.push(
+ {kind:'route',title:'昔の町を歩く',text:'刀剣男士から、昔の町の様子が届いた。記録する風景を一つ選んでほしいという。',hint:'どの風景も記録に残せる。好みで選ぼう。',options:['川沿いの暮らし','庭先の季節','市の賑わい'],outcomes:['川沿いの人々の暮らしを記録した。','庭に咲く草花の記録を持ち帰ることにした。','市の賑わいを日誌に残すことにした。'],bonus:[{understanding:2},{affection:2},{morale:2}]},
+ {kind:'route',title:'小さな寄り道',text:'調査中、古い庭と工房、休憩所の記録が見つかった。どれを詳しく調べようか。',hint:'正解は一つではない。残したいものを選ぼう。',options:['庭の記録','工房の記録','旅人の休憩所'],outcomes:['庭の景色が記録に加わった。','ものを大切にする人々の記録が加わった。','昔の旅人の暮らしが記録に加わった。'],bonus:[{affection:2},{trust:2},{satisfaction:2}]},
+ {kind:'sequence',title:'一日の記録',text:'「朝に戸を開け、昼に庭を手入れし、夕方に灯りをともした」という文章が残っている。',hint:'文章に沿って一日の順番を復元しよう。',options:['庭の手入れ→灯り→戸を開ける','戸を開ける→庭の手入れ→灯り','灯り→戸を開ける→庭の手入れ'],correct:1},
+ {kind:'sequence',title:'旅の日誌',text:'古い日誌には「雨宿りのあと、空が晴れ、帰宅して茶を飲んだ」とある。',hint:'日誌の順番通りに並んだ記録を選ぼう。',options:['茶→晴れ→雨宿り','晴れ→雨宿り→茶','雨宿り→晴れ→茶'],correct:2},
+ {kind:'reflection',title:'残したい一頁',text:'持ち帰れる記録は一頁だけ。参加した刀から、何を残すか相談が届いた。',hint:'どれも大切な記録。選んだ内容が思い出になる。',options:['昔の人の暮らし','皆が見た美しい風景','刀たちの感想'],outcomes:['暮らしの記録を大切に保管した。','風景を絵に残すことになった。','刀たちの言葉を日誌に記すことにした。'],bonus:[{understanding:3},{morale:3},{trust:2}]},
+ {kind:'sequence',title:'庭の移ろい',text:'記録には「蕾がふくらみ、花が開き、花びらが散った」とある。',hint:'記録に書かれた移ろいを復元しよう。',options:['蕾→開花→花びら','花びら→蕾→開花','開花→花びら→蕾'],correct:0}
+);
