@@ -9,3 +9,8 @@ window.CFG = {
  defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal'},
  missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, memoryLimit:500, saveKey:'yaiba-manimani-v1',
 };
+// v0.3: 霊力別の長押し時間・特命調査の解放段階
+CFG.version=3;
+CFG.holdByRank=[2000,1600,1200,850,500];
+CFG.scoutIds=['jikkyuu_mitsutada','hizen_tadahiro','sasanuki','tsurumaru_kuninaga','tomoegata_naginata'];
+CFG.investigationLevels=[3,6,10,15,21,28,36,45,55,70,85,100];

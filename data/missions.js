@@ -15,3 +15,6 @@ window.PUZZLES={symbols:['桜','月','星','雲','雪','風'],sort:[{label:'平�
 for(const m of MISSIONS){m.level=CFG.missionUnlockLevel+(m.rank*2);}
 // 出陣は架空の時空紋様を揃える抽象パズル。
 window.PUZZLES.sortieGlyphs=['桜','月','星','風','雲','雪'];
+// 本編ではレベル順に一度ずつ発生。旧来の任務は開発画面で確認可能。
+window.INVESTIGATIONS=CFG.investigationLevels.map((level,i)=>({id:`investigation_${i+1}`,name:`特命調査・${['春霞','青葉','夕凪','月影','紅葉','初雪','花明かり','星渡り','風待ち','暁','時の庭','巡る季節'][i%12]}`,rank:0,level,kind:'sortie',reward:i<2?1:i<5?2:3,resources:180+i*30,desc:'時空に現れた架空の紋様を照合し、調査記録を完成させる。'}));
+MISSIONS.push(...INVESTIGATIONS);
