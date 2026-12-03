@@ -6,52 +6,53 @@ ROOT=Path(__file__).resolve().parents[1]
 # directly into a Chromium document; storage is an in-memory substitute, images are data URLs.
 def load(page, storage=None):
  html=(ROOT/'index.html').read_text()
- html=html.replace('<link rel="stylesheet" href="style.css?v=0.2.0">','<style>'+(ROOT/'style.css').read_text()+'</style>')
+ html=re.sub(r'<link rel="preload"[^>]+>','',html)
+ html=html.replace('<link rel="stylesheet" href="style.css?v=0.3.0">','<style>'+(ROOT/'style.css').read_text()+'</style>')
  assets={f.name:'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (ROOT/'assets/icons').glob('*.png')}
  setup='<script>const __store='+json.dumps(storage or {})+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>__store[k]??null,setItem:(k,v)=>__store[k]=String(v),removeItem:k=>delete __store[k]}});window.__assets='+json.dumps(assets)+';</script>'
- html=html.replace('<script src="data/config.js?v=0.2.0"></script>',setup+'<script src="data/config.js?v=0.2.0"></script>')
+ html=html.replace('<script src="data/config.js?v=0.3.0"></script>',setup+'<script src="data/config.js?v=0.3.0"></script>')
  def script(m):
   path=m.group(1).split("?")[0];js=(ROOT/path).read_text()
   if path=='js/ui.js':
-   js=js.replace('assets/icons/${h(c?.icon||\'tbc_sord.png\')}', '${h(window.__assets[c?.icon]||window.__assets["tbc_sord.png"])}').replace("im.src='assets/icons/tbc_sord.png'", "im.src=window.__assets['tbc_sord.png']")
+   js=js.replace("f=>'assets/icons/'+encodeURIComponent(f)+'?v=0.3.0'","f=>window.__assets[f]||window.__assets['tbc_sord.png']")
   if path=='js/share.js':
    js=js.replace("'assets/icons/'+ch.icon", "window.__assets[ch.icon]").replace("'assets/icons/tbc_sord.png'", "window.__assets['tbc_sord.png']")
   return '<script>'+js+'</script>'
  html=re.sub(r'<script src="([^"]+)"></script>',script,html)
  page.set_content(html,wait_until='load')
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);ctx=b.new_context(viewport={'width':390,'height':844},accept_downloads=True,has_touch=True,is_mobile=True);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(6000)
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);ctx=b.new_context(viewport={'width':390,'height':844},accept_downloads=True,has_touch=True,is_mobile=True);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(5000)
  def click(sel):page.locator(sel).first.click()
- def waitmodal(title):page.locator('#modalTitle').filter(has_text=title).wait_for();page.locator('#modal').wait_for(state='visible')
- def closemodal():click('#closeModal');page.wait_for_timeout(550)
- def hold(ms):
-  page.locator('#holdForge').scroll_into_view_if_needed();r=page.locator('#holdForge').bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.wait_for_timeout(ms);page.mouse.up()
+ def act(a,arg=None):click('[data-act="'+a+'"]'+('' if arg is None else '[data-arg="'+str(arg)+'"]'))
+ def modal(t):page.locator('#modalTitle').filter(has_text=t).wait_for();page.locator('#modal').wait_for(state='visible')
+ def wait():page.wait_for_timeout(570)
+ def close():click('#closeModal');wait()
+ def done():act('resolve',0);wait()
+ def state(expr):return page.evaluate('YaibaDebug.state'+expr)
+ def setup(js):page.evaluate('(()=>{const s=YaibaDebug.state;'+js+';YaibaDebug.render()})()')
  def touchhold(ms):
-  page.locator('#holdForge').scroll_into_view_if_needed();r=page.locator('#holdForge').bounding_box();cdp=ctx.new_cdp_session(page);cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':r['x']+r['width']/2,'y':r['y']+r['height']/2}]});page.wait_for_timeout(ms);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
- def result():waitmodal('顕現');click('[data-act=close]');page.wait_for_timeout(550)
- load(page);click('[data-act=new]');click('[data-act=resolve]');page.wait_for_timeout(550)
- for i in range(70):
+  el=page.locator('#holdForge');el.scroll_into_view_if_needed();r=el.bounding_box();cdp=ctx.new_cdp_session(page);cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':r['x']+r['width']/2,'y':r['y']+r['height']/2}]});page.wait_for_timeout(ms);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
+ def clear_notice():
+  if state('.pending?.type')=='missionNotice':modal('時の政府');done()
+ load(page);assert page.get_by_text('アップデートログ',exact=False).is_visible();act('new');done()
+ for _ in range(100):
   if page.locator('#modal').is_visible():
-   t=page.locator('#modalTitle').inner_text()
-   if t=='審神者への道':break
-   click('[data-act=resolve]');page.wait_for_timeout(550)
-  else:click('[data-act=next]');page.wait_for_timeout(100)
- waitmodal('審神者への道');assert page.locator('.scout-art').is_visible();m=page.evaluate('YaibaDebug.state.month');closemodal();assert page.locator('[data-act=reopen]').is_visible();click('[data-act=tab][data-arg=status]');assert page.locator('.status-content').first.is_visible();page.wait_for_timeout(2800);assert page.evaluate('YaibaDebug.state.month')==m;click('[data-act=reopen]');waitmodal('審神者への道');click('[data-act=resolve][data-arg="0"]');assert not page.locator('#modal').is_visible();page.wait_for_timeout(180);assert not page.locator('#modal').is_visible();waitmodal('審神者名の登録');page.locator('#saniwaName').fill('テスト審神者');click('[data-act=name]');waitmodal('初期刀を選ぶ');click('[data-act=initial][data-arg=kashuu_kiyomitsu]');waitmodal('初めての鍛刀');hold(130);assert page.evaluate('YaibaDebug.state.pending.type')=='first';touchhold(1600);result();assert page.evaluate('YaibaDebug.state.swords.length')==2;print('PASS childhood, scout art, suspend/resume, name, first forge hold and safe release')
- click('[data-act=tab][data-arg=forge]');assert not page.locator('[data-act=special]').count();r=page.evaluate('YaibaDebug.state.resources');click('[data-act=normal]');hold(100);waitmodal('鍛刀結果');click('[data-act=close]');page.wait_for_timeout(550);assert page.evaluate('YaibaDebug.state.resources')==r-50;assert page.evaluate('YaibaDebug.state.swords.length')==2;click('[data-act=normal]');hold(1600);result();assert page.evaluate('YaibaDebug.state.swords.length')==3;print('PASS normal hold failure/success, hidden special forge')
- # Engine-controlled test setup to force level transition (not an ordinary player action).
- page.evaluate('YaibaDebug.state.experience=0;YaibaDebug.state.offers=[];YaibaDebug.state.missionUnlocked=false;YaibaDebug.render()');click('[data-act=tab][data-arg=missions]');assert page.get_by_text('審神者Lv.3で解放されます。').is_visible();page.evaluate('YaibaDebug.state.experience=10;Game.checkUnlock(YaibaDebug.state);YaibaDebug.render()');
- for mid in ['report','sortie','history']:
-  if mid=='history':page.evaluate("Game.offer(YaibaDebug.state,'history');YaibaDebug.render()")
-  click(f'[data-act=mission][data-arg={mid}]');click('[data-act=startMission]');targets=page.evaluate('YaibaDebug.state.pending.puzzle.target');assert targets
-  for a in targets:page.locator('[data-act=answer]').filter(has_text=a).first.click()
-  click('[data-act=finishPuzzle]');waitmodal('結果');click('[data-act=close]');page.wait_for_timeout(550)
- assert page.evaluate('YaibaDebug.state.tickets')==3;click('[data-act=tab][data-arg=forge]');target=page.locator('[data-act=special]').first.get_attribute('data-arg');click('[data-act=special]');hold(1600);result();assert page.evaluate('(id)=>YaibaDebug.state.swords.some(x=>x.id===id)',target);assert page.evaluate('YaibaDebug.state.tickets')==0;print('PASS level gate, report/sortie/history puzzles, exact special forge')
- page.evaluate("YaibaDebug.state.nextAction=YaibaDebug.state.month;Game.next(YaibaDebug.state);YaibaDebug.render()");waitmodal('今日は何をしようか');click('[data-act=dayChat]');click('[data-act=beginChat]');click('[data-act=chatReply][data-arg="0"]');click('[data-act=chatReply][data-arg="1"]');assert page.locator('.chat-thread .speech').count()==3;click('[data-act=endChat]');page.wait_for_timeout(550);page.evaluate("YaibaDebug.state.nextAction=YaibaDebug.state.month;Game.next(YaibaDebug.state);YaibaDebug.render()");click('[data-act=dayDuty]');click('[data-act=duty]');page.wait_for_timeout(550);assert not page.evaluate('YaibaDebug.state.pending');print('PASS turn action, multi-turn conversation, duty')
- click('[data-act=tab][data-arg=home]');page.evaluate("for(let i=0;i<400;i++)Game.log(YaibaDebug.state,'追加ログ '+i);YaibaDebug.render()");assert page.locator('#logs .entry').count()==page.evaluate('YaibaDebug.state.logs.length');click('[data-act=logFirst]');assert page.evaluate('document.getElementById("logs").scrollTop')==0;click('[data-act=title]');assert page.locator('[data-act=resume]').is_visible();click('[data-act=resume]');assert page.evaluate('YaibaDebug.state.name')=='テスト審神者';assert page.locator('#logs .entry').count()>400;assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth');page.screenshot(path='/tmp/yaiba-v02-mobile.png',full_page=True);print('PASS full logs, title/resume, mobile width')
- storage=page.evaluate('__store');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(page,storage);click('[data-act=resume]');assert page.evaluate('YaibaDebug.state.swords.length')==4;click('[data-act=tab][data-arg=status]');page.locator('#tabContent details').last.locator('summary').click();page.locator('#tabContent [data-act=save]').click();
- with page.expect_download() as d:click('[data-act=export]')
- backup=Path('/tmp/yaiba-v02-save.json');d.value.save_as(backup);assert json.loads(backup.read_text())['save']['name']=='テスト審神者';closemodal();page.locator('#importFile').set_input_files(str(backup));page.wait_for_timeout(550);assert page.evaluate('YaibaDebug.state.swords.length')==4;print('PASS mock reload and JSON export/import')
- click('[data-act=tab][data-arg=status]');page.locator('#tabContent [data-act=end]').click();click('[data-act=finish][data-arg=retire]');assert page.locator('.ending').is_visible()
- with page.expect_download() as d:click('[data-act=png]')
- png=Path('/tmp/yaiba-v02-ending.png');d.value.save_as(png);assert png.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n';click('[data-act=newLegacy]');click('[data-act=confirmLegacy]');assert page.evaluate('Object.keys(YaibaDebug.state.legacy).length')==4;print('PASS ending PNG and next-life legacy')
- page.set_viewport_size({'width':1280,'height':850});assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth');assert not errors,errors;print('PASS desktop width, zero JS errors (inline harness)');b.close()
+   if page.locator('#modalTitle').inner_text()=='審神者への道':break
+   done()
+  else:act('next');page.wait_for_timeout(70)
+ modal('審神者への道');m=state('.month');close();act('tab','status');assert state('.month')==m;act('reopen');modal('審神者への道');done();modal('審神者名の登録');assert page.locator('.appointment-letter').count()==1
+ before=page.evaluate('JSON.stringify(__store)');page.locator('#saniwaName').fill('帽子0821');act('name');modal('裏コマンド');act('devAll');modal('全会話');assert page.locator('#modalBody details').count()==12;act('devMenu');act('devSection','games');act('devRun','mission:investigation_1');modal('特命調査');act('autoPuzzle');modal('特命調査・結果');done();assert page.evaluate('JSON.stringify(__store)')==before;clear_notice();act('devExit');modal('審神者名の登録');assert state('.phase')=='child';print('PASS scout, suspend, appointment letter, isolated developer mode',flush=True)
+ page.locator('#saniwaName').fill('試験審神者');act('name');modal('初期刀');act('initial','kashuu_kiyomitsu');modal('初めての鍛刀');touchhold(110);assert state('.pending.type')=='first';touchhold(page.evaluate('Game.holdMs(YaibaDebug.state)')+180);modal('顕現');done();assert state('.swords.length')==2;clear_notice()
+ act('tab','swords');id=state('.swords[1].id');act('sword',id);act('near',id);close();assert state('.near')==id;assert page.locator('.bottom-tabs').evaluate('(e)=>getComputedStyle(e).position')=='fixed';assert page.locator('[data-act=tab][data-arg=missions]').count()==0;assert page.locator('[data-act=tab][data-arg=history]').count()==0
+ setup('s.missionNotice=null;s.nextAction=s.month;Game.next(s)');modal('今日は何をしようか');assert page.locator('#modalBody .name').first.inner_text()==page.evaluate('Game.get(YaibaDebug.state.near).name');act('dayDuty');act('duty');modal('内番');assert page.locator('#modalBody .speech').count()>=2;done();clear_notice();print('PASS touch hold, near assignment and speech, duty, bottom tabs',flush=True)
+ setup("Game.beginEvent(s,EVENTS.find(x=>x.id==='pair'),s.swords[0].id,s.swords[1].id)");modal('当番の合間');act('pairEnter');act('pairAnswer',2);modal('当番の合間・結果');assert page.locator('#modalBody .speech').count()==2;done();clear_notice()
+ setup("Game.beginEvent(s,EVENTS.find(x=>x.id==='pair'),s.swords[0].id,s.swords[1].id)");act('pairAnswer',-1);modal('当番の合間・結果');assert page.get_by_text('審神者：二振りの会話を見守った。',exact=True).count();done();clear_notice()
+ setup('s.missionNotice=null;s.nextAction=s.month;Game.next(s)');act('dayChat');act('beginChat');act('chatReply',0);act('chatReply',1);assert page.locator('#modalBody .speech').count()==3;act('endChat');wait();clear_notice();print('PASS pair enter/watch and two-round dialogue',flush=True)
+ setup('s.offers=[];s.investigationDone=[];s.missionNotice=null;s.experience=10;Game.checkUnlock(s);Game.notice(s)');modal('時の政府より入電');assert page.locator('.government-cut').is_visible();done();act('tab','home');act('mission','investigation_1');act('startMission');modal('特命調査');assert page.locator('.compact-puzzle').is_visible();assert page.locator('#modal').evaluate('(e)=>e.scrollHeight<=e.clientHeight+2');targets=state('.pending.puzzle.target')
+ for t in targets:page.locator('[data-act=answer]').filter(has_text=t).first.click()
+ act('finishPuzzle');modal('特命調査・結果');done();assert state('.tickets')==1;assert page.locator('[data-act=mission]').count()==0;print('PASS investigation notice, defer, no-scroll puzzle, reward, button removal',flush=True)
+ act('tab','home');setup('for(let i=0;i<400;i++)Game.log(s,"追加ログ "+i)');assert page.locator('#logs .entry').count()==state('.logs.length');assert '追加ログ 399' in page.locator('#logs .entry').first.inner_text();assert page.locator('.roster').count()==0;page.evaluate('window.scrollTo(0,document.body.scrollHeight)');setup('Game.log(s,"最新確認")');page.wait_for_timeout(100);assert page.evaluate('window.scrollY')<5;assert '最新確認' in page.locator('.latest-card').inner_text();assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth');page.screenshot(path='/tmp/yaiba-v03-mobile.png');print('PASS reverse journal, automatic new-entry view, mobile width',flush=True)
+ act('title');act('resume');assert state('.name')=='試験審神者';assert page.locator('#logs .entry').count()==state('.logs.length');storage=page.evaluate('__store');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(page,storage);act('resume');assert state('.near')==id;act('tab','status');act('end');act('finish','retire');assert page.locator('.ending').is_visible()
+ with page.expect_download() as dl:act('png')
+ dl.value.save_as('/tmp/yaiba-v03-ending.png');assert Path('/tmp/yaiba-v03-ending.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n';print('PASS title/resume, simulated reload, ending PNG',flush=True)
+ page.set_viewport_size({'width':1280,'height':850});assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth');assert not errors,errors;print('PASS desktop width, zero JavaScript page errors',flush=True);b.close()
