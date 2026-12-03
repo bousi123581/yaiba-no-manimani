@@ -1,0 +1,9 @@
+window.Save={
+ read(){try{let raw=localStorage.getItem(CFG.saveKey);return raw?Game.migrate(JSON.parse(raw)):null}catch(e){return null}},
+ write(s){try{localStorage.setItem(CFG.saveKey,JSON.stringify(s));return true}catch(e){return false}},
+ archive(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-archive')||'[]')}catch(e){return []}},
+ remember(s){try{let a=this.archive(),key=s.name+'|'+s.seed+'|'+s.month;if(!a.some(x=>x.key===key)){a.unshift({key,name:s.name,month:s.month,appointed:s.appointed,ending:s.ending,rank:s.rank,birthRank:s.birthRank,origin:s.origin,legacy:Game.nextLegacy(s)});localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(a.slice(0,40)))}return true}catch(e){return false}},
+ download(name,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},
+ export(s){this.download('yaiba-save.json',new Blob([JSON.stringify({save:s,archive:this.archive()},null,2)],{type:'application/json'}))},
+ async import(file){if(file.size>8e6)throw Error('ファイルが大きすぎます');let x=JSON.parse(await file.text()),s=Game.migrate(x.save||x);if(Array.isArray(x.archive))try{localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(x.archive.slice(0,40)))}catch(e){}this.write(s);return s}
+};
