@@ -35,3 +35,8 @@ CFG.traitBonuses={'交流・対話':{chat:1},'歴史研究':{missionXP:1},'生�
 CFG.traitDescriptions={'交流・対話':'会話の好感度＋1','歴史研究':'特命調査成功の経験＋1','生活環境の整備':'整理内番の資源＋20','教育・育成':'刀同士の交流の増加＋2','本丸運営':'毎月の資源＋4','自然観察':'遠征の荷物容量＋1'};
 
 CFG.specialRestSpirit=30;
+
+// 0.7：月単位で日々の結界維持を集計。霊力回復4のうち維持1～5を消費。
+CFG.version=7;
+CFG.ward={base:1,perSwords:6,lowRatio:.5,healthLoss:2,stabilityLoss:2,warningCooldown:3,raidCooldown:6,raidChance:.08,veryLowRaidChance:.14,restHealth:5,illnessBase:.35,illnessHealthFactor:.45};
+CFG.bond={thresholds:[12,30,55,80],names:['顔なじみ','気心の知れた仲間','大切な仲間','長く結ばれた絆'],cooldown:3,offerInterval:6};
