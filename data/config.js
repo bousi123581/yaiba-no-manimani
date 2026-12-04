@@ -5,7 +5,7 @@ window.CFG = {
  normalCost:100, ticketCost:3, startingResources:650, monthlyIncome:24, maintenance:2,
  appointmentMin:5, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
- missionInterval:12, maxOffers:4, resonance:{months:120,trust:90,affection:80},
+ resonance:{months:120,trust:90,affection:80},
  defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal'},
  missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, memoryLimit:500, saveKey:'yaiba-manimani-v1',
 };
@@ -17,3 +17,21 @@ CFG.investigationLevels=[3,6,10,15,21,28,36,45,55,70,85,100];
 // 0.4 出陣頻度：月単位。危機時は間隔を短縮（架空の調査イベント）。
 CFG.version=4;
 CFG.journey={minMonths:6,maxMonths:12,urgentMin:3,urgentMax:6,urgentStability:50,teamMax:3};
+// 0.5: 再出現間隔（月）、ミニゲームの初期調整値。
+CFG.version=5;
+CFG.scoutIds=['yamanbagiri_kunihiro','tsurumaru_kuninaga','kashuu_kiyomitsu','mutsunokami_yoshiyuki','ookurikara'];
+CFG.eventCooldown=24;
+CFG.letterCooldown=120;
+CFG.minigames={battleTurns:5,battleGoal:9,expeditionPicks:3,expeditionCapacity:6,investigationAttempts:5};
+// 出陣の影の規模を変化させる。通常・重要でターン数も異なる。
+CFG.battleVariants={normal:[{goal:9,turns:5,ward:4},{goal:12,turns:7,ward:5}],important:[{goal:12,turns:7,ward:5}]};
+// 0.6：霊力・休養・得意分野の調整はここで。
+CFG.version=6;
+CFG.spiritMax=[60,75,90,105,120];
+CFG.spiritCosts={forge:20,forgeFailure:5,light:5,normal:10,important:15,mission:20,crisis:15};
+CFG.monthlySpirit=4; CFG.restSpirit=20; CFG.resonanceRecovery=20;
+CFG.restThreshold=75; CFG.returnThreshold=40; CFG.monthlySwordRest=2;
+CFG.traitBonuses={'交流・対話':{chat:1},'歴史研究':{missionXP:1},'生活環境の整備':{tidy:20},'教育・育成':{pair:2},'本丸運営':{income:4},'自然観察':{expedition:1}};
+CFG.traitDescriptions={'交流・対話':'会話の好感度＋1','歴史研究':'特命調査成功の経験＋1','生活環境の整備':'整理内番の資源＋20','教育・育成':'刀同士の交流の増加＋2','本丸運営':'毎月の資源＋4','自然観察':'遠征の荷物容量＋1'};
+
+CFG.specialRestSpirit=30;

@@ -40,10 +40,22 @@ for(const m of INVESTIGATIONS){m.kind='journey';m.desc='過去の時代に残さ
 for(const m of MISSIONS.filter(m=>m.id==='sortie'||m.id==='history'||m.id==='sort')){m.kind='journey';m.desc='過去の時代の記録を調査する。歴史の問題は出ません。';}
 // 追加の選択形式。史実暗記は一切不要。
 JOURNEY_SCENES.push(
- {kind:'route',title:'昔の町を歩く',text:'刀剣男士から、昔の町の様子が届いた。記録する風景を一つ選んでほしいという。',hint:'どの風景も記録に残せる。好みで選ぼう。',options:['川沿いの暮らし','庭先の季節','市の賑わい'],outcomes:['川沿いの人々の暮らしを記録した。','庭に咲く草花の記録を持ち帰ることにした。','市の賑わいを日誌に残すことにした。'],bonus:[{understanding:2},{affection:2},{morale:2}]},
- {kind:'route',title:'小さな寄り道',text:'調査中、古い庭と工房、休憩所の記録が見つかった。どれを詳しく調べようか。',hint:'正解は一つではない。残したいものを選ぼう。',options:['庭の記録','工房の記録','旅人の休憩所'],outcomes:['庭の景色が記録に加わった。','ものを大切にする人々の記録が加わった。','昔の旅人の暮らしが記録に加わった。'],bonus:[{affection:2},{trust:2},{satisfaction:2}]},
+ {kind:'route',title:'昔の町を歩く',text:'刀剣男士から、昔の町の様子が届いた。記録する風景を一つ選んでほしいという。',hint:'どの風景も記録に残せる。好みで選ぼう。',options:['川沿いの暮らし','庭先の季節','市の賑わい'],outcomes:['川沿いの人々の暮らしを記録した。','庭に咲く草花の記録を持ち帰ることにした。','市の賑わいを日誌に残すことにした。'],bonus:[{trust:2},{affection:2},{unity:2}]},
+ {kind:'route',title:'小さな寄り道',text:'調査中、古い庭と工房、休憩所の記録が見つかった。どれを詳しく調べようか。',hint:'正解は一つではない。残したいものを選ぼう。',options:['庭の記録','工房の記録','旅人の休憩所'],outcomes:['庭の景色が記録に加わった。','ものを大切にする人々の記録が加わった。','昔の旅人の暮らしが記録に加わった。'],bonus:[{affection:2},{trust:2},{affection:2}]},
  {kind:'sequence',title:'一日の記録',text:'「朝に戸を開け、昼に庭を手入れし、夕方に灯りをともした」という文章が残っている。',hint:'文章に沿って一日の順番を復元しよう。',options:['庭の手入れ→灯り→戸を開ける','戸を開ける→庭の手入れ→灯り','灯り→戸を開ける→庭の手入れ'],correct:1},
  {kind:'sequence',title:'旅の日誌',text:'古い日誌には「雨宿りのあと、空が晴れ、帰宅して茶を飲んだ」とある。',hint:'日誌の順番通りに並んだ記録を選ぼう。',options:['茶→晴れ→雨宿り','晴れ→雨宿り→茶','雨宿り→晴れ→茶'],correct:2},
- {kind:'reflection',title:'残したい一頁',text:'持ち帰れる記録は一頁だけ。参加した刀から、何を残すか相談が届いた。',hint:'どれも大切な記録。選んだ内容が思い出になる。',options:['昔の人の暮らし','皆が見た美しい風景','刀たちの感想'],outcomes:['暮らしの記録を大切に保管した。','風景を絵に残すことになった。','刀たちの言葉を日誌に記すことにした。'],bonus:[{understanding:3},{morale:3},{trust:2}]},
+ {kind:'reflection',title:'残したい一頁',text:'持ち帰れる記録は一頁だけ。参加した刀から、何を残すか相談が届いた。',hint:'どれも大切な記録。選んだ内容が思い出になる。',options:['昔の人の暮らし','皆が見た美しい風景','刀たちの感想'],outcomes:['暮らしの記録を大切に保管した。','風景を絵に残すことになった。','刀たちの言葉を日誌に記すことにした。'],bonus:[{trust:3},{unity:3},{trust:2}]},
  {kind:'sequence',title:'庭の移ろい',text:'記録には「蕾がふくらみ、花が開き、花びらが散った」とある。',hint:'記録に書かれた移ろいを復元しよう。',options:['蕾→開花→花びら','花びら→蕾→開花','開花→花びら→蕾'],correct:0}
 );
+// 0.5 新規ミニゲーム。歴史暗記や現実の戦闘知識は不要。
+window.MINIGAME_DATA={
+ battle:{title:'時の影との戦闘',desc:'架空の時の影を、光の札で鎮めよう。手札の霊力と残りターンを見て選ぶ。',cards:[{name:'光の札',desc:'霊力2・影を3鎮める',cost:2,power:3},{name:'守りの札',desc:'霊力1・結界を3回復',cost:1,ward:3},{name:'調律の札',desc:'霊力を3回復',cost:0,charge:3}]},
+ expedition:{title:'遠征・お土産集め',desc:'三つまで持ち帰れる。荷物の重さは6まで。価値の合計を増やそう。',items:[{name:'薬草',weight:1,value:2},{name:'古い絵葉書',weight:1,value:3},{name:'陶器',weight:3,value:5},{name:'茶葉',weight:2,value:4},{name:'布地',weight:2,value:3},{name:'木箱',weight:4,value:6},{name:'季節の花',weight:1,value:2},{name:'古い手帳',weight:2,value:4}]},
+ investigation:{title:'特命調査・記憶の照合',desc:'伏せられた記録を二枚ずつ開き、同じ絵柄の三組を見つけよう。5回まで試せる。',symbols:['🌸','🌙','🍃','❄','☀','🌊']}
+};
+for(const m of INVESTIGATIONS)m.desc='失われた記録を照合する記憶ゲーム。歴史知識は不要。';
+JOURNEY_TYPES.light.desc='過去の風景からお土産を集め、限られた荷物枠で持ち帰る。';
+JOURNEY_TYPES.normal.desc='架空の時の影を光の札で鎮める、短いターン制の戦闘。';
+JOURNEY_TYPES.important.desc='時の記録の断片を照合し、記憶を復元する。';
+window.GAME_CARE={battle:['おかえり。まずはゆっくり休んで','時の影はどんな様子だった？','今回のことを記録にまとめよう'],expedition:['おかえり。まずはゆっくり休んで','どんな品を見つけたの？','持ち帰った品の記録をまとめよう'],investigation:['おかえり。まずはゆっくり休んで','絵柄を照合してみてどうだった？','調査の記録をまとめよう']};
+JOURNEY_TYPES.important.desc='本丸の安定に関わる時の影を鎮める、規模の大きな出陣。';
