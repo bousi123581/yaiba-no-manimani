@@ -40,3 +40,10 @@ CFG.specialRestSpirit=30;
 CFG.version=7;
 CFG.ward={base:1,perSwords:6,lowRatio:.5,healthLoss:2,stabilityLoss:2,warningCooldown:3,raidCooldown:6,raidChance:.08,veryLowRaidChance:.14,restHealth:5,illnessBase:.35,illnessHealthFactor:.45};
 CFG.bond={thresholds:[12,30,55,80],names:['顔なじみ','気心の知れた仲間','大切な仲間','長く結ばれた絆'],cooldown:3,offerInterval:6};
+
+// 0.9：関係性の分岐、月単位の進展条件。
+CFG.version=8;
+CFG.relationship={commonRequired:2,loyal:{names:['相棒','懐刀','我が忠臣'],affection:[30,50,70],trust:[45,70,90],months:[12,36,60]},friend:{names:['気心の知れた仲間','親友','無二の友'],affection:[45,70,90],trust:[25,40,60],months:[12,24,36]},cooldown:6,afterCooldown:12,discussionCooldown:12,offerInterval:3};
+
+// 0.9.3：交流比率は自動物語イベントの目標値。自由時間メニュー等は除外。
+CFG.life={relationTarget:.30,inviteCooldown:6,sceneCooldown:12,ageMilestones:[8,10,13,18,25,30,40,50,60,70,80,90]};
