@@ -9161,3 +9161,24 @@ const V093_INVITES={
  ]
 };
 for(const c of CHARACTERS){c.lifeInvite??=V093_INVITES[c.id];c.lifeWeight=({ookurikara:0.55,hizen_tadahiro:0.75,yamanbagiri_kunihiro:0.8,tsurumaru_kuninaga:1.45,mutsunokami_yoshiyuki:1.35,imanotsurugi:1.35,shokudaikiri_mitsutada:1.2,uguisumaru:0.85})[c.id]||1;}
+
+// v0.9.5 調査の帰還時はパズルの絵柄でなく、調査の結果を話す。
+{const reports={
+ kashuu_kiyomitsu:['調査で見つけたもの、あとで一緒に確認しよっか。','まだ分からないこともあるよ。次はそこを確かめたいな。'],
+ kasen_kanesada:['資料を一つずつ確かめた甲斐があったね。','まだ読み解けていない資料があるね。'],
+ mutsunokami_yoshiyuki:['新しい手掛かりが見つかったぜよ。','まだ分からんこともあるき、次も調べようぜよ。'],
+ yamanbagiri_kunihiro:['……必要な記録は確認できた。','……まだ確認できていない場所がある。'],
+ hachisuka_kotetsu:['丁寧に調べたおかげで記録が揃ったよ。','調べきれなかった記録は次に確認しよう。'],
+ jikkyuu_mitsutada:['知らなかったことが少し分かったよ。','まだ分からないことも残っているね。'],
+ hizen_tadahiro:['……手掛かりは拾えたぜ。','まだ全部は調べきれてねえな。'],
+ sasanuki:['思ったより手掛かりが見つかったねぇ。','残ったところは次に見てみようか。'],
+ tsurumaru_kuninaga:['予想外の手掛かりが見つかったな。','いやはや、まだ謎が残っているな。'],
+ ookurikara:['……調べたことは記録にある。','……まだ調べきれていない。'],
+ tomoegata_naginata:['主、必要な手掛かりを確認できた。','主、残った箇所は次に確認しよう。'],
+ heshikiri_hasebe:['主、必要な資料は確認いたしました。','主、未確認の箇所は次回に確認いたします。'],
+ ookanehira:['手掛かりは揃ったぞ。報告を聞け。','まだ調査すべき箇所がある。次こそ確かめるぞ。'],
+ imanotsurugi:['いろんなことがわかりましたよ。','まだわからないところがありました。'],
+ souza_samonji:['必要な記録は確認できましたよ。','まだ分からないことも残っていますね。'],
+ shokudaikiri_mitsutada:['必要な資料を確認できたよ。','調べきれなかった場所は次に確認しようか。'],
+ uguisumaru:['必要な手掛かりは見つかったな。','残ったことは次の調査で確かめよう。']};
+ for(const c of CHARACTERS){const a=reports[c.id];if(a){c.scenes.gameCare.investigation[1]=a[0];c.scenes.unfinished[1]=a[1];}}}

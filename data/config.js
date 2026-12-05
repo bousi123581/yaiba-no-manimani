@@ -3,7 +3,7 @@ window.CFG = {
  version: 2, ranks: ['D','C','B','A','S'], flowers:['梅','椿','菖蒲','藤','桜'], capacities: [12,16,18,21,24], rankWeights:[33,35,22,8,2],
  tickMs: 2600, timeSteps:{child:60,school:36,teen:12,pre:12,new:1,adult:3,middle:12,elder:24},
  normalCost:100, ticketCost:3, startingResources:650, monthlyIncome:24, maintenance:2,
- appointmentMin:5, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
+ appointmentMin:16, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
  resonance:{months:120,trust:90,affection:80},
  defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal'},
@@ -47,3 +47,6 @@ CFG.relationship={commonRequired:2,loyal:{names:['相棒','懐刀','我が忠臣
 
 // 0.9.3：交流比率は自動物語イベントの目標値。自由時間メニュー等は除外。
 CFG.life={relationTarget:.30,inviteCooldown:6,sceneCooldown:12,ageMilestones:[8,10,13,18,25,30,40,50,60,70,80,90]};
+
+CFG.earlyInheritance={probability:.15,min:5,max:15};
+CFG.autoDelay=1500;

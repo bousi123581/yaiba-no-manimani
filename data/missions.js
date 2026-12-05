@@ -57,5 +57,5 @@ for(const m of INVESTIGATIONS)m.desc='失われた記録を照合する記憶ゲ
 JOURNEY_TYPES.light.desc='過去の風景からお土産を集め、限られた荷物枠で持ち帰る。';
 JOURNEY_TYPES.normal.desc='架空の時の影を光の札で鎮める、短いターン制の戦闘。';
 JOURNEY_TYPES.important.desc='時の記録の断片を照合し、記憶を復元する。';
-window.GAME_CARE={battle:['おかえり。まずはゆっくり休んで','時の影はどんな様子だった？','今回のことを記録にまとめよう'],expedition:['おかえり。まずはゆっくり休んで','どんな品を見つけたの？','持ち帰った品の記録をまとめよう'],investigation:['おかえり。まずはゆっくり休んで','絵柄を照合してみてどうだった？','調査の記録をまとめよう']};
+window.GAME_CARE={battle:['おかえり。まずはゆっくり休んで','時の影はどんな様子だった？','今回のことを記録にまとめよう'],expedition:['おかえり。まずはゆっくり休んで','どんな品を見つけたの？','持ち帰った品の記録をまとめよう'],investigation:['おかえり。まずはゆっくり休んで','どうだった？','調査の記録をまとめよう']};
 JOURNEY_TYPES.important.desc='本丸の安定に関わる時の影を鎮める、規模の大きな出陣。';
