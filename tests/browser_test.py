@@ -11,14 +11,14 @@ def load(page, storage=None):
  for asset in [ROOT/'sakura.jpg',*(ROOT/'assets/decor').glob('*.svg')]:
   url='data:'+('image/jpeg' if asset.suffix=='.jpg' else 'image/svg+xml')+';base64,'+base64.b64encode(asset.read_bytes()).decode()
   css=css.replace(str(asset.relative_to(ROOT)),url)
- html=html.replace('<link rel="stylesheet" href="style.css?v=0.9.6">','<style>'+css+'</style>')
+ html=html.replace('<link rel="stylesheet" href="style.css?v=0.9.7">','<style>'+css+'</style>')
  assets={f.name:'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (ROOT/'assets/icons').glob('*.png')}
  setup='<script>const __store='+json.dumps(storage or {})+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>__store[k]??null,setItem:(k,v)=>__store[k]=String(v),removeItem:k=>delete __store[k]}});window.__assets='+json.dumps(assets)+';</script>'
- html=html.replace('<script src="data/config.js?v=0.9.6"></script>',setup+'<script src="data/config.js?v=0.9.6"></script>')
+ html=html.replace('<script src="data/config.js?v=0.9.7"></script>',setup+'<script src="data/config.js?v=0.9.7"></script>')
  def script(m):
   path=m.group(1).split("?")[0];js=(ROOT/path).read_text()
   if path=='js/ui.js':
-   js=js.replace("f=>'assets/icons/'+encodeURIComponent(f)+'?v=0.9.6'","f=>window.__assets[f]||window.__assets['tbc_sord.png']")
+   js=js.replace("f=>'assets/icons/'+encodeURIComponent(f)+'?v=0.9.7'","f=>window.__assets[f]||window.__assets['tbc_sord.png']")
   if path=='js/share.js':
    js=js.replace("'assets/icons/'+ch.icon", "window.__assets[ch.icon]").replace("'assets/icons/tbc_sord.png'", "window.__assets['tbc_sord.png']")
   return '<script>'+js+'</script>'
@@ -37,29 +37,9 @@ with sync_playwright() as w:
  def touchhold(ms):
   el=page.locator('#holdForge');el.scroll_into_view_if_needed();r=el.bounding_box();cdp=ctx.new_cdp_session(page);cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':r['x']+r['width']/2,'y':r['y']+r['height']/2}]});page.wait_for_timeout(ms);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
  def journey():
-  act('journeyAdvance');g=state('.pending.game');assert g;assert page.locator('#modal').evaluate('(e)=>e.scrollHeight<=e.clientHeight+2')
-  if g['kind']=='investigation':
-   for v in range(3):
-    for i,x in enumerate(g['tiles']):
-     if x==v:act('journeyChoice',i)
-    act('gameContinue')
-  elif g['kind']=='battle':
-   def search(x,depth):
-    if x['shadow']==0:return []
-    if not depth or x['ward']==0:return None
-    for i,c in enumerate(page.evaluate('MINIGAME_DATA.battle.cards')):
-     if x['energy']<c['cost']:continue
-     y={'energy':min(7,x['energy']-c['cost']+c.get('charge',0)),'shadow':max(0,x['shadow']-c.get('power',0)),'ward':min(6,x['ward']+c.get('ward',0))-1}
-     seq=search(y,depth-1)
-     if seq is not None:return [i]+seq
-    return None
-   seq=search(g,g['maxTurns']);assert seq
-   for i in seq:act('journeyChoice',i)
-  else:
-   from itertools import combinations
-   items=page.evaluate('MINIGAME_DATA.expedition.items');best=max((ids for n in range(1,4) for ids in combinations(g['items'],n) if sum(items[i]['weight'] for i in ids)<=6),key=lambda ids:sum(items[i]['value'] for i in ids))
-   for i in best:act('journeyChoice',i)
-   act('gameContinue')
+  act('journeyAdvance');g=state('.pending.game');assert g['kind']=='cards'
+  for _ in range(len(g['deck'])):
+   act('journeyChoice',0);act('gameContinue')
   assert state('.pending.outcome')=='成功';act('journeyCare',0);modal('帰還後の記録')
  def clear_notice():
   if state('.pending?.type')=='missionNotice':modal('時の政府');done()
