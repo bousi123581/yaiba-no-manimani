@@ -11,14 +11,14 @@ def load(page, storage=None):
  for asset in [ROOT/'sakura.jpg',*(ROOT/'assets/decor').glob('*.svg')]:
   url='data:'+('image/jpeg' if asset.suffix=='.jpg' else 'image/svg+xml')+';base64,'+base64.b64encode(asset.read_bytes()).decode()
   css=css.replace(str(asset.relative_to(ROOT)),url)
- html=html.replace('<link rel="stylesheet" href="style.css?v=0.10.4">','<style>'+css+'</style>')
+ html=html.replace('<link rel="stylesheet" href="style.css?v=0.10.5">','<style>'+css+'</style>')
  assets={f.name:'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (ROOT/'assets/icons').glob('*.png')}
  setup='<script>const __store='+json.dumps(storage or {})+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>__store[k]??null,setItem:(k,v)=>__store[k]=String(v),removeItem:k=>delete __store[k]}});window.__assets='+json.dumps(assets)+';</script>'
- html=html.replace('<script src="data/config.js?v=0.10.4"></script>',setup+'<script src="data/config.js?v=0.10.4"></script>')
+ html=html.replace('<script src="data/config.js?v=0.10.5"></script>',setup+'<script src="data/config.js?v=0.10.5"></script>')
  def script(m):
   path=m.group(1).split("?")[0];js=(ROOT/path).read_text()
   if path=='js/ui.js':
-   js=js.replace("f=>'assets/icons/'+encodeURIComponent(f)+'?v=0.10.4'","f=>window.__assets[f]||window.__assets['tbc_sord.png']")
+   js=js.replace("f=>'assets/icons/'+encodeURIComponent(f)+'?v=0.10.5'","f=>window.__assets[f]||window.__assets['tbc_sord.png']")
   if path=='js/share.js':
    js=js.replace("'assets/icons/'+ch.icon", "window.__assets[ch.icon]").replace("'assets/icons/tbc_sord.png'", "window.__assets['tbc_sord.png']").replace("'assets/icons/'+r.icon", "window.__assets[r.icon]")
   return '<script>'+js+'</script>'
