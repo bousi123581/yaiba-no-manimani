@@ -5,7 +5,7 @@ exec((ROOT/'tests/browser_test.py').read_text().split('with sync_playwright() as
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,accept_downloads=True);p.set_default_timeout(5000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));load(p)
  p.locator('[data-act=achievements]').click();assert p.locator('.achievement-tile').count()>100;assert p.locator('.achievement-tile.locked').count()==p.locator('.achievement-tile').count();p.locator('#closeModal').click();print('PASS title achievements gray',flush=True)
- for i in range(10):p.locator('#secretTitle').tap()
+ p.locator('#secretMark').click(delay=1100)
  p.locator('#modalTitle').filter(has_text='裏コマンド').wait_for();p.locator('[data-act=devProfile]').click();p.locator('#devProfileSelect').select_option('mikazuki_munechika');assert p.locator('#modalTitle').inner_text().startswith('三日月宗近');p.locator('[data-act=devMenu]').click();p.locator('[data-act=devExit]').click();assert p.locator('#secretTitle').is_visible();assert not p.locator('#modal').is_visible();print('PASS ten taps, character profile, exit',flush=True)
  p.locator('[data-act=new]').click();p.locator('[data-act=resolve][data-arg="0"]').first.click()
  p.evaluate("(()=>{const s=YaibaDebug.state;s.month=240;s.pending={type:'initial'};s.rank=0;Game.chooseInitial(s,'kashuu_kiyomitsu');Game.completeForge(s);while(Game.normalCount(s)<Game.capacity(s))Game.summon(s,Game.candidates(s)[0].id);s.spirit=70;s.tickets=9;YaibaDebug.render()})()")
