@@ -32,7 +32,7 @@ CFG.spiritCosts={forge:20,forgeFailure:5,light:5,normal:10,important:15,mission:
 CFG.monthlySpirit=4; CFG.restSpirit=20; CFG.resonanceRecovery=20;
 CFG.restThreshold=75; CFG.returnThreshold=40; CFG.monthlySwordRest=2;
 CFG.traitBonuses={'交流・対話':{chat:1},'歴史研究':{missionXP:1},'生活環境の整備':{tidy:20},'教育・育成':{pair:2},'本丸運営':{income:4},'自然観察':{expedition:1}};
-CFG.traitDescriptions={'交流・対話':'会話の好感度＋1','歴史研究':'特命調査成功の経験＋1','生活環境の整備':'整理内番の資源＋20','教育・育成':'刀同士の交流の増加＋2','本丸運営':'毎月の資源＋4','自然観察':'遠征の荷物容量＋1'};
+CFG.traitDescriptions={'交流・対話':'会話の好感度＋1','歴史研究':'特命調査成功の経験＋1','生活環境の整備':'整理内番の資源＋20','教育・育成':'刀同士の交流の増加＋2','本丸運営':'毎月の資源＋4','自然観察':'遠征の発見物換算＋10（上限内）'};
 
 CFG.specialRestSpirit=30;
 
