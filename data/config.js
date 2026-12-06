@@ -50,3 +50,5 @@ CFG.life={relationTarget:.30,inviteCooldown:6,sceneCooldown:12,ageMilestones:[8,
 
 CFG.earlyInheritance={probability:.15,min:5,max:15};
 CFG.autoDelay=1500;
+
+CFG.activityReport={firstMonths:12,intervalMonths:60,questions:3};

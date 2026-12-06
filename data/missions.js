@@ -114,3 +114,13 @@ const cardDescriptions=[
  ['刀の来歴に関わる資料が見つかった。','見覚えのある景色だという。','刀派にまつわる記録を見つけた。','時代を伝える断片が残されている。','以前の調査と似た記録を得た。','珍しい時空の現象が観測された。','政府から追加の調査連絡が届いた。','思いがけず古い資料を再発見した。']
 ];
 MISSION_CARDS.forEach((c,i)=>c.description=cardDescriptions[Math.floor(i/8)][i%8]);
+
+// 0.9.8: playable mission list and shorter games.
+CARD_RULES.normal.count=3; CARD_RULES.normal.goal=7; CARD_RULES.normal.partial=4;
+CARD_RULES.important.count=4; CARD_RULES.important.goal=9; CARD_RULES.important.partial=5;
+delete CARD_RULES.investigation;
+for(const [k,r] of Object.entries(CARD_RULES)){JOURNEY_TYPES[k].rounds=r.count;JOURNEY_TYPES[k].desc=`${r.count}枚の絵札で部隊の報告を確認する。`;}
+for(const m of INVESTIGATIONS){m.kind='investigationMatch';m.desc='同じ紋章を2枚ずつ照合する。歴史知識は不要。';}
+const activityReport=MISSIONS.find(m=>m.id==='report');activityReport.name='本丸の活動報告';activityReport.reward=0;activityReport.desc='政府へ定期活動報告を提出する。';
+window.PLAYABLE_MISSIONS=[activityReport,...INVESTIGATIONS];
+window.INVESTIGATION_MOTIFS=['星','月','鏡','雷'];
