@@ -124,3 +124,5 @@ for(const m of INVESTIGATIONS){m.kind='investigationMatch';m.desc='同じ紋章�
 const activityReport=MISSIONS.find(m=>m.id==='report');activityReport.name='本丸の活動報告';activityReport.reward=0;activityReport.desc='政府へ定期活動報告を提出する。';
 window.PLAYABLE_MISSIONS=[activityReport,...INVESTIGATIONS];
 window.INVESTIGATION_MOTIFS=['星','月','鏡','雷'];
+// 12 one-time investigations: nine tickets in total; no repeat ticket farming.
+INVESTIGATIONS.forEach((m,i)=>m.reward=[1,1,1,0,1,1,1,0,1,1,1,0][i]);

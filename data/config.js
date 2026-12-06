@@ -52,3 +52,13 @@ CFG.earlyInheritance={probability:.15,min:5,max:15};
 CFG.autoDelay=1500;
 
 CFG.activityReport={firstMonths:12,intervalMonths:60,questions:3};
+
+// 0.10.0: one-life special forging budget, low-rank balance.
+CFG.spiritMax=[70,85,95,110,120];
+CFG.monthlySpirit=6; CFG.restSpirit=25; CFG.specialRestSpirit=35;
+CFG.ward.lowRatio=.35; CFG.ward.warningCooldown=6; CFG.ward.raidCooldown=12;
+CFG.specialForgeLimit=3;
+CFG.relationship.commonRequired=0;
+CFG.relationship.loyal.affection=[35,50,70];
+CFG.relationship.loyal.trust=[35,65,90];
+CFG.relationship.loyal.months=[6,24,60];

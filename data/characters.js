@@ -9182,3 +9182,53 @@ for(const c of CHARACTERS){c.lifeInvite??=V093_INVITES[c.id];c.lifeWeight=({ooku
  shokudaikiri_mitsutada:['必要な資料を確認できたよ。','調べきれなかった場所は次に確認しようか。'],
  uguisumaru:['必要な手掛かりは見つかったな。','残ったことは次の調査で確かめよう。']};
  for(const c of CHARACTERS){const a=reports[c.id];if(a){c.scenes.gameCare.investigation[1]=a[0];c.scenes.unfinished[1]=a[1];}}}
+
+// 0.10.0 additions. Original preliminary dialogue, not official quotations.
+{
+const roster=[
+['mikazuki_munechika','三日月宗近','みかづきむねちか','太刀','三条','俺','主',6,'月と庭','月が出るまで、庭で過ごしてみるか。','急くこともなかろう。皆の話を聞いてからでよい。','はっはっは、では手を貸そう。','今日は休むといい。時はまだある。','庭も随分と変わったな。昔の景色も懐かしい。'],
+['goke_kanemitsu','後家兼光','ごけかねみつ','打刀','長船','俺','主',0,'暮らしの支度','皆が帰る前に、部屋を整えておこうか。','一人で抱えるより、分け合う方がいいよね。','うん、俺もやってみるよ。','今日は休んで。用事は引き受けるよ。','ここで覚えた暮らし方、大切に残したいな。'],
+['himetsuru_ichimonji','姫鶴一文字','ひめつるいちもんじ','太刀','一文字','俺','主',3,'庭先の時間','んー、ここなら静かに過ごせそうだね。','無理に合わせることないんじゃない？','いいよ。そうしようか。','今日はもう休んどきなよ。','長くいたねえ。景色も変わるわけだ。'],
+['ichimonji_norimune','一文字則宗','いちもんじのりむね','太刀','一文字','僕','主',6,'昔と今の記録','古い帳面が出てきたぞ。少し見てみるか。','昔のやり方にこだわることもないさ。','うむ、ひとつ試してみようじゃないか。','おやおや、根を詰めるのは感心しないな。','いろいろあったが、良い記録が残ったものだ。'],
+['nansen_ichimonji','南泉一文字','なんせんいちもんじ','打刀','一文字','オレ','主',7,'仲間との日常','そこ、片付けといたぜ。……別に大したことじゃねえ。','皆がやりやすいようにすりゃいいだろ。','おう、手伝うぜ。','無理すんなよ。休んでろ。','あの頃より随分賑やかになったな。'],
+['yamanbagiri_chougi','山姥切長義','やまんばぎりちょうぎ','打刀','長船','俺','主',2,'記録と成果','報告書を確認した。少し整理しておこうか。','判断するなら、根拠を確かめておきたいね。','いいだろう。俺も確認しよう。','疲れたままでは判断が鈍る。休んだ方がいい。','積み重ねた成果は、きちんと残しておこう。'],
+['samidare_gou','五月雨江','さみだれごう','打刀','江','私','主',1,'季節の句','雨の音が心地よいですね。何か記しておきましょうか。','皆の言葉にも耳を傾けたいものです。','ええ、お手伝いいたします。','今日は静かに休むのがよいでしょう。','季節ごとの記録が、随分増えましたね。'],
+['murakumo_gou','村雲江','むらくもごう','打刀','江','俺','主',0,'落ち着く場所','ここ、少し片付けたら落ち着けそうだね。','急がなくてもいいよね。皆で考えよう。','うん、できることからやるよ。','今日は休もう。無理しない方がいいよ。','この場所も、だんだん居心地が良くなったね。'],
+['buzen_gou','豊前江','ぶぜんごう','打刀','江','俺','主',5,'新しい工夫','お、いい風だな。外の様子でも見てこようか。','皆で動けば、もっといいやり方が見つかるだろ。','よし、俺も手伝うぜ。','無理すんな。ひと息入れてからでいい。','いろんな場所を見てきたな。次の連中にも伝えようぜ。'],
+['yamatonokami_yasusada','大和守安定','やまとのかみやすさだ','打刀','','僕','主',7,'日々の習慣','当番が終わったよ。少し話でもする？','皆が納得できる方法を考えたいな。','うん、僕もやってみるよ。','今日は休んだら？　続きは明日でもいいよ。','昔のこと、時々思い出すんだ。いろいろ変わったね。'],
+['izuminokami_kanesada','和泉守兼定','いずみのかみかねさだ','打刀','兼定','オレ','主',2,'役割と工夫','道具は揃えといたぜ。次は何をする？','ちゃんと役割を分けりゃ、うまくいくだろ。','よし、任せとけ。','無理してどうすんだ。今日は休めよ。','随分いろんな仕事をこなしてきたもんだな。'],
+['horikawa_kunihiro','堀川国広','ほりかわくにひろ','脇差','堀川','僕','主',4,'当番の工夫','当番表を整理しておきました。何か手伝いましょうか？','皆が困らないように、少しずつ工夫したいですね。','はい、僕も準備しますね。','今日は僕たちに任せて、ゆっくり休んでください。','皆で考えた工夫が、次の人にも役立つといいですね。']
+];
+for(const [id,name,reading,type,school,firstPerson,masterAddress,storyBias,theme,daily,trust,task,care,long] of roster){
+ const ending=long, base={summon:[name+'だ。これからよろしく。'],daily:[daily],trust:[trust],long:[long],elder:[care],reunion:[long],task:[task],care:[care],ending:[ending],season:[daily,'暑い日はひと息入れよう。',long,care]};
+ for(const k of ['first','scout','chatReply','chatEnd','childhoodEcho','nearDay','anniversary','manage','dutyGarden','dutyTidy','pairOpen','pairAnswer','chatClose','journeyBefore','journeyDuring','journeyReturn','journeyCare','journeyOutcome','pairReply','replyLow','replyHigh','followLow','followHigh'])base[k]=[task,trust,care];
+ const scene=(lead=daily)=>[lead,'一緒に考える',task,'皆にも伝える',trust,'話を聞く',trust,'ありがとう',care];
+ const short=(lead=daily)=>[lead,'一緒に考える',task,'皆にも聞く',trust];
+ const titles=[theme+'の相談','役割を考える','分担の見直し','皆の意見','積み重ねた仕事','今後の本丸','昔の記録','季節の支度','仲間への引き継ぎ','これからの暮らし','小さな工夫'];
+ const loyal=titles.map((title,i)=>({title,intro:title+'について話す機会があった。',line:[daily,trust,task,long,care][i%5],choices:['一緒に考える','皆の意見も聞く'],replies:[task,trust],outcomes:['話し合ったことを記録した。','皆の希望を確認した。']}));
+ const game=Object.fromEntries(['battle','expedition','investigation'].map(k=>[k,[care,trust,task]])),one=Object.fromEntries(Object.keys(game).map(k=>[k,task]));
+ const groups=[...(school?['刀派：'+school]:[]),...(['yamatonokami_yasusada','izuminokami_kanesada','horikawa_kunihiro'].includes(id)?['ゆかり：新選組']:[])];
+ CHARACTERS.push({id,name,reading,type,school,firstPerson,masterAddress,tone:'個別台詞参照（暫定）',traits:[theme,'協力'],avoid:'一面的な描写を避ける',theme,storyBias,icon:'tbc_sord.png',expectedIcon:id+'.png',initial:false,enabled:true,weight:100,scoutEnabled:false,scoutAlias:'見知らぬ人物',scoutArt:'',reviewStatus:'独自創作・公式口調未照合',sources:[],addresses:[masterAddress],groups,relations:{},dialogue:base,event:{title:theme,line:daily,choices:['一緒に考える','皆にも聞く','担当に任せる']},scenes:{topics:Object.fromEntries(['daily','season','consult','memory','rest'].map((k,i)=>[k,scene([daily,long,trust,care,task][i])])),close:scene(trust),near:task,personal:[task,trust,care],pair:[daily,trust,task,care,long],duty:[task,care],gameReturn:game,gameCare:game,gameBefore:one,gameDuring:one,goodbye:care,goodbyeClose:care,events:{seasonalCold:[care,task,trust,care]},eventChoices:{},unfinished:[task,care]},chatEffects:Object.fromEntries(['daily','close','season','consult','memory','rest'].map(k=>[k,[{affection:2,trust:2},{affection:3,trust:1}]])),bondStory:[short(daily),short(task),short(trust),short(long)],bondOutcomes:Array(4).fill('共に過ごした時間を記録した。'),bondEffects:Array.from({length:4},()=>[6,5]),outingStories:[short(daily),short(long)],spiritCare:[care,care,task],relationship:{proposal:daily,acceptLoyal:task,hold:care,acceptFriend:trust,growth:long,pace:0,loyal,childChat:scene(daily)},lifeInvite:[daily,task,care,trust],lifeWeight:1});
+}
+}
+
+// A fifth post-loyalty scene and seasonal-care lines for all characters.
+for(const c of CHARACTERS){if(c.relationship.loyal.length===10)c.relationship.loyal.push({title:c.theme+'を受け継ぐ',intro:'本丸の暮らしを振り返り、次の仲間にも経験を伝えることにした。',line:c.dialogue.long[0],choices:['これまでの工夫を記録する','皆で昔の話をする'],replies:[c.dialogue.task[0],c.dialogue.trust[0]],outcomes:['経験を次の仲間へ伝えた。','昔の思い出を分かち合った。']});c.scenes.events.seasonalCold??=[c.dialogue.care[0],c.dialogue.care[0],c.dialogue.task[0],c.dialogue.care[0]];}
+// Individual post-loyalty short scenes for the twelve additions. Draft original lines.
+{
+const after={
+ mikazuki_munechika:[['月見の支度','古い縁側に座布団を並べる。','おや、もう月が出たか。昔もこうして眺めたものだな。'],['庭の飛び石','庭の飛び石を手入れする日が来た。','歩き慣れた道でも、時には見直すものだ。'],['道具の置き場所','新しく来た仲間に道具の場所を案内した。','わからぬことは聞けばよい。俺もそうするぞ。'],['昔の茶器','書庫の棚から以前の茶器が見つかった。','これは懐かしい。今の者たちにも使ってもらおうか。'],['月の記録','長年の月見の記録を読み返した。','こうして残しておけば、次の者も同じ月を眺められるな。']],
+ goke_kanemitsu:[['皆の食卓','人数が増え、食卓の並べ方を相談した。','せっかくだから、誰でも座りやすい場所にしたいね。'],['部屋の支度','新しい仲間の部屋を整えた。','必要なものは揃えたよ。あとは本人の好みを聞こう。'],['古い布','修繕に使っていた布が見つかった。','これ、まだ使えそうだね。大事に取っておいてよかった。'],['当番の相談','当番の負担について意見を集めた。','困っていること、ちゃんと聞ける場所が欲しいな。'],['暮らしの帳面','長年の工夫をまとめることになった。','この帳面なら、新しく来た仲間も使えるんじゃないかな。']],
+ himetsuru_ichimonji:[['風の通る場所','庭に面した部屋を整えた。','ここ、風が通っていいね。たまには窓を開けとこ。'],['当番の余白','予定に余裕を作る相談をした。','詰め込みすぎじゃない？　余白があってもいいと思う。'],['一文字の集まり','同じゆかりのある仲間が集まった。','話すことがあるなら聞くよ。長くなりそうだけど。'],['昔の庭','庭の木々を見ながら以前の風景を思い出した。','あの辺、昔は何もなかったよね。随分変わったなあ。'],['静かな時間','落ち着く場所を次の仲間にも伝えた。','好きに過ごせる場所、ひとつくらいあるといいよね。']],
+ ichimonji_norimune:[['古い帳面','昔の当番帳を開いた。','ほう、こんなことまで記してあったか。面白いな。'],['新しいやり方','以前からの慣習を見直した。','古いものを残すのと、古いままでいるのは違うからな。'],['茶の席','本丸の皆から意見を聞く席を設けた。','まあ座れ。話はゆっくり聞くとしよう。'],['記念の品','本丸の節目に古い品を整えた。','これを見れば、あの頃の様子も思い出せるだろう。'],['次の記録係','記録の整理を新しい担当へ伝えた。','好きなところから読めばよい。疑問はあとで聞かせてくれ。']],
+ nansen_ichimonji:[['日向の休憩','晴れた庭で休憩を取った。','ここ、あったけえな。……少し休むだけだぞ。'],['片付いた部屋','共用の部屋を整えた。','ほら、これなら誰が来ても使いやすいだろ。'],['当番の引き継ぎ','新しい当番に注意点を伝えた。','分からねえことは聞けよ。オレだって最初はそうだった。'],['思い出の場所','昔よく休んだ庭を訪れた。','懐かしいにゃ……いや、なんでもねえ。'],['賑やかな本丸','昔と今の所属刀の記録を見比べた。','ずいぶん増えたもんだな。皆、元気ならそれでいい。']],
+ yamanbagiri_chougi:[['資料の整理','長年の報告書を読みやすくまとめた。','記録は後から使えてこそ意味がある。分類から見直そう。'],['新しい担当','引き継ぎの担当者に説明する時間を取った。','まず必要な情報を伝えよう。細かいことは順に覚えればいい。'],['以前の判断','過去の運営判断を振り返った。','あの時とは事情が違う。今なら別の答えもあるだろうね。'],['成果の確認','本丸で積み重ねた仕事を確認した。','よくここまで続いたものだ。結果をきちんと記録しておこう。'],['次の計画','今後の運営方針を話し合った。','経験を役立てるなら、次の計画にも反映させるべきだね。']],
+ samidare_gou:[['雨の日の記録','雨の日の庭を観察した。','雨音にも季節がありますね。記しておきましょう。'],['一句の余白','以前の句を読み返した。','あの時の景色が浮かびます。言葉とは不思議なものですね。'],['新しい句帳','仲間の記録をまとめる帳面を用意した。','それぞれの言葉を残してもよいのではないでしょうか。'],['季節の庭','庭に咲く花の記録を見比べた。','去年と同じようで、違うものが見つかりましたね。'],['言葉の引き継ぎ','季節ごとの記録を次の担当に渡した。','また新たな言葉が加わるとよいですね。']],
+ murakumo_gou:[['落ち着く部屋','休める場所を整えた。','ここならゆっくりできそう。皆も使ってくれるといいな。'],['小さな予定表','無理のない当番表を考えた。','全部詰め込まなくても、少しずつならできると思う。'],['仲間の相談','新しく来た仲間の話を聞いた。','慣れるまで時間がかかることもあるよね。'],['昔の部屋','以前過ごした部屋の写真を見つけた。','あの頃より落ち着ける場所が増えたね。'],['休み方の工夫','休憩所について皆の意見を集めた。','困ったらここに来ていいって、伝えておこうよ。']],
+ buzen_gou:[['風の通る道','本丸の庭を歩きながら設備を確認した。','いい風だな。ここも使いやすくなったじゃねえか。'],['皆の工夫','内番で見つけた工夫を共有した。','お、そりゃいいな。ほかの連中にも教えてやろうぜ。'],['見学の記録','外出した先の記録を整理した。','行った場所の話、あとで皆にも聞かせよう。'],['新しい仲間','新入りに本丸を案内した。','迷ったら声かけな。最初から全部覚えなくていいぜ。'],['これからの景色','長年の風景の記録を並べた。','まだ知らねえ景色がある。次の連中にも見てほしいな。']],
+ yamatonokami_yasusada:[['当番の思い出','以前の当番帳を見つけた。','ああ、こんなこともあったね。よく覚えてるよ。'],['いつもの場所','休憩場所を整える相談をした。','ここなら皆も落ち着けるかな。少し片付けようか。'],['仲間の話','昔の本丸の話を新入りに伝えた。','僕も最初は知らないことばっかりだったんだ。'],['日々の記録','長年の暮らしを振り返った。','変わったことも、変わらないこともあるんだね。'],['次の当番','新しい担当と今後の予定を確認した。','分からないところがあったら、いつでも聞いてよ。']],
+ izuminokami_kanesada:[['道具の手入れ','使い慣れた道具を点検した。','長く使うなら、手入れも大事だからな。'],['役割分担','新たな担当を決める相談をした。','それぞれ得意なことをやりゃあ、仕事も早えだろ。'],['昔の報告書','以前の成果を記した資料を開いた。','懐かしいな。あの時はずいぶん手間取ったっけ。'],['新入りへの説明','新しい仲間に当番の流れを教えた。','焦らなくていい。まずひとつずつ覚えていけよ。'],['次の工夫','皆の提案をまとめた。','今よりいい方法があるなら試すべきだろ。']],
+ horikawa_kunihiro:[['当番表の工夫','当番表を見直す日が来た。','名前だけじゃなく、困った時の相談先も書いておきましょう。'],['道具箱','皆が使う道具箱を整理した。','使ったものを戻しやすいように、目印をつけました。'],['昔の記録','書庫で以前の記録を開いた。','この頃はまだ試行錯誤していたんですね。懐かしいな。'],['新しい担当者','新しい当番に作業の流れを伝えた。','全部覚えなくて大丈夫ですよ。僕にも聞いてくださいね。'],['引き継ぎの手紙','長く続けた工夫を次の担当へ記した。','これからも皆が無理なく過ごせる本丸だといいですね。']]
+};
+for(const [id,scenes] of Object.entries(after)){let c=CHARACTERS.find(c=>c.id===id);scenes.forEach(([title,intro,line],i)=>c.relationship.loyal[6+i]={title,intro,line,choices:['今後も大切にしたいことを話す','皆と記録を共有する'],replies:[c.dialogue.trust[0],c.dialogue.task[0]],outcomes:['これからの暮らしについて意見を交わした。','今日の出来事を本丸の日誌に残した。']});}
+}

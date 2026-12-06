@@ -27,3 +27,14 @@ window.CHILD_EVENTS=[
 ];
 // 笹貫の所蔵確認：京都国立博物館 2026 特集展示。展示時期はゲーム内の架空設定。
 // https://www.kyohaku.go.jp/jp/exhibitions/feature/b/2026_sword/
+// School experiences also remain available after early appointment.
+for(const [id,age,title,text,items] of [
+ ['primary',6,'小学校入学','新しい教室でどんな時間を過ごそう？',['友達と話す','本を読む','絵を描く']],
+ ['schoolTrip',8,'学校行事','学校行事の準備が始まった。',['係の仕事を手伝う','自然を観察する','友達と計画を立てる']],
+ ['middleSchool',12,'中学校入学','新しい学校で興味のある活動を選ぶ。',['文化部を見学する','運動部を見学する','図書室を訪ねる']],
+ ['hobby',14,'夢中になったもの','自由時間をどう過ごそう？',['ものづくり','歴史の調べもの','庭の観察']],
+ ['career',15,'進路を考える','これからの学びについて相談する機会があった。',['興味のある分野を学ぶ','周囲の人に相談する','自分のペースで考える']],
+ ['adult',18,'成人の節目','これからの暮らしを考えた。',['学びを続ける','暮らしを整える','身近な人に感謝する']],
+ ['workLife',20,'社会での経験','学びや仕事を通じて新しい経験を得た。',['記録を整理する','人と協力する','新しいことを学ぶ']]
+]) CHILD_EVENTS.push({id,age,title,text,choices:items.map((t,i)=>({text:t,memory:title+'：'+t,effects:i===0?{unity:2}:i===1?{resources:20}:{stability:2}}))});
+CHILD_EVENTS.sort((a,b)=>a.age-b.age);
