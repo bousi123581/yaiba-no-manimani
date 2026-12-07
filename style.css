@@ -158,3 +158,18 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 
 /* v0.11.4: anthology selection in the existing scroll-safe modal. */
 .reading-route-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:14px;white-space:normal;min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.reading-route-choice strong{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:16px}.reading-route-choice small{color:var(--muted);font-size:12px}.reading-route-choice:hover,.reading-route-choice:focus-visible{border-color:var(--accent)}
+
+/* v0.11.7: a single scrolling column for long character selection lists. */
+#modal.selection-modal #modalBody{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:auto}
+#modal.selection-modal #modalBody>*{flex:0 0 auto;min-height:0;min-width:0;max-width:100%}
+#modal.selection-modal .team-picker{max-height:none;overflow:visible;grid-auto-rows:auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#modal.selection-modal .team-picker .check{min-height:48px;overflow-wrap:anywhere}
+#modal.selection-modal .team-picker .check input{flex:0 0 auto}
+#modal.selection-modal .history-topics{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#modal.selection-modal .history-choice{display:flex;flex-direction:column;align-items:flex-start;white-space:normal;gap:4px;min-height:52px;text-align:left;overflow-wrap:anywhere}
+#modal.selection-modal .history-choice small{color:var(--muted);font-size:12px}
+#modal.cold-modal #modalBody{display:flex;flex-direction:column;overflow-y:auto;min-height:0;touch-action:pan-y}
+#modal.cold-modal #modalBody>*{flex:0 0 auto}
+.cold-paper{padding:15px;border:1px solid var(--edge);border-radius:14px;background:var(--surface);display:grid;gap:10px}
+.cold-paper p{font-family:var(--serif);line-height:1.8;margin:0}
+.cold-kicker{color:var(--muted);font-size:12px;letter-spacing:.08em}
