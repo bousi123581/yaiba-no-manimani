@@ -6,27 +6,27 @@ window.ORIGINS=[
 ];
 window.TRAITS=Object.keys(CFG.traitBonuses);
 
-// 選択の効果と縁の重みはここで変更可能。就任予定年齢より前に発生。
-window.CHILD_EVENTS=[
- {id:'trip',age:3,title:'家族とのお出かけ',text:'家族でお出かけすることになった。どこに行こう？',choices:[
- {text:'京都国立博物館へ（歴史に触れる）',trait:'歴史研究',memory:'博物館で歴史に触れた',groupBonds:{craftLegend:CFG.groupBond.perChoice},effects:{resources:40}},
- {text:'花の咲く庭園へ',trait:'自然観察',memory:'庭園で花を眺めた',groupBonds:{plants:CFG.groupBond.perChoice},effects:{unity:8,stability:3}},
- {text:'海辺へ遊びに行く',trait:'交流・対話',memory:'海辺の思い出',groupBonds:{tosa:CFG.groupBond.perChoice},effects:{health:3,unity:5}}]},
- {id:'interest',age:5,title:'好きなこと',text:'夢中になれるものが見つかった。',choices:[
- {text:'歴史の本や昔話',trait:'歴史研究',memory:'歴史の本に夢中になった',effects:{resources:40},groupBonds:{heian:CFG.groupBond.perChoice}},
- {text:'絵や色、ものづくり',trait:'生活環境の整備',memory:'ものづくりを楽しんだ',effects:{resources:80,unity:6},groupBonds:{craftLegend:CFG.groupBond.perChoice}},
- {text:'家族や友達と過ごす',trait:'交流・対話',memory:'身近な人との交流を大切にした',effects:{unity:8,resources:10},groupBonds:{}}]},
- {id:'study',age:10,title:'学びの時間',text:'自由時間を何に使おう？',choices:[
- {text:'資料を整理する',trait:'本丸運営',memory:'資料整理を学んだ',effects:{resources:70},groupBonds:{craftLegend:CFG.groupBond.perChoice}},
- {text:'植物の世話をする',trait:'自然観察',memory:'植物の世話を覚えた',effects:{stability:5,unity:5},groupBonds:{plants:CFG.groupBond.perChoice}},
- {text:'新しい場所を知る',trait:'歴史研究',memory:'新しい土地に興味を持った',effects:{resources:30,unity:3},groupBonds:{tosa:CFG.groupBond.perChoice}}]},
- {id:'future',age:16,title:'これからの自分',text:'将来について考える時間ができた。',choices:[
- {text:'人を支える仕事に興味がある',trait:'教育・育成',memory:'人を支えることを志した',effects:{unity:7,resources:20},groupBonds:{}},
- {text:'自分のペースで学びたい',trait:'本丸運営',memory:'自分のペースを大切にした',effects:{stability:6,resources:30},groupBonds:{}},
- {text:'新しい体験を楽しみたい',trait:'自然観察',memory:'未知の体験に心を向けた',effects:{resources:40,unity:5},groupBonds:{}}]}
+// 現行の幼少期イベント。旧個別縁用の4イベントは発生させない。
+window.CHILD_EVENTS=[];
+// 旧セーブ移行専用。選択番号と取得済みの縁・得意分野を維持する。
+window.LEGACY_CHILD_BOND_EVENTS=[
+ {id:'trip',age:3,choices:[
+ {trait:'歴史研究',memory:'博物館で歴史に触れた',groupBonds:{craftLegend:CFG.groupBond.perChoice}},
+ {trait:'自然観察',memory:'庭園で花を眺めた',groupBonds:{plants:CFG.groupBond.perChoice}},
+ {trait:'交流・対話',memory:'海辺の思い出',groupBonds:{tosa:CFG.groupBond.perChoice}}]},
+ {id:'interest',age:5,choices:[
+ {trait:'歴史研究',memory:'歴史の本に夢中になった',groupBonds:{heian:CFG.groupBond.perChoice}},
+ {trait:'生活環境の整備',memory:'ものづくりを楽しんだ',groupBonds:{craftLegend:CFG.groupBond.perChoice}},
+ {trait:'交流・対話',memory:'身近な人との交流を大切にした',groupBonds:{}}]},
+ {id:'study',age:10,choices:[
+ {trait:'本丸運営',memory:'資料整理を学んだ',groupBonds:{craftLegend:CFG.groupBond.perChoice}},
+ {trait:'自然観察',memory:'植物の世話を覚えた',groupBonds:{plants:CFG.groupBond.perChoice}},
+ {trait:'歴史研究',memory:'新しい土地に興味を持った',groupBonds:{tosa:CFG.groupBond.perChoice}}]},
+ {id:'future',age:16,choices:[
+ {trait:'教育・育成',memory:'人を支えることを志した',groupBonds:{}},
+ {trait:'本丸運営',memory:'自分のペースを大切にした',groupBonds:{}},
+ {trait:'自然観察',memory:'未知の体験に心を向けた',groupBonds:{}}]}
 ];
-// 笹貫の所蔵確認：京都国立博物館 2026 特集展示。展示時期はゲーム内の架空設定。
-// https://www.kyohaku.go.jp/jp/exhibitions/feature/b/2026_sword/
 // School experiences also remain available after early appointment.
 for(const [id,age,title,text,items] of [
  ['primary',6,'小学校入学','新しい教室でどんな時間を過ごそう？',['友達と話す','本を読む','絵を描く']],
