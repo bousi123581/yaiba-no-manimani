@@ -145,3 +145,13 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 .dev-modal .dev-entry span{min-width:0;overflow-wrap:anywhere}
 .dev-modal #modalBody::-webkit-scrollbar{width:6px}
 .dev-modal #modalBody::-webkit-scrollbar-thumb{background:var(--ornament);border-radius:8px}
+
+/* v0.10.6: independent reading pages; retain the fixed modal header and a single content scroller. */
+#modal.novel-modal[open]{height:min(90dvh,calc(100dvh - var(--dialog-top) - var(--dialog-bottom)));width:min(95vw,580px)}
+#modal.novel-modal #modalBody{display:flex;flex-direction:column;flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;gap:12px;scrollbar-width:auto}
+#modal.novel-modal #modalBody>*{flex:0 0 auto;min-width:0;max-width:100%}
+.novel-heading{display:grid;gap:8px;color:var(--muted)}.novel-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;font-size:12px}.novel-progress span{border-top:3px solid var(--line);padding-top:4px}.novel-progress span.reached{border-color:var(--accent);color:var(--ink)}
+.novel-paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,4vw,24px);font-family:'Yu Mincho','Hiragino Mincho ProN',serif;line-height:1.9;overflow-wrap:anywhere;min-height:0}.novel-paper p{margin:0 0 1em}.novel-paper p:last-child{margin-bottom:0}.novel-line{padding-left:.35em}.novel-paper .novel-prompt{color:var(--muted);font-size:13px}.novel-controls{display:grid;gap:8px}.novel-controls .row{justify-content:space-between;align-items:center;flex-wrap:wrap}.novel-entry-note{font-size:13px;color:var(--muted)}.novel-modal .dev-list .wide{text-align:left;white-space:normal;overflow-wrap:anywhere}
+
+/* v0.10.7: complete dialogue in one modal; fixed header, scrollable content. */
+.novel-modal .novel-paper{border:0;background:transparent;padding:4px 2px;line-height:1.85}.novel-speech{display:flex;align-items:flex-start;gap:10px;margin:1em 0;min-width:0}.novel-speech>.portrait{width:42px;height:42px;flex:none}.novel-speech>div{min-width:0;flex:1}.novel-speech small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.novel-speech .novel-line{padding:0;margin:0}.novel-selected{color:var(--accent);font-size:13px}.novel-group{display:flex;flex-direction:column;gap:6px;min-width:0}.novel-group h3{font-size:14px;margin:8px 0;color:var(--accent)}.novel-modal #modalBody{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}.novel-controls .choice{white-space:normal;overflow-wrap:anywhere;text-align:left}.novel-modal .novel-controls>*{min-width:0}.novel-modal #modalBody::-webkit-scrollbar{width:6px}.novel-modal #modalBody::-webkit-scrollbar-thumb{background:var(--ornament);border-radius:8px}
