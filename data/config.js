@@ -6,7 +6,7 @@ window.CFG = {
  appointmentMin:16, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
  resonance:{months:120,trust:90,affection:80},
- defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal'},
+ defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal',readingNotices:true},
  missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, memoryLimit:500, saveKey:'yaiba-manimani-v1',
 };
 // v0.3: 霊力別の長押し時間・特命調査の解放段階
