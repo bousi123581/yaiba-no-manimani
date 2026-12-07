@@ -62,3 +62,10 @@ CFG.relationship.commonRequired=0;
 CFG.relationship.loyal.affection=[35,50,70];
 CFG.relationship.loyal.trust=[35,65,90];
 CFG.relationship.loyal.months=[6,24,60];
+
+// Ver.0.11.7: one-second event boundary, separate personal/operational conversation rewards.
+CFG.modalDelay=1000;
+CFG.chatGain={personalMin:3,managementMin:3};
+
+// Ver.0.11.8: 歴史・文化への関心による顕現重み。重複所属を含め、一振りあたりの上限を設ける。
+CFG.groupBond={perChoice:75,maxPerSword:225};

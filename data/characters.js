@@ -9234,3 +9234,8 @@ for(const [id,scenes] of Object.entries(after)){let c=CHARACTERS.find(c=>c.id===
 }
 
 // 0.11.5: 専用画像未提供の刀は tbc_sord.png を共通使用。専用画像は各刀の icon で指定。
+
+// v0.11.8: 就任前の歴史・文化の縁専用。既存の groups は交流イベント用に保持する。
+for(const c of CHARACTERS){
+ c.bondGroups=Object.entries(HISTORY_BOND_GROUPS).filter(([,g])=>g.tags?.some(tag=>c.groups?.includes(tag))||g.members?.includes(c.id)).map(([id])=>id);
+}
