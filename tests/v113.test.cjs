@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');global.window=global;const storage={};global.localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=String(v),removeItem:k=>delete storage[k]};
+for(const f of ['config','origins','characters','events','missions','endings','romance_stories','loyal_stories','novel_notes','novel_long','novel_modal','novel_authored108','novel_authored109','novel_supplements110'])require('../data/'+f+'.js');require('../js/engine');require('../js/novel');
+const s=Game.create('テスト',{},123,{peaceful:true});s.month=240;s.rank=4;s.pending={type:'initial'};Game.chooseInitial(s,'kashuu_kiyomitsu');Game.completeForge(s);s.pending=null;
+assert.equal(s.settings.readingNotices,true);assert.equal(Novel.readingNotice(s),null);assert.equal(s.nextReadingNotice,246);
+s.month=245;assert.equal(Novel.readingNotice(s),null);s.month=246;s.pending={type:'day'};assert.equal(Novel.readingNotice(s),null);assert.equal(s.nextReadingNotice,246);s.pending=null;
+const before=JSON.stringify(s.swords),first=Novel.readingNotice(s);assert(first);assert.equal(first.i,0);assert.equal(s.nextReadingNotice,258);assert.equal(JSON.stringify(s.swords),before);assert.equal(Novel.readingNotice(s),null);
+let p=Novel.progress(first.id);p.completed=[first.i];p.chapter=1;Novel.store(first.id,p);s.month=258;const second=Novel.readingNotice(s);assert.equal(second.id,first.id);assert.equal(second.i,1);assert.equal(JSON.stringify(s.swords),before);
+s.month=270;s.settings.readingNotices=false;assert.equal(Novel.readingNotice(s),null);s.settings.readingNotices=true;s.ending={key:'chapter'};assert.equal(Novel.readingNotice(s),null);s.ending=null;
+let young=Game.create('',{},124);young.phase='honmaru';young.appointed=96;young.month=215;young.pending=null;assert.equal(Novel.readingNotice(young),null);assert.equal(young.nextReadingNotice,undefined);
+const clone=Game.migrate(JSON.parse(JSON.stringify(s)));assert.equal(clone.nextReadingNotice,270);assert.equal(clone.settings.readingNotices,true);assert.equal(Novel.ids.reduce((n,id)=>n+Novel.data[id].length,0),898);
+for(const id of Novel.ids){const p=Novel.progress(id);p.completed=Novel.data[id].map((_,i)=>i);Novel.store(id,p);}assert.equal(Novel.readingCandidate(),null);
+console.log('PASS: first notice +6 months, repeat +12 months, pending/child/ending/disabled guards, no sword changes, next chapter, migration, all-read stop, 898 stories.');
