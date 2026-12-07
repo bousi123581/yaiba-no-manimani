@@ -150,7 +150,7 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 #modal.novel-modal[open]{height:min(90dvh,calc(100dvh - var(--dialog-top) - var(--dialog-bottom)));width:min(95vw,580px)}
 #modal.novel-modal #modalBody{display:flex;flex-direction:column;flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;gap:12px;scrollbar-width:auto}
 #modal.novel-modal #modalBody>*{flex:0 0 auto;min-width:0;max-width:100%}
-.novel-heading{display:grid;gap:8px;color:var(--muted)}.novel-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;font-size:12px}.novel-progress span{border-top:3px solid var(--line);padding-top:4px}.novel-progress span.reached{border-color:var(--accent);color:var(--ink)}
+.novel-heading{display:grid;gap:8px;color:var(--muted)}
 .novel-paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,4vw,24px);font-family:'Yu Mincho','Hiragino Mincho ProN',serif;line-height:1.9;overflow-wrap:anywhere;min-height:0}.novel-paper p{margin:0 0 1em}.novel-paper p:last-child{margin-bottom:0}.novel-line{padding-left:.35em}.novel-paper .novel-prompt{color:var(--muted);font-size:13px}.novel-controls{display:grid;gap:8px}.novel-controls .row{justify-content:space-between;align-items:center;flex-wrap:wrap}.novel-entry-note{font-size:13px;color:var(--muted)}.novel-modal .dev-list .wide{text-align:left;white-space:normal;overflow-wrap:anywhere}
 
 /* v0.10.7: complete dialogue in one modal; fixed header, scrollable content. */
