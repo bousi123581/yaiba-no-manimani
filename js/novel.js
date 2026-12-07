@@ -73,5 +73,51 @@ window.Novel=(()=>{
    if(r.chapter===0&&focus===-1&&!completed.length)continue;characters[id]={chapter:titles[r.chapter],focus,completed};
   }return importRecords({version:1,characters});
  }
- return {ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot};
+ // Calendar-based reading reminder. No sword affinity, ownership, or relationship data
+ // is read or changed. Book selection follows only the independent reader's history.
+ function readingCandidate(){
+  const books=ids.map(id=>({id,p:progress(id)})).filter(({id,p})=>p.completed.length<data[id].length);
+  const book=books.find(({p})=>p.completed.length>0||p.focus>=0)||books[0];
+  if(!book)return null;
+  const {id,p}=book;const i=p.completed.includes(p.chapter)?data[id].findIndex((_,i)=>!p.completed.includes(i)):p.chapter;
+  return {id,i,focus:i===p.chapter?p.focus:-1};
+ }
+ // A per-life anthology reading schedule, never a sword relationship route.
+ const readingThresholds=[[35,35,6],[50,65,24],[70,90,60],[95,85,84]];
+ function readerTrack(s){
+  let t=s.readerTrack;
+  if(!t||typeof t!=='object'||Array.isArray(t))t=s.readerTrack={choices:{},book:null,nextAt:0};
+  if(!t.choices||typeof t.choices!=='object'||Array.isArray(t.choices))t.choices={};
+  if(!ids.includes(t.book)||t.choices[t.book]!=='book')t.book=null;
+  if(!Number.isInteger(t.nextAt)||t.nextAt<0)t.nextAt=0;
+  return t;
+ }
+ function readingUnlocked(s,id,stage=1){
+  const x=s.swords?.find(x=>x.id===id),rule=readingThresholds[Math.max(0,Math.min(3,stage-1))];
+  return !!x&&Number.isInteger(x.joined)&&x.affection>=rule[0]&&x.trust>=rule[1]&&s.month-x.joined>=rule[2];
+ }
+ function readingChoices(s,id){
+  const t=readerTrack(s);if(!Game.get(id)||Object.hasOwn(t.choices,id)||!readingUnlocked(s,id))return [];
+  return ids.includes(id)&&!t.book&&progress(id).completed.length<data[id].length?['book','loyal']:['loyal'];
+ }
+ function nextBookScene(s,id){
+  if(!ids.includes(id))return null;const p=progress(id),i=data[id].findIndex((_,i)=>!p.completed.includes(i));
+  if(i<0||!readingUnlocked(s,id,Math.max(1,data[id][i].stage)))return null;
+  return {kind:'chapter',id,i,focus:p.chapter===i?p.focus:-1};
+ }
+ function selectReading(s,id,choice){
+  if(!readingChoices(s,id).includes(choice))return null;const t=readerTrack(s);t.choices[id]=choice;t.nextAt=s.month+3;
+  if(choice==='book'){t.book=id;return nextBookScene(s,id)||{kind:'waiting',id};}
+  return {kind:'loyal',id};
+ }
+ function readingNotice(s){
+  if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return null;
+  const t=readerTrack(s);if(s.month<t.nextAt)return null;
+  // Only the reader's book slot is exclusive. Every actual loyalty route remains available.
+  const id=(s.swords||[]).find(x=>readingChoices(s,x.id).length)?.id;
+  if(id){t.nextAt=s.month+1;return {kind:'choice',id};}
+  const entry=nextBookScene(s,t.book);if(entry){t.nextAt=s.month+3;return entry;}
+  return null;
+ }
+ return {ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingUnlocked,readingChoices,selectReading,nextBookScene};
 })();
