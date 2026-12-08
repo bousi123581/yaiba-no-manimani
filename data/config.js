@@ -69,3 +69,8 @@ CFG.chatGain={personalMin:3,managementMin:3};
 
 // Ver.0.11.8: 歴史・文化への関心による顕現重み。重複所属を含め、一振りあたりの上限を設ける。
 CFG.groupBond={perChoice:75,maxPerSword:225};
+
+// 0.11.13: birth balance and fictional assignment.
+CFG.rankWeights=[18,23,23,18,18];
+CFG.spiritMax=[65,80,90,105,115];
+CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", "備中国", "豊後国", "薩摩国", "備後国", "陸奥国", "筑前国", "石見国", "伯耆国", "越中国", "肥後国", "加賀国", "周防国", "豊前国", "肥前国", "越前国", "武蔵国"];
