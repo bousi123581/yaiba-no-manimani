@@ -179,3 +179,7 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 #modal.bond-fit #modalBody,#modal.short-scene #modalBody,#modal.novel-modal #modalBody{flex:0 1 auto;align-content:start;justify-content:flex-start;gap:9px;padding:12px 14px}
 #modal.short-scene .mini-prose{margin:0;line-height:1.65;font-size:14px} #modal.short-scene .speech .bubble{line-height:1.55;font-size:14px;padding:8px 10px} #modal.short-scene .speech .portrait{width:38px;height:38px} #modal.short-scene #modalBody button{min-height:40px;margin:0;padding:7px 10px}
 #modal.novel-modal .novel-paper .speech{margin:9px 0} #modal.novel-modal .novel-paper .player-reply{margin:8px 0}
+
+/* 0.11.13 */
+#modal .history-picker .history-topics{margin-top:16px}
+.guide1113 details{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.guide1113 summary{cursor:pointer;font-weight:600;padding:4px 0}.guide1113 details p{white-space:pre-line;margin-top:10px;line-height:1.8}.diary-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.diary-filters button{font-size:12px;min-height:34px;padding:5px 9px}.system.dailyLog,.system.nearLog,.latest-card p{white-space:pre-line}
