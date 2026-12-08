@@ -1,5 +1,5 @@
 window.Share={
- text(s){return `刃のまにまに｜${s.ending.title}\n${s.name}（${Game.age(s)}歳）／運営${Game.years(s)}年\n霊力 ${CFG.flowers[s.birthRank]}（${CFG.ranks[s.birthRank]}） → ${Game.flower(s)}／迎えた刀 ${s.swords.length}振り\n${s.ending.reason}\n#刃のまにまに #非公式ファンゲーム`},
+ text(s){return `刃のまにまに｜${s.ending.title}\n${s.name}（${Game.age(s)}歳）／運営${Game.years(s)}年${s.province?`／${s.province}本丸`:""}\n霊力 ${CFG.flowers[s.birthRank]}（${CFG.ranks[s.birthRank]}） → ${Game.flower(s)}／迎えた刀 ${s.swords.length}振り\n${s.ending.reason}\n#刃のまにまに #非公式ファンゲーム`},
  async image(s){
   try{let blob=await this.domImage(s);if(blob){this.lastImageMode="dom";return blob;}}catch(err){console.warn("Ending DOM capture unavailable; using complete record image.",err);}this.lastImageMode="canvas";return this.recordImage(s);
  },
@@ -13,7 +13,7 @@ window.Share={
  async recordImage(s){
  const c=document.createElement('canvas'), w=900,pad=54, inner=w-pad*2; c.width=w;let ctx=c.getContext('2d'), rows=[],e=s.ending;
  function add(text,size=25,heading=false,icon=null){ctx.font=`${heading?'bold ':''}${size}px ${heading?'serif':'sans-serif'}`;let lines=[];for(let para of String(text??'').split('\n')){let l='';for(let ch of para){if(ctx.measureText(l+ch).width>inner-(icon?94:0)&&l){lines.push(l);l=ch;}else l+=ch;}lines.push(l);}rows.push({lines,size,heading,icon,height:Math.max(icon?88:0,lines.length*(size+11))+16});}
- add('刃のまにまに｜人生の記録',38,true);add(e.title,42,true);add(e.text);add(`${s.name}（${Game.age(s)}歳）・運営${Game.years(s)}年`);add(`${e.reason} ／ 霊力 ${CFG.ranks[s.birthRank]} → ${Game.flower(s)} ／ 迎えた刀 ${s.swords.length}振り`);add(`政府任務 ${s.missionCount}件・思い出 ${s.memories.length}件`);
+ add('刃のまにまに｜人生の記録',38,true);add(e.title,42,true);add(e.text);add(`${s.name}（${Game.age(s)}歳）・運営${Game.years(s)}年${s.province?`・${s.province}本丸`:""}`);add(`${e.reason} ／ 霊力 ${CFG.ranks[s.birthRank]} → ${Game.flower(s)} ／ 迎えた刀 ${s.swords.length}振り`);add(`政府任務 ${s.missionCount}件・思い出 ${s.memories.length}件`);
  add('人生の年代記',34,true);for(let v of e.epilogue||Game.lifeEpilogue(s)){add(`${v.title}（${v.from}～${v.to}歳）`,29,true);if(v.appointed)add('審神者に就任した。');if(v.joins?.length)add('迎えた刀：'+v.joins.join('、'));for(let m of v.records||[])add(m.stamp+'　'+m.text,23);add(`記録 ${v.count}件・思い出 ${v.totalMemories}件`,22);}
  add('本丸のその後',34,true);add(e.after);if(e.romanceRecords?.length){add('物語の後日談',32,true);for(let r of e.romanceRecords)add(Game.get(r.id).name+'・'+r.stage+'\n'+r.last,25,false,Game.get(r.id).icon);}
  add('刀剣男士たちの後日談',34,true);for(let z of e.swords){let ch=Game.get(z.id);add(ch.name+' ／ '+(Game.relationName(z)||'所属刀')+' ／ '+z.status+'\n'+z.ending,25,false,ch.icon);}
