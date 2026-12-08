@@ -173,3 +173,9 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 .cold-paper{padding:15px;border:1px solid var(--edge);border-radius:14px;background:var(--surface);display:grid;gap:10px}
 .cold-paper p{font-family:var(--serif);line-height:1.8;margin:0}
 .cold-kicker{color:var(--muted);font-size:12px;letter-spacing:.08em}
+
+/* 0.11.11: content-sized bond and short dialogue modals; scroll only as needed. */
+#modal.bond-fit[open],#modal.short-scene[open],#modal.novel-modal[open]{height:auto;min-height:0;max-height:min(90dvh,calc(100dvh - var(--dialog-top) - var(--dialog-bottom)))}
+#modal.bond-fit #modalBody,#modal.short-scene #modalBody,#modal.novel-modal #modalBody{flex:0 1 auto;align-content:start;justify-content:flex-start;gap:9px;padding:12px 14px}
+#modal.short-scene .mini-prose{margin:0;line-height:1.65;font-size:14px} #modal.short-scene .speech .bubble{line-height:1.55;font-size:14px;padding:8px 10px} #modal.short-scene .speech .portrait{width:38px;height:38px} #modal.short-scene #modalBody button{min-height:40px;margin:0;padding:7px 10px}
+#modal.novel-modal .novel-paper .speech{margin:9px 0} #modal.novel-modal .novel-paper .player-reply{margin:8px 0}
