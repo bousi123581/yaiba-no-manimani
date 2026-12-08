@@ -48,7 +48,7 @@ window.Novel=(()=>{
    if(primary){const labels=['刀の心に残ったこと','彼女の心に残ったこと','その日の余韻'],closing=sc.closingLine||primary.line;combined.push({...sc,...(primary.dialogue?{originalDialogue:sc.dialogue,dialogue:primary.dialogue}:{}),focusLabels:labels,outcomes:[primary.knife+'\n\n'+sc.end,primary.woman+'\n\n'+sc.end,sc.end].map((text,i)=>({label:labels[i],text,dialogue:[['k',closing]]})),editorial:'primary110'});}else combined.push(sc);if(sc.kind==='milestone')for(const r of extra.filter(x=>x.stage===sc.stage)){combined.push({...r,kind:'variant',chapter:labels[r.stage]+'・補章',motif:sc.motif,source:'authored110',context:r.outcomes[0].text,alternate:r.outcomes[1].text,end:r.outcomes[2].text,focusLabels:r.outcomes.map(x=>x.label),recap:sc.memory});}}
   data[id]=combined;
  }
- function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}}
+ let sessionRecords={};function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),...sessionRecords}}catch{return {...sessionRecords}}}
  function progress(id){const p=read()[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
  if(p&&p.modalVersion!==version){
   let titles=p.modalVersion===3?legacy109[id]||[]:legacy108[id]||[];
@@ -57,7 +57,7 @@ window.Novel=(()=>{
   const map=titles.map(t=>data[id].findIndex(sc=>sc.title===t));chapter=map[chapter]>=0?map[chapter]:0;completed=completed.map(i=>map[i]).filter(i=>Number.isInteger(i)&&i>=0);
  }
  return {chapter:Math.max(0,Math.min(len-1,chapter)),focus:[1,2,3,4].includes(p?.modalVersion)&&[0,1,2].includes(p.focus)?p.focus:-1,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
- function store(id,p){if(!ids.includes(id))return;try{const o=read();o[id]=p;localStorage.setItem(key,JSON.stringify(o))}catch{}}
+ function store(id,p){if(!ids.includes(id))return;try{const o=read();o[id]=p;sessionRecords[id]=p;localStorage.setItem(key,JSON.stringify(o))}catch{}}
  function focusText(sc,focus){if(sc.outcomes?.[focus])return sc.outcomes[focus].text;if(focus===2)return sc.end;if(focus===0)return sc.context;if(sc.alternate)return sc.alternate;return sc.recap?`前の章では「${sc.recap}」が記録された。今回の出来事は、その後の時間の中にある。`:`物語の最初の出来事。${sc.motif}が、この先の章にも登場する。`;}
  // Old scenes retain their existing three reading perspectives. Each new
  // companion chapter has three individually authored closing paragraphs.
