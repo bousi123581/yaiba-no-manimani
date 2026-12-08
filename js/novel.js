@@ -1,70 +1,26 @@
-/* Independent reading catalogue. Choices select narrative focus, never an avatar's actions. */
+/* Independent reading catalogue. Revised scenes select an adult fictional character's everyday actions; legacy scenes retain reading perspectives. */
 window.Novel=(()=>{
  const key='yaiba-novel-reader-v1', labels=['交流','好意','恋慕','恋刀','婚姻'];
- const ids=Object.keys(ROMANCE_STORIES).filter(id=>id!=='imanotsurugi'&&NOVEL_NOTES[id]);
- const data=Object.fromEntries(ids.map(id=>{
-  const [motif,...rest]=NOVEL_NOTES[id], notes=rest.slice(0,4), extra=rest[4];
-  const base=ROMANCE_STORIES[id].map((sc,i,all)=>{
-   const [title,stage,,,,intro,dialogue,end,memory]=sc,prev=all[i-1],after=stage===4&&prev?.[1]===4;
-   const chapter=after?'婚姻後':labels[stage];
-   const context=after?`長く使われた${motif}には、以前の暮らしの跡が残っていた。`:notes[Math.max(0,stage-1)];
-   return {title,stage,chapter,intro,dialogue,end,memory,context,recap:prev?.[8]||'',motif,source:'existing'};
-  });
-  for(const [title,end] of extra){base.push({title,stage:4,chapter:'婚姻後',intro:`季節が巡り、暮らしの中で${title}という小さな出来事があった。`,context:`${motif}は、二人が以前に話し合った日々の記録にも残っている。`,dialogue:[],end,memory:title,recap:base.at(-1).memory,motif,source:'outline'});}
-  // The original last chapter is the late-life epilogue for some routes.
-  if(['hizen_tadahiro','jikkyuu_mitsutada','tsurumaru_kuninaga'].includes(id)){const pos=ROMANCE_STORIES[id].length-1;base.push(base.splice(pos,1)[0]);}
-  return [id,base.map((sc,i)=>{const long=window.NOVEL_LONG?.[id]?.[sc.title];return {...sc,...(long||{}),source:long?'expanded':sc.source,recap:base[i-1]?.memory||''};})];
- }));
- // The new authored episodes are interleaved with the four fixed milestone chapters.
- const j='jikkyuu_mitsutada';
- if(window.NOVEL_MODAL_JIKKYUU){const {milestones,daily}=window.NOVEL_MODAL_JIKKYUU;const asScene=(r,kind)=>{const [title,stage,intro,dialogue,context,alternate,end]=r;return {title,stage,chapter:kind==='daily'?labels[stage]+'・日常':labels[stage],kind,intro,dialogue,context,alternate,end,memory:title,motif:'花の手帳',source:'authored107',focusLabels:window.NOVEL_MODAL_JIKKYUU.details?.[title]?.[0],closingLine:window.NOVEL_MODAL_JIKKYUU.details?.[title]?.[1]};};const old=data[j].filter(x=>x.chapter==='婚姻後');data[j]=[...milestones.flatMap(r=>[asScene(r,'milestone'),...daily.filter(d=>d[1]===r[1]).map(d=>asScene(d,'daily'))]),...old];}
- // Authored, fixed narratives: preserve the old titles to migrate saved reading positions.
- for(const [id,rows] of Object.entries(window.NOVEL_AUTHORED108||{})){if(!data[id])continue;const motif=NOVEL_NOTES[id][0];data[id]=rows.map(r=>({...r,motif,chapter:r.kind==='daily'?(r.stage===4?'婚姻後':labels[r.stage]+'・日常'):labels[r.stage],source:'authored108'}));}
- for(const id of ids){let prev=-1;data[id]=data[id].map((sc,i)=>{const kind=sc.kind||(sc.chapter==='婚姻後'||sc.stage===prev||sc.stage===0?'daily':'milestone');prev=sc.stage;return {...sc,kind,recap:i?data[id][i-1].memory:''};});}
- // v109: insert individual daily scenes between fixed chapters; keep all original titles.
- const legacy108=Object.fromEntries(ids.map(id=>[id,data[id].map(sc=>sc.title)]));
- for(const [id,groups] of Object.entries(window.NOVEL_AUTHORED109||{})){
-  const original=data[id];if(!original)continue;
-  const notes=NOVEL_NOTES[id].slice(1,5),motif=NOVEL_NOTES[id][0];
-  const add=(r,previous,old=null)=>({...r,chapter:r.stage===4?'婚姻後':labels[r.stage]+'・日常',motif,source:old?'expanded109':'authored109',context:notes[r.stage-1],alternate:previous?`「${previous.title}」の後、${motif}をめぐる日々が続いていた。`:notes[r.stage-1],end:old?old.end+' '+r.end:r.end,memory:old?.memory||r.memory});
-  let combined=[];
-  for(const sc of original){
-   const replacement=groups[4].find(r=>r.title===sc.title);
-   if(replacement){combined.push(add(replacement,combined.at(-1),sc));continue;}
-   if(sc.kind==='milestone'){
-    const intro=window.NOVEL_MILESTONE109?.[id]?.[sc.stage-1];
-    combined.push({...sc,...(intro?{intro,source:'milestone109'}:{})});
-    if(sc.stage<4)for(const r of groups[sc.stage])combined.push(add(r,combined.at(-1)));
-   }else combined.push(sc);
-  }
-  data[id]=combined.map((sc,i)=>({...sc,recap:combined[i-1]?.memory||''}));
- }
- // v110: two companion chapters per stage. They share the fixed main story,
- // and have independent reading endings, not choices of relationship outcomes.
- const legacy109=Object.fromEntries(ids.map(id=>[id,data[id].map(sc=>sc.title)]));
- const version=window.NOVEL_SUPPLEMENTS110?4:3;
- for(const id of ids){const extra=window.NOVEL_SUPPLEMENTS110?.[id];if(!extra)continue;
-  const combined=[];for(const sc of data[id]){const primary=sc.kind==='milestone'?window.NOVEL_PRIMARY110?.[id]?.[sc.stage]:null;
-   if(primary){const labels=['刀の心に残ったこと','彼女の心に残ったこと','その日の余韻'],closing=sc.closingLine||primary.line;combined.push({...sc,...(primary.dialogue?{originalDialogue:sc.dialogue,dialogue:primary.dialogue}:{}),focusLabels:labels,outcomes:[primary.knife+'\n\n'+sc.end,primary.woman+'\n\n'+sc.end,sc.end].map((text,i)=>({label:labels[i],text,dialogue:[['k',closing]]})),editorial:'primary110'});}else combined.push(sc);if(sc.kind==='milestone')for(const r of extra.filter(x=>x.stage===sc.stage)){combined.push({...r,kind:'variant',chapter:labels[r.stage]+'・補章',motif:sc.motif,source:'authored110',context:r.outcomes[0].text,alternate:r.outcomes[1].text,end:r.outcomes[2].text,focusLabels:r.outcomes.map(x=>x.label),recap:sc.memory});}}
-  data[id]=combined;
- }
+ const data=window.NOVEL_FINAL;
+ const ids=Object.keys(data), j='jikkyuu_mitsutada', version=4;
+ const {legacy108,legacy109,legacy107}=window.NOVEL_LEGACY_TITLES;
+ const revision=4, acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
+
  let sessionRecords={};function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),...sessionRecords}}catch{return {...sessionRecords}}}
  function progress(id){const p=read()[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
  if(p&&p.modalVersion!==version){
   let titles=p.modalVersion===3?legacy109[id]||[]:legacy108[id]||[];
   if(id===j&&![1,2,3].includes(p.modalVersion)){const map=[0,6,12,18,19,20,21,22,23];titles=map.map(i=>titles[i]);}
-  else if(![2,3].includes(p.modalVersion)&&window.NOVEL_LEGACY107?.[id])titles=window.NOVEL_LEGACY107[id];
+  else if(![2,3].includes(p.modalVersion)&&legacy107?.[id])titles=legacy107[id];
   const map=titles.map(t=>data[id].findIndex(sc=>sc.title===t));chapter=map[chapter]>=0?map[chapter]:0;completed=completed.map(i=>map[i]).filter(i=>Number.isInteger(i)&&i>=0);
  }
- return {chapter:Math.max(0,Math.min(len-1,chapter)),focus:[1,2,3,4].includes(p?.modalVersion)&&[0,1,2].includes(p.focus)?p.focus:-1,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
+ chapter=Math.max(0,Math.min(len-1,chapter));const focus=[1,2,3,4].includes(p?.modalVersion)&&[0,1,2].includes(p.focus)&&acceptsFocus(data[id]?.[chapter],p)?p.focus:-1;return {chapter,focus,editorialRevision:revision,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
  function store(id,p){if(!ids.includes(id))return;try{const o=read();o[id]=p;sessionRecords[id]=p;localStorage.setItem(key,JSON.stringify(o))}catch{}}
- function focusText(sc,focus){if(sc.outcomes?.[focus])return sc.outcomes[focus].text;if(focus===2)return sc.end;if(focus===0)return sc.context;if(sc.alternate)return sc.alternate;return sc.recap?`前の章では「${sc.recap}」が記録された。今回の出来事は、その後の時間の中にある。`:`物語の最初の出来事。${sc.motif}が、この先の章にも登場する。`;}
- // Old scenes retain their existing three reading perspectives. Each new
- // companion chapter has three individually authored closing paragraphs.
- function outcome(sc,focus){if(sc.outcomes?.[focus])return sc.outcomes[focus];const text=focusText(sc,focus);return {label:(sc.focusLabels||['刀の心情','出来事の背景','その後の記録'])[focus],text:focus!==2&&text!==sc.end?text+'\n\n'+sc.end:text,dialogue:sc.closingLine?[['k',sc.closingLine]]:[]};}
- function exportRecords(){const raw=read();return {version:1,characters:Object.fromEntries(ids.filter(id=>Object.hasOwn(raw,id)).map(id=>{const p=progress(id);return [id,{chapter:data[id][p.chapter].title,focus:p.focus,completed:p.completed.map(i=>data[id][i].title)}]}))};}
+ function focusText(sc,focus){return sc.outcomes?.[focus]?.text??sc.outcomes?.[0]?.text??'';}
+ function outcome(sc,focus){return sc.outcomes[focus];}
+ function exportRecords(){const raw=read();return {version:1,characters:Object.fromEntries(ids.filter(id=>Object.hasOwn(raw,id)).map(id=>{const p=progress(id);return [id,{chapter:data[id][p.chapter].title,focus:p.focus,editorialRevision:revision,completed:p.completed.map(i=>data[id][i].title)}]}))};}
  function importRecords(records){if(records?.version!==1||!records.characters||typeof records.characters!=='object'||Array.isArray(records.characters))return 0;
-  let count=0;for(const id of ids){const r=records.characters[id];if(!r||typeof r!=='object'||!Array.isArray(r.completed))continue;const p=progress(id), lookup=new Map(data[id].map((sc,i)=>[sc.title,i]));const imported=r.completed.filter(t=>typeof t==='string'&&lookup.has(t)).map(t=>lookup.get(t));p.completed=[...new Set([...p.completed,...imported])].sort((a,b)=>a-b);if(lookup.has(r.chapter)){p.chapter=lookup.get(r.chapter);p.focus=[-1,0,1,2].includes(r.focus)?r.focus:-1;}store(id,p);count++;}return count;
+  let count=0;for(const id of ids){const r=records.characters[id];if(!r||typeof r!=='object'||!Array.isArray(r.completed))continue;const p=progress(id), lookup=new Map(data[id].map((sc,i)=>[sc.title,i]));const imported=r.completed.filter(t=>typeof t==='string'&&lookup.has(t)).map(t=>lookup.get(t));p.completed=[...new Set([...p.completed,...imported])].sort((a,b)=>a-b);if(lookup.has(r.chapter)){p.chapter=lookup.get(r.chapter);p.focus=[-1,0,1,2].includes(r.focus)&&acceptsFocus(data[id][p.chapter],r)?r.focus:-1;}store(id,p);count++;}return count;
  }
  // v0.10.10 exported numeric indexes in `novel`, rather than title keys.
  function importLegacySnapshot(snapshot){if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))return 0;
@@ -92,8 +48,9 @@ window.Novel=(()=>{
   if(!Number.isInteger(t.nextAt)||t.nextAt<0)t.nextAt=0;
   return t;
  }
+ function readingRule(stage=1){return readingThresholds[Math.max(0,Math.min(3,stage-1))].slice();}
  function readingUnlocked(s,id,stage=1){
-  const x=s.swords?.find(x=>x.id===id),rule=readingThresholds[Math.max(0,Math.min(3,stage-1))];
+  const x=s.swords?.find(x=>x.id===id),rule=readingRule(stage);
   return !!x&&Number.isInteger(x.joined)&&x.affection>=rule[0]&&x.trust>=rule[1]&&s.month-x.joined>=rule[2];
  }
  function readingChoices(s,id){
@@ -119,5 +76,5 @@ window.Novel=(()=>{
   const entry=nextBookScene(s,t.book);if(entry){t.nextAt=s.month+3;return entry;}
   return null;
  }
- return {ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingUnlocked,readingChoices,selectReading,nextBookScene};
+ return {ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingRule,readingUnlocked,readingChoices,selectReading,nextBookScene};
 })();

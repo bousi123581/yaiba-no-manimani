@@ -46,3 +46,6 @@ Save.import=async function(file){if(file.size>8e6)throw Error('ファイルが�
  if(x.achievements&&typeof x.achievements==='object'&&!Array.isArray(x.achievements)){const valid=new Set([...achievementCatalog().map(a=>a.id),...(window.Novel?.ids||[]).map(id=>'read:'+id)]),merged=this.achievements();for(const [id,v] of Object.entries(x.achievements))if(valid.has(id)&&typeof v?.stamp==='string'&&Number.isFinite(v.month)&&!merged[id])merged[id]=v;try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(merged))}catch{}}
  if(window.Novel){if(x.reading)Novel.importRecords(x.reading);else if(x.novel)Novel.importLegacySnapshot(x.novel);}if(s)this.updateAchievements(s);this.updateReadingAchievements();return s;
 };
+
+// ブラウザ保存領域の概算（UTF-16）。記録は削除しない。
+Save.storageBytes=function(){try{let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(CFG.saveKey)||k==='yaiba-novel-reader-v1'))total+=2*(k.length+(localStorage.getItem(k)||'').length);}return total;}catch{return 0;}};
