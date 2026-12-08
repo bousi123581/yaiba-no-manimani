@@ -7,7 +7,7 @@ window.CFG = {
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
  resonance:{months:120,trust:90,affection:80},
  defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal',readingNotices:true},
- missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, memoryLimit:500, saveKey:'yaiba-manimani-v1',
+ missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, saveKey:'yaiba-manimani-v1',
 };
 // v0.3: 霊力別の長押し時間・特命調査の解放段階
 CFG.version=3;
@@ -22,9 +22,7 @@ CFG.version=5;
 CFG.scoutIds=['yamanbagiri_kunihiro','tsurumaru_kuninaga','kashuu_kiyomitsu','mutsunokami_yoshiyuki','ookurikara'];
 CFG.eventCooldown=24;
 CFG.letterCooldown=120;
-CFG.minigames={battleTurns:5,battleGoal:9,expeditionPicks:3,expeditionCapacity:6,investigationAttempts:5};
 // 出陣の影の規模を変化させる。通常・重要でターン数も異なる。
-CFG.battleVariants={normal:[{goal:9,turns:5,ward:4},{goal:12,turns:7,ward:5}],important:[{goal:12,turns:7,ward:5}]};
 // 0.6：霊力・休養・得意分野の調整はここで。
 CFG.version=6;
 CFG.spiritMax=[60,75,90,105,120];
@@ -38,12 +36,12 @@ CFG.specialRestSpirit=30;
 
 // 0.7：月単位で日々の結界維持を集計。霊力回復4のうち維持1～5を消費。
 CFG.version=7;
-CFG.ward={base:1,perSwords:6,lowRatio:.5,healthLoss:2,stabilityLoss:2,warningCooldown:3,raidCooldown:6,raidChance:.08,veryLowRaidChance:.14,restHealth:5,illnessBase:.35,illnessHealthFactor:.45};
-CFG.bond={thresholds:[12,30,55,80],names:['顔なじみ','気心の知れた仲間','大切な仲間','長く結ばれた絆'],cooldown:3,offerInterval:6};
+CFG.ward={base:1,perSwords:6,lowRatio:.5,healthLoss:1,stabilityLoss:1,veryLowRatio:.2,veryLowMultiplier:2,warningCooldown:3,raidCooldown:6,raidByRank:[.0025,.0045,.0075,.012,.018],raidMax:.05,raidSpiritRatio:.5,raidSpiritFactor:2,raidStability:70,restHealth:5,illnessBase:.35,illnessHealthFactor:.45};
+CFG.bond={thresholds:[12,30,55,80],names:['顔なじみ','気心の知れた仲間','大切な仲間','長く結ばれた絆'],cooldown:3};
 
 // 0.9：関係性の分岐、月単位の進展条件。
 CFG.version=8;
-CFG.relationship={commonRequired:2,loyal:{names:['相棒','懐刀','我が忠臣'],affection:[30,50,70],trust:[45,70,90],months:[12,36,60]},friend:{names:['気心の知れた仲間','親友','無二の友'],affection:[45,70,90],trust:[25,40,60],months:[12,24,36]},cooldown:6,afterCooldown:12,discussionCooldown:12,offerInterval:3};
+CFG.relationship={commonRequired:2,loyal:{names:['相棒','懐刀','我が忠臣'],affection:[30,50,70],trust:[45,70,90],months:[12,36,60]},cooldown:6,afterCooldown:12,discussionCooldown:12};
 
 // 0.9.3：交流比率は自動物語イベントの目標値。自由時間メニュー等は除外。
 CFG.life={relationTarget:.30,inviteCooldown:6,sceneCooldown:12,ageMilestones:[8,10,13,18,25,30,40,50,60,70,80,90]};
@@ -74,3 +72,7 @@ CFG.groupBond={perChoice:75,maxPerSword:225};
 CFG.rankWeights=[18,23,23,18,18];
 CFG.spiritMax=[65,80,90,105,115];
 CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", "備中国", "豊後国", "薩摩国", "備後国", "陸奥国", "筑前国", "石見国", "伯耆国", "越中国", "肥後国", "加賀国", "周防国", "豊前国", "肥前国", "越前国", "武蔵国"];
+
+// 0.11.21: 未経験の通常イベントに対する重み。
+CFG.unseenEventWeight=3;
+CFG.saveWarningBytes=3*1024*1024;
