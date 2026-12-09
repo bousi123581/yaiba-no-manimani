@@ -64,13 +64,13 @@ window.Novel=(()=>{
  }
  function selectReading(s,id,choice){
   if(!readingChoices(s,id).includes(choice))return null;const t=readerTrack(s);t.choices[id]=choice;t.nextAt=s.month+3;
-  if(choice==='book'){t.book=id;return nextBookScene(s,id)||{kind:'waiting',id};}
+  if(choice==='book'){t.book=id;Game.suppressLoyalPending(s);return nextBookScene(s,id)||{kind:'waiting',id};}
   return {kind:'loyal',id};
  }
  function readingNotice(s){
   if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return null;
   const t=readerTrack(s);if(s.month<t.nextAt)return null;
-  // Only the reader's book slot is exclusive. Every actual loyalty route remains available.
+  // The selected book excludes new loyalty scenes for that sword only.
   const id=(s.swords||[]).find(x=>readingChoices(s,x.id).length)?.id;
   if(id){t.nextAt=s.month+1;return {kind:'choice',id};}
   const entry=nextBookScene(s,t.book);if(entry){t.nextAt=s.month+3;return entry;}
