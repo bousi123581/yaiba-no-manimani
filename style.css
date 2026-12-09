@@ -191,3 +191,18 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 .tempo-settings {display:grid;gap:.65rem;margin:0 0 1rem;padding:.75rem;border:1px solid var(--line,#ddd6cf);border-radius:.75rem}
 .tempo-settings h3{margin:0}.tempo-settings label:not(.check){display:grid;gap:.25rem}.tempo-settings select{width:100%;min-width:0}
 .tempo-mode{font-size:.72rem;white-space:nowrap;color:#665c69}.tempo-pending{display:grid;gap:.35rem;margin-top:.65rem;padding:.5rem;border-top:1px solid var(--line,#ddd6cf);text-align:center}.tempo-pending small{color:#665c69}
+
+/* 0.11.42: content-sized dialogs and vertically stacked status gauges */
+#modal[open],#modal.dev-modal[open],#modal.novel-modal[open]{height:auto;min-height:0;max-height:calc(100dvh - var(--dialog-top) - var(--dialog-bottom))}
+#modal.dev-modal #modalBody,#modal.novel-modal #modalBody{flex:0 1 auto;min-height:0;overflow-y:auto}
+#modal #modalBody{min-height:0;align-content:start}
+.status-level{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.status-level h3{margin:0}.status-gauge{display:grid;gap:6px}.status-gauge progress{width:100%;height:14px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--soft);accent-color:var(--accent)}.status-gauge progress::-webkit-progress-bar{background:var(--soft);border-radius:8px}.status-gauge progress::-webkit-progress-value{background:var(--accent);border-radius:8px}.status-gauge progress::-moz-progress-bar{background:var(--accent);border-radius:8px}.status-content small{font-variant-numeric:tabular-nums}
+
+/* 襲撃警報：確認まで保持。点滅・強制的な自動閉鎖なし。 */
+.raid-transmission{background:#39232e!important}.raid-transmission .raid-overlay{background:radial-gradient(ellipse at center,#65404b,#231a29);color:#f8e7dc;animation:none}.raid-transmission .raid-overlay::before{color:#e0a9a0}.raid-overlay small{font-size:14px;color:#f4dcd5}
+
+/* 0.11.46 結界再構築：向きだけで判別でき、時間制限なし */
+.rebuild-grid{display:grid;grid-template-columns:repeat(var(--rebuild-cols),minmax(0,1fr));gap:8px;max-width:300px;margin:12px auto}.rebuild-tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #a38d91;border-radius:10px;background:#382d43;color:#fff;font-size:1.5rem;min-width:0}.rebuild-tile span{display:block;font-size:2rem;line-height:1}.rebuild-tile small{font-size:.75rem}.rebuild-tile.aligned{background:#536b62;border-color:#a5c6ae}.rebuild-tile:focus-visible{outline:3px solid #c6a767;outline-offset:2px}
+
+/* 0.11.48 襲撃専用札：小画面でも3列、時間制限なし */
+.raid-card-game{display:grid;gap:10px;padding:14px;border:1px solid #916976;border-radius:14px;background:#281e2b;color:#f4e4dc}.raid-card-game p{margin:0;line-height:1.6}.raid-kicker{color:#e0b1b3;font-size:12px;letter-spacing:.1em;text-align:center}.raid-stat{font-size:12px;border-block:1px solid #6d515e;padding:8px 0}.raid-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.raid-card{aspect-ratio:2/3;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid #bd909c;border-radius:8px;background:linear-gradient(145deg,#553846,#35283b);color:#f5e2d8;padding:5px;overflow-wrap:anywhere}.raid-card span{font-size:1.8rem}.raid-card small{font-size:11px;line-height:1.4}.raid-card.revealed{background:#423744;color:#e3d5b6;opacity:1;border-color:#b9a88c}.raid-card:focus-visible{outline:3px solid #e6c49a;outline-offset:2px}.raid-reveal{border:1px solid #715766;border-radius:8px;padding:8px;font-size:13px}.raid-reveal strong{color:#e6c8ac}.raid-finish{text-align:center;font-weight:bold;color:#bfdfc9}
