@@ -7,7 +7,7 @@ window.Novel=(()=>{
  const revision=4, acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
 
  let sessionRecords={};function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),...sessionRecords}}catch{return {...sessionRecords}}}
- function progress(id){const p=read()[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
+ function progress(id,life){const p=(life===undefined?read():life?.readingRecords||{})[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
  if(p&&p.modalVersion!==version){
   let titles=p.modalVersion===3?legacy109[id]||[]:legacy108[id]||[];
   if(id===j&&![1,2,3].includes(p.modalVersion)){const map=[0,6,12,18,19,20,21,22,23];titles=map.map(i=>titles[i]);}
@@ -15,7 +15,7 @@ window.Novel=(()=>{
   const map=titles.map(t=>data[id].findIndex(sc=>sc.title===t));chapter=map[chapter]>=0?map[chapter]:0;completed=completed.map(i=>map[i]).filter(i=>Number.isInteger(i)&&i>=0);
  }
  chapter=Math.max(0,Math.min(len-1,chapter));const focus=[1,2,3,4].includes(p?.modalVersion)&&[0,1,2].includes(p.focus)&&acceptsFocus(data[id]?.[chapter],p)?p.focus:-1;return {chapter,focus,editorialRevision:revision,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
- function store(id,p){if(!ids.includes(id))return;try{const o=read();o[id]=p;sessionRecords[id]=p;localStorage.setItem(key,JSON.stringify(o))}catch{}}
+ function store(id,p,life){if(!ids.includes(id))return;if(life){life.readingRecords??={};life.readingRecords[id]=JSON.parse(JSON.stringify(p));}try{const o=read(),prior=progress(id);const merged={...p,completed:[...new Set([...prior.completed,...p.completed])].sort((a,b)=>a-b)};o[id]=merged;sessionRecords[id]=merged;localStorage.setItem(key,JSON.stringify(o))}catch{}}
  function focusText(sc,focus){return sc.outcomes?.[focus]?.text??sc.outcomes?.[0]?.text??'';}
  function outcome(sc,focus){return sc.outcomes[focus];}
  function exportRecords(){const raw=read();return {version:1,characters:Object.fromEntries(ids.filter(id=>Object.hasOwn(raw,id)).map(id=>{const p=progress(id);return [id,{chapter:data[id][p.chapter].title,focus:p.focus,editorialRevision:revision,completed:p.completed.map(i=>data[id][i].title)}]}))};}
@@ -55,10 +55,10 @@ window.Novel=(()=>{
  }
  function readingChoices(s,id){
   const t=readerTrack(s);if(!Game.get(id)||Object.hasOwn(t.choices,id)||!readingUnlocked(s,id))return [];
-  return ids.includes(id)&&!t.book&&progress(id).completed.length<data[id].length?['book','loyal']:['loyal'];
+  return ids.includes(id)&&!t.book&&progress(id,s).completed.length<data[id].length?['book','loyal']:['loyal'];
  }
  function nextBookScene(s,id){
-  if(!ids.includes(id))return null;const p=progress(id),i=data[id].findIndex((_,i)=>!p.completed.includes(i));
+  if(!ids.includes(id))return null;const p=progress(id,s),i=data[id].findIndex((_,i)=>!p.completed.includes(i));
   if(i<0||!readingUnlocked(s,id,Math.max(1,data[id][i].stage)))return null;
   return {kind:'chapter',id,i,focus:p.chapter===i?p.focus:-1};
  }
@@ -67,6 +67,7 @@ window.Novel=(()=>{
   if(choice==='book'){t.book=id;Game.suppressLoyalPending(s);return nextBookScene(s,id)||{kind:'waiting',id};}
   return {kind:'loyal',id};
  }
+ function readingDue(s){if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return false;const t=s.readerTrack||{},choices=t.choices||{},book=ids.includes(t.book)&&choices[t.book]==='book'?t.book:null;if(s.month<(Number.isInteger(t.nextAt)?t.nextAt:0))return false;return (s.swords||[]).some(x=>Game.get(x.id)&&!Object.hasOwn(choices,x.id)&&readingUnlocked(s,x.id))||!!nextBookScene(s,book);}
  function readingNotice(s){
   if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return null;
   const t=readerTrack(s);if(s.month<t.nextAt)return null;
@@ -76,5 +77,5 @@ window.Novel=(()=>{
   const entry=nextBookScene(s,t.book);if(entry){t.nextAt=s.month+3;return entry;}
   return null;
  }
- return {ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingRule,readingUnlocked,readingChoices,selectReading,nextBookScene};
+ return {readingDue,ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingRule,readingUnlocked,readingChoices,selectReading,nextBookScene};
 })();
