@@ -206,3 +206,26 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 
 /* 0.11.48 襲撃専用札：小画面でも3列、時間制限なし */
 .raid-card-game{display:grid;gap:10px;padding:14px;border:1px solid #916976;border-radius:14px;background:#281e2b;color:#f4e4dc}.raid-card-game p{margin:0;line-height:1.6}.raid-kicker{color:#e0b1b3;font-size:12px;letter-spacing:.1em;text-align:center}.raid-stat{font-size:12px;border-block:1px solid #6d515e;padding:8px 0}.raid-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.raid-card{aspect-ratio:2/3;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid #bd909c;border-radius:8px;background:linear-gradient(145deg,#553846,#35283b);color:#f5e2d8;padding:5px;overflow-wrap:anywhere}.raid-card span{font-size:1.8rem}.raid-card small{font-size:11px;line-height:1.4}.raid-card.revealed{background:#423744;color:#e3d5b6;opacity:1;border-color:#b9a88c}.raid-card:focus-visible{outline:3px solid #e6c49a;outline-offset:2px}.raid-reveal{border:1px solid #715766;border-radius:8px;padding:8px;font-size:13px}.raid-reveal strong{color:#e6c8ac}.raid-finish{text-align:center;font-weight:bold;color:#bfdfc9}
+
+/* 0.11.53: natural height, one content scroller, touch-sized game controls. */
+#modal[open]{inset:var(--dialog-top) var(--dialog-right) var(--dialog-bottom) var(--dialog-left);margin:auto;height:fit-content;max-height:calc(100dvh - 16px);max-height:calc(100dvh - var(--dialog-top) - var(--dialog-bottom));}
+#modal #modalBody{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;justify-content:flex-start;align-content:normal;gap:10px;padding:12px 14px;}
+#modal #modalBody>*{flex:0 0 auto;margin-block:0;min-width:0;}
+#modal #modalBody>p:empty,#modal #modalBody>.puzzle:empty{display:none;}
+#modal #modalBody .speech[data-speaker-tone="0"] .bubble{background:#fff8ed;border-color:#c7a67b;color:#493623;}
+#modal #modalBody .speech[data-speaker-tone="1"] .bubble{background:#e8f3fc;border-color:#83a8c5;color:#173951;}
+#modal #modalBody .speech[data-speaker-tone="2"] .bubble{background:#e9f5e8;border-color:#8ba98a;color:#25472a;}
+#modal #modalBody .speech[data-speaker-tone="3"] .bubble{background:#f4eafa;border-color:#ae90c5;color:#492b61;}
+#modal.short-game #modalBody button[data-act],#modal.compact-puzzle #modalBody button[data-act]{min-height:48px;padding:10px 12px;font-size:14px;line-height:1.4;white-space:normal;touch-action:manipulation;}
+#modal.short-game #modalBody button.choice,#modal.compact-puzzle #modalBody button.choice{background:#e4eef6;color:#193b57;border:1px solid #7494b1;width:100%;}
+#modal.short-game #modalBody button.primary,#modal.compact-puzzle #modalBody button.primary{background:#315a7c;color:#fff;border:1px solid #254563;}
+#modal #modalBody .repair-grid{max-width:none;width:100%;gap:8px;}
+#modal #modalBody .repair-tile{height:auto;min-height:60px;background:#315a7c;color:#fff;border:2px solid #254563;padding:6px;}
+#modal #modalBody .repair-tile.revealed{background:#fff7df;color:#493623;border-color:#bba36b;}
+#modal #modalBody .repair-tile.matched{background:#e3f1e5;color:#25472a;border-color:#6b9b72;}
+#modal.short-game #modalBody button:disabled,#modal.compact-puzzle #modalBody button:disabled{opacity:.65;}
+#modal #modalBody .team-picker .check{min-height:56px;}
+#modal #modalBody .team-picker input{width:22px;height:22px;accent-color:#315a7c;}
+@media(max-width:390px){#modal #modalBody .team-picker{grid-template-columns:1fr;}#modal #modalBody .repair-grid.pairs-4{grid-template-columns:repeat(4,minmax(0,1fr));}}
+#modal.selection-modal #modalBody button[data-act]{min-height:48px;padding:10px 12px;touch-action:manipulation;}
+#modal.selection-modal #modalBody button.primary{background:#315a7c;color:#fff;border:1px solid #254563;}
