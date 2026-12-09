@@ -1,9 +1,7 @@
 /* 日常抽選の内容タグ。重要イベント・効果・既存IDは変更しない。 */
 window.DailyTone={target:75,
- diaryOnly:{flower_pot:"庭の鉢植えが日当たりのよい場所に移された。",wet_veranda:"雨が上がると縁側が乾いた。",ink_stain:"机の小さな墨のしみを当番が拭いた。"},
  pairIntro:['{a}と{b}が「よく使う」と書いた箱を三つ並べている。','{a}と{b}が棚を片付けている。空いた場所より箱の方が多い。','{a}と{b}が道具を整理中。予備の箱まで予備がある。'],
  invites:['mikazuki_munechika','goke_kanemitsu','himetsuru_ichimonji','ichimonji_norimune','nansen_ichimonji','samidare_gou','murakumo_gou','buzen_gou','izuminokami_kanesada','kashuu_kiyomitsu','hizen_tadahiro','tsurumaru_kuninaga','tomoegata_naginata','heshikiri_hasebe','ookanehira','imanotsurugi','shokudaikiri_mitsutada','uguisumaru'],
- routines:[0,1,2,3,4,6,7,9,11,15,18,19],
  events:['surprise_petals','missing_tea','surplus_harvest','bell_wind','extra_rice','mixed_slippers','lost_bookmark','sleepy_cat','too_many_flowers','sunny_blankets','tea_temperature','v101_pair_2','v101_pair_6','v101_pair_7','v1112_pair_1','v1112_pair_2','v1112_pair_5','v1112_pair_9','v1112_pair_11','v1112_pair_15','v1112_pair_16','v1112_pair_23','v1112_pair_18','v1113_pair_1','v1113_pair_2','v1113_pair_3','v1113_pair_4','v1113_pair_6','v1113_pair_7','v1113_pair_8','v1113_pair_9','v1113_pair_12','v1113_pair_15','v1113_pair_20']};
 // 元の話題・行動・結末を保つ、短い情景の改稿。
 {

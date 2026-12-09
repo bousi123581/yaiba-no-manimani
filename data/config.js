@@ -77,9 +77,16 @@ CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", 
 CFG.unseenEventWeight=3;
 CFG.saveWarningBytes=3*1024*1024;
 
-// 0.11.39: 通常の日常会話だけのカテゴリ抽選。候補なしは除外して再配分。
-CFG.dailyMix={invite:20,pair:25,unique:40,common:10,routine:5};
 
 // 0.11.45: 架空の異変抽選と結界突破を別判定にする。
 CFG.ward.raidByRank=[.0025,.0045,.009,.016,.028];
 CFG.ward.raidIntactBreach=.10;
+
+// 0.11.53: maintained barrier breaches on 10% of otherwise blocked attempts.
+CFG.ward.raidByRank=[.0015,.0025,.0035,.005,.007];
+CFG.ward.raidMinMonths=12;
+CFG.ward.raidCooldown=24;
+// 0.11.55: 二振りが成立する場合は固有交流優先。候補なしは除外・再配分。
+CFG.dailyMix={solo:30,invite:20,pair:10,unique:35,common:5};
+CFG.dailyMixWithPairs={solo:10,invite:15,pair:20,unique:50,common:5};
+CFG.lightPairShare=.80;
