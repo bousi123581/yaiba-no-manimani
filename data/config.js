@@ -79,3 +79,7 @@ CFG.saveWarningBytes=3*1024*1024;
 
 // 0.11.39: 通常の日常会話だけのカテゴリ抽選。候補なしは除外して再配分。
 CFG.dailyMix={invite:20,pair:25,unique:40,common:10,routine:5};
+
+// 0.11.45: 架空の異変抽選と結界突破を別判定にする。
+CFG.ward.raidByRank=[.0025,.0045,.009,.016,.028];
+CFG.ward.raidIntactBreach=.10;
