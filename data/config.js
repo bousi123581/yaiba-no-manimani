@@ -76,3 +76,6 @@ CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", 
 // 0.11.21: 未経験の通常イベントに対する重み。
 CFG.unseenEventWeight=3;
 CFG.saveWarningBytes=3*1024*1024;
+
+// 0.11.39: 通常の日常会話だけのカテゴリ抽選。候補なしは除外して再配分。
+CFG.dailyMix={invite:20,pair:25,unique:40,common:10,routine:5};
