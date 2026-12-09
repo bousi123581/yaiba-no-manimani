@@ -47,3 +47,15 @@ window.DailyTone={target:60,
  const extra={v1113_pair_3:{open:['おお、先客か。','おや、座布団が一つしかないなあ。']},v1113_pair_12:{open:['正確に書くと、札が小さすぎるね。','……札のほうを大きくすればいいのか。']},v1112_pair_15:{open:['おや、湯が沸いたぞ。','もう少し待てば飲み頃だ。','ははは、待つのは得意だ。','茶を淹れてから待とうか。'],outcomes:['三人で茶を飲んだ。','二振りは茶を淹れてから、また座った。']},v1113_pair_15:{outcomes:['青い器を並べ直した。','料理が冷める前に運んだ。']}};
  for(const [id,v] of Object.entries(extra))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);
 }
+
+// 0.11.41: 短い日常の掛け合い。固有交流の既存効果・再発間隔を採用。
+{
+ const g={id:'v1141_pair_1',group:'二振りの会話：笑い',cast:['tsurumaru_kuninaga','heshikiri_hasebe'],title:'念入りな準備',text:'長谷部が当番表を確認している。',open:['ずいぶん念入りだな。','予定外の事態にも対応できるようにしてある。','ほう。なら試してみるか？','やめろ。'],choices:['鶴丸を止める','二振りをお茶に誘う'],replies:[['おっと、まだ何もしてないぜ。','そのまま何もするな。'],['おっ、休憩の予定はあるか？','……今、書き足した。']],outcomes:['鶴丸は当番表を覗くだけにした。','当番表に休憩が一つ増えた。'],effects:[{affection:2,otherAffection:1,unity:2},{trust:2,otherTrust:2}]};
+ GROUP_SCENES.push(g);EVENTS.push({id:g.id,title:g.title,text:g.text,cast:g.cast,groupScene:g,cooldown:36,choices:g.choices.map((text,j)=>({text,...g.effects[j]}))});DailyTone.events.push(g.id);
+ const edits={
+  v1112_pair_23:{open:['なぜ俺の分が小さい！','厚さも見たらどうだ。','……俺の方が厚いな。','では、茶を飲むとしよう。'],outcomes:['茶を注ぐ間に、菓子の大きさの話は終わった。','大包平は自分の皿を引き寄せた。']},
+  v1112_pair_9:{open:['清光、これでいいんじゃない？','待って。そっちは赤、こっちは朱でしょ。','……赤い方はどっち？','今、説明したじゃん！'],outcomes:['窓辺で見比べると、安定にも違いが分かった。','加州が色見本を一枚選んだ。']},
+  v1112_pair_11:{open:['どうだ国広、もう畳み終わったぜ！','兼さん、一番下が裏返しだよ。','最後に直すつもりだったんだ！','じゃあ、一番上もね。'],outcomes:['二振りは最後の布を畳み直した。','和泉守が布を一枚ずつ確かめ直した。']}
+ };
+ for(const [id,v] of Object.entries(edits)){const e=EVENTS.find(x=>x.id===id);Object.assign(e.groupScene,v);}
+}
