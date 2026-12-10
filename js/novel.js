@@ -1,33 +1,21 @@
 /* Independent reading catalogue. Revised scenes select an adult fictional character's everyday actions; legacy scenes retain reading perspectives. */
 window.Novel=(()=>{
- const key='yaiba-novel-reader-v1', labels=['交流','好意','恋慕','恋刀','婚姻'];
+ const key='yaiba-novel-reader-v61', labels=['交流','好意','恋慕','恋刀','婚姻'];
  const data=window.NOVEL_FINAL;
- const ids=Object.keys(data), j='jikkyuu_mitsutada', version=4;
- const {legacy108,legacy109,legacy107}=window.NOVEL_LEGACY_TITLES;
- const revision=4, acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
+ const ids=Object.keys(data), j='jikkyuu_mitsutada', version=5;
+ const revision=14, acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
 
  let sessionRecords={};function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),...sessionRecords}}catch{return {...sessionRecords}}}
  function progress(id,life){const p=(life===undefined?read():life?.readingRecords||{})[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
- if(p&&p.modalVersion!==version){
-  let titles=p.modalVersion===3?legacy109[id]||[]:legacy108[id]||[];
-  if(id===j&&![1,2,3].includes(p.modalVersion)){const map=[0,6,12,18,19,20,21,22,23];titles=map.map(i=>titles[i]);}
-  else if(![2,3].includes(p.modalVersion)&&legacy107?.[id])titles=legacy107[id];
-  const map=titles.map(t=>data[id].findIndex(sc=>sc.title===t));chapter=map[chapter]>=0?map[chapter]:0;completed=completed.map(i=>map[i]).filter(i=>Number.isInteger(i)&&i>=0);
- }
- chapter=Math.max(0,Math.min(len-1,chapter));const focus=[1,2,3,4].includes(p?.modalVersion)&&[0,1,2].includes(p.focus)&&acceptsFocus(data[id]?.[chapter],p)?p.focus:-1;return {chapter,focus,editorialRevision:revision,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
+ if(p&&p.modalVersion!==version){chapter=0;completed=[];}
+ chapter=Math.max(0,Math.min(len-1,chapter));const focus=p?.modalVersion===version&&[0,1,2].includes(p.focus)&&acceptsFocus(data[id]?.[chapter],p)?p.focus:-1;return {chapter,focus,editorialRevision:revision,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
  function store(id,p,life){if(!ids.includes(id))return;if(life){life.readingRecords??={};life.readingRecords[id]=JSON.parse(JSON.stringify(p));}try{const o=read(),prior=progress(id);const merged={...p,completed:[...new Set([...prior.completed,...p.completed])].sort((a,b)=>a-b)};o[id]=merged;sessionRecords[id]=merged;localStorage.setItem(key,JSON.stringify(o))}catch{}}
+ function quoteSaniwa(t){const x=String(t??'').trim();return x.startsWith('『')&&x.endsWith('』')?x:'『'+x.replace(/^「|」$/g,'')+'』';}
  function focusText(sc,focus){return sc.outcomes?.[focus]?.text??sc.outcomes?.[0]?.text??'';}
  function outcome(sc,focus){return sc.outcomes[focus];}
  function exportRecords(){const raw=read();return {version:1,characters:Object.fromEntries(ids.filter(id=>Object.hasOwn(raw,id)).map(id=>{const p=progress(id);return [id,{chapter:data[id][p.chapter].title,focus:p.focus,editorialRevision:revision,completed:p.completed.map(i=>data[id][i].title)}]}))};}
  function importRecords(records){if(records?.version!==1||!records.characters||typeof records.characters!=='object'||Array.isArray(records.characters))return 0;
   let count=0;for(const id of ids){const r=records.characters[id];if(!r||typeof r!=='object'||!Array.isArray(r.completed))continue;const p=progress(id), lookup=new Map(data[id].map((sc,i)=>[sc.title,i]));const imported=r.completed.filter(t=>typeof t==='string'&&lookup.has(t)).map(t=>lookup.get(t));p.completed=[...new Set([...p.completed,...imported])].sort((a,b)=>a-b);if(lookup.has(r.chapter)){p.chapter=lookup.get(r.chapter);p.focus=[-1,0,1,2].includes(r.focus)&&acceptsFocus(data[id][p.chapter],r)?r.focus:-1;}store(id,p);count++;}return count;
- }
- // v0.10.10 exported numeric indexes in `novel`, rather than title keys.
- function importLegacySnapshot(snapshot){if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))return 0;
-  const characters={};for(const id of ids){const r=snapshot[id],titles=legacy109[id];if(!r||r.modalVersion!==3||!titles||!Number.isInteger(r.chapter)||r.chapter<0||r.chapter>=titles.length||!Array.isArray(r.completed))continue;
-   const completed=r.completed.filter(i=>Number.isInteger(i)&&i>=0&&i<titles.length).map(i=>titles[i]);const focus=[0,1,2].includes(r.focus)?r.focus:-1;
-   if(r.chapter===0&&focus===-1&&!completed.length)continue;characters[id]={chapter:titles[r.chapter],focus,completed};
-  }return importRecords({version:1,characters});
  }
  // Calendar-based reading reminder. No sword affinity, ownership, or relationship data
  // is read or changed. Book selection follows only the independent reader's history.
@@ -77,5 +65,5 @@ window.Novel=(()=>{
   const entry=nextBookScene(s,t.book);if(entry){t.nextAt=s.month+3;return entry;}
   return null;
  }
- return {readingDue,ids,data,progress,store,focusText,outcome,exportRecords,importRecords,importLegacySnapshot,readingCandidate,readingNotice,readerTrack,readingRule,readingUnlocked,readingChoices,selectReading,nextBookScene};
+ return {quoteSaniwa,readingDue,ids,data,progress,store,focusText,outcome,exportRecords,importRecords,readingCandidate,readingNotice,readerTrack,readingRule,readingUnlocked,readingChoices,selectReading,nextBookScene};
 })();
