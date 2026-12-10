@@ -7,7 +7,7 @@ window.CFG = {
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
  resonance:{months:120,trust:90,affection:80},
  defaultSettings:{speed:1,auto:false,stats:false,peaceful:false,loss:true,detail:'normal',readingNotices:true},
- missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, saveKey:'yaiba-manimani-v1',
+ missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, saveKey:'yaiba-manimani-v61',
 };
 // v0.3: 霊力別の長押し時間・特命調査の解放段階
 CFG.version=3;
@@ -37,11 +37,10 @@ CFG.specialRestSpirit=30;
 // 0.7：月単位で日々の結界維持を集計。霊力回復4のうち維持1～5を消費。
 CFG.version=7;
 CFG.ward={base:1,perSwords:6,lowRatio:.5,healthLoss:1,stabilityLoss:1,veryLowRatio:.2,veryLowMultiplier:2,warningCooldown:3,raidCooldown:6,raidByRank:[.0025,.0045,.0075,.012,.018],raidMax:.05,raidSpiritRatio:.5,raidSpiritFactor:2,raidStability:70,restHealth:5,illnessBase:.35,illnessHealthFactor:.45};
-CFG.bond={thresholds:[12,30,55,80],names:['顔なじみ','気心の知れた仲間','大切な仲間','長く結ばれた絆'],cooldown:3};
 
 // 0.9：関係性の分岐、月単位の進展条件。
 CFG.version=8;
-CFG.relationship={commonRequired:2,loyal:{names:['相棒','懐刀','我が忠臣'],affection:[30,50,70],trust:[45,70,90],months:[12,36,60]},cooldown:6,afterCooldown:12,discussionCooldown:12};
+CFG.relationship={loyal:{names:['相棒','懐刀','我が忠臣'],affection:[30,50,70],trust:[45,70,90],months:[12,36,60]},cooldown:6,afterCooldown:12,discussionCooldown:12};
 
 // 0.9.3：交流比率は自動物語イベントの目標値。自由時間メニュー等は除外。
 CFG.life={relationTarget:.30,inviteCooldown:6,sceneCooldown:12,ageMilestones:[8,10,13,18,25,30,40,50,60,70,80,90]};
@@ -56,7 +55,6 @@ CFG.spiritMax=[70,85,95,110,120];
 CFG.monthlySpirit=6; CFG.restSpirit=25; CFG.specialRestSpirit=35;
 CFG.ward.lowRatio=.35; CFG.ward.warningCooldown=6; CFG.ward.raidCooldown=12;
 CFG.specialForgeLimit=3;
-CFG.relationship.commonRequired=0;
 CFG.relationship.loyal.affection=[35,50,70];
 CFG.relationship.loyal.trust=[35,65,90];
 CFG.relationship.loyal.months=[6,24,60];
@@ -87,6 +85,7 @@ CFG.ward.raidByRank=[.0015,.0025,.0035,.005,.007];
 CFG.ward.raidMinMonths=12;
 CFG.ward.raidCooldown=24;
 // 0.11.55: 二振りが成立する場合は固有交流優先。候補なしは除外・再配分。
-CFG.dailyMix={solo:30,invite:20,pair:10,unique:35,common:5};
-CFG.dailyMixWithPairs={solo:10,invite:15,pair:20,unique:50,common:5};
 CFG.lightPairShare=.80;
+
+// 0.11.57: 初回・達成後とも最低18か月の間隔を設ける。
+CFG.investigationInterval=18;

@@ -1,25 +1,11 @@
 /* 日常抽選の内容タグ。重要イベント・効果・既存IDは変更しない。 */
 window.DailyTone={target:75,
- pairIntro:['{a}と{b}が「よく使う」と書いた箱を三つ並べている。','{a}と{b}が棚を片付けている。空いた場所より箱の方が多い。','{a}と{b}が道具を整理中。予備の箱まで予備がある。'],
  invites:['mikazuki_munechika','goke_kanemitsu','himetsuru_ichimonji','ichimonji_norimune','nansen_ichimonji','samidare_gou','murakumo_gou','buzen_gou','izuminokami_kanesada','kashuu_kiyomitsu','hizen_tadahiro','tsurumaru_kuninaga','tomoegata_naginata','heshikiri_hasebe','ookanehira','imanotsurugi','shokudaikiri_mitsutada','uguisumaru'],
- events:['surprise_petals','missing_tea','surplus_harvest','bell_wind','extra_rice','mixed_slippers','lost_bookmark','sleepy_cat','too_many_flowers','sunny_blankets','tea_temperature','v101_pair_2','v101_pair_6','v101_pair_7','v1112_pair_1','v1112_pair_2','v1112_pair_5','v1112_pair_9','v1112_pair_11','v1112_pair_15','v1112_pair_16','v1112_pair_23','v1112_pair_18','v1113_pair_1','v1113_pair_2','v1113_pair_3','v1113_pair_4','v1113_pair_6','v1113_pair_7','v1113_pair_8','v1113_pair_9','v1113_pair_12','v1113_pair_15','v1113_pair_20']};
+ events:['surprise_petals','bell_wind','extra_rice','mixed_slippers','lost_bookmark','sleepy_cat','too_many_flowers','sunny_blankets','tea_temperature','v101_pair_2','v101_pair_6','v101_pair_7','v1112_pair_1','v1112_pair_2','v1112_pair_4','v1112_pair_5','v1112_pair_9','v1112_pair_11','v1112_pair_15','v1112_pair_16','v1112_pair_23','v1112_pair_18','v1113_pair_1','v1113_pair_2','v1113_pair_3','v1113_pair_4','v1113_pair_6','v1113_pair_7','v1113_pair_8','v1113_pair_9','v1113_pair_12','v1113_pair_15','v1113_pair_20']};
 // 元の話題・行動・結末を保つ、短い情景の改稿。
 {
  const intro={mikazuki_munechika:'三日月が棚から茶器をいくつも並べている。',goke_kanemitsu:'後家の野菜籠は山盛りだ。',himetsuru_ichimonji:'姫鶴が木陰の椅子を確保していた。',ichimonji_norimune:'則宗が古い帳面を開く。細かい字でびっしりだ。',nansen_ichimonji:'南泉の足元から猫の足跡が続いている。',samidare_gou:'五月雨が雨音に耳を澄ませ、濡れないよう句帳を抱えている。',murakumo_gou:'村雲が座布団を二枚抱え、静かな場所を探している。',buzen_gou:'豊前は庭の道を見るなり歩き出しかけた。',izuminokami_kanesada:'和泉守が得意げに道具を並べている。',kashuu_kiyomitsu:'加州の色見本は、似た赤だけで何枚もある。',hizen_tadahiro:'膳が積まれた台所で、肥前の腹が鳴った。',tsurumaru_kuninaga:'鶴丸が菓子箱を振った。菓子の音ではない。',tomoegata_naginata:'巴形が当番表の空欄をじっと見ている。',heshikiri_hasebe:'長谷部が三つの書類の束を持ってきた。どれも「先に」と書いてある。',ookanehira:'大包平が成果の札を並べた。自分の札がひときわ大きい。',imanotsurugi:'今剣が庭の葉を指して何度も振り返る。',shokudaikiri_mitsutada:'燭台切が献立帳を開く。候補が多すぎて頁が閉じない。',uguisumaru:'鶯丸が茶器を二つ並べた。もう座っている。'};
  for(const [id,text] of Object.entries(intro))DAILY1111.invitations[id][1]=text;
- const edits={
- v1112_pair_15:{open:['おや、湯が沸いたぞ。','もう少し待てば飲み頃だ。','ははは、待つのは得意だ。','では、茶を淹れてから待とう。']},
- v1112_pair_18:{open:['海の向こうも、こじゃんと広いがじゃ。','……おまえは遠くばっか見てんな。','ほいたら、近くから見てみるかのう。','……地図ならここから見えるだろ。'],outcomes:['二振りが地図を指し、知っている町を挙げた。','土佐の地図を日誌に写した。']},
- v1113_pair_3:{open:['おお、先客か。','おや、日向は人気だなあ。']},
- v1113_pair_12:{open:['内容が正確でなくては意味がないだろう。','……札を大きくすればいいのか。']},
- v1113_pair_15:{open:['……器はどれでも同じだろう。','青い器だと料理の色が引き立つよ。']},
- v1112_pair_4:{open:['長船の刀が二振りで炊事って、なんかいいね。','ふふ、腕の見せどころかな。','ボク、皆がお腹いっぱいになるのがいいな。','盛り付けも忘れずにね。'],outcomes:['献立を決め、後家は材料を、燭台切は器を選んだ。','二振りは夕餉の支度を始めた。']},
- v1112_pair_17:{open:['この花、名前が分からないんだ。','なら、姿をよく見ておこう。','ふふ、そうだね。','器との釣り合いも大事だよ。'],outcomes:['一枝を選んだ器に生け直した。','花の形を日誌に描いた。']},
- v1112_pair_7:{open:['雨、何か見つけたんか？','足元に小さな花がありまして。','走ってたら見逃すとこだったな。','たまには歩くのもよいものですよ。']},
- v1112_pair_8:{open:['ここ通りゃ倉まで早いぜ。','俺、そんなに急がないとだめ？','急がんで済むように考えてんだよ。','……そっか。なら、いいかも。']},
- v1112_pair_13:{open:['結論と経緯を分けたほうが読みやすいね。','主に余計な手間は取らせられん。','なら、見出しを揃えようか。','よし。次から統一する。']}
- };
- for(const [id,v] of Object.entries(edits)){const e=EVENTS.find(x=>x.id===id);Object.assign(e.groupScene,v);}
 }
 // 誘いは同じ行動・効果のまま、場面に応じた一言で締める。
 {
@@ -43,77 +29,28 @@ window.DailyTone={target:75,
  shokudaikiri_mitsutada:['美味しいのも見た目も大事だね。候補が増えちゃってさ。主、どっちがいいかな？','ありがとう。今度は器で迷わないようにしないとね。'],
  uguisumaru:['湯が沸いたぞ。座る場所ならもう決めてある。急がないならどうだ。','ああ、茶が冷める前にいただこう。']};
  DailyTone.inviteAccept={};for(const [id,[open,accept]] of Object.entries(lines)){DAILY1111.invitations[id][2]=open;DailyTone.inviteAccept[id]=accept;}
- const extra={v1113_pair_3:{open:['おお、先客か。','おや、座布団が一つしかないなあ。']},v1113_pair_12:{open:['正確に書くと、札が小さすぎるね。','……札のほうを大きくすればいいのか。']},v1112_pair_15:{open:['おや、湯が沸いたぞ。','もう少し待てば飲み頃だ。','ははは、待つのは得意だ。','茶を淹れてから待とうか。'],outcomes:['三人で茶を飲んだ。','二振りは茶を淹れてから、また座った。']},v1113_pair_15:{outcomes:['青い器を並べ直した。','料理が冷める前に運んだ。']}};
- for(const [id,v] of Object.entries(extra))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);
 }
 
 // 0.11.41: 短い日常の掛け合い。固有交流の既存効果・再発間隔を採用。
 {
- const g={id:'v1141_pair_1',group:'二振りの会話：笑い',cast:['tsurumaru_kuninaga','heshikiri_hasebe'],title:'念入りな準備',text:'長谷部が当番表を確認している。',open:['ずいぶん念入りだな。','予定外の事態にも対応できるようにしてある。','ほう。なら試してみるか？','やめろ。'],choices:['鶴丸を止める','二振りをお茶に誘う'],replies:[['おっと、まだ何もしてないぜ。','そのまま何もするな。'],['おっ、休憩の予定はあるか？','……今、書き足した。']],outcomes:['鶴丸は当番表を覗くだけにした。','当番表に休憩が一つ増えた。'],effects:[{affection:2,otherAffection:1,unity:2},{trust:2,otherTrust:2}]};
+ const g={"id":"v1141_pair_1","group":"二振りの会話：笑い","cast":["tsurumaru_kuninaga","heshikiri_hasebe"],"title":"予想外の休憩","text":"長谷部が予定表に休憩時間を書き込んでいる。鶴丸はその横で、小さな紙を折っていた。","open":["休憩まであと少しだな。","ああ。だから今は邪魔をするな。","じゃ、休憩が来たらこれを開いてくれ。","……何だ、その紙は。","開いてからのお楽しみだ。","主、これは今開けるべきでしょうか。"],"choices":["紙を開かず、休憩まで待つことを提案する。","自分も別の紙を折って渡す。","『休憩は今からにしよう』と二振りを誘う。"],"replies":[["うんうん、待つ時間も仕掛けのうちさ。","承知しました。では時刻どおりに。"],["おっと、俺まで仕掛けられるのか！","……何が入っているか、気になりますね。"],["おっ、予定の方が驚いたな！","主のご判断なら、今からでも。"]],"outcomes":["休憩時に紙を開くと、中には茶の絵と三つの湯呑みが描かれていた。","互いの紙を開く時間まで予定表に書き込まれ、鶴丸が愉快そうに笑った。","三人は茶を用意した。紙の仕掛けは、湯が沸く間の楽しみになった。"],"effects":[{"affection":2,"otherAffection":1,"unity":2},{"trust":2,"otherTrust":2},{"trust":2,"otherTrust":2}]};
  GROUP_SCENES.push(g);EVENTS.push({id:g.id,title:g.title,text:g.text,cast:g.cast,groupScene:g,cooldown:36,choices:g.choices.map((text,j)=>({text,...g.effects[j]}))});DailyTone.events.push(g.id);
- const edits={
-  v1112_pair_23:{open:['なぜ俺の分が小さい！','厚さも見たらどうだ。','……俺の方が厚いな。','では、茶を飲むとしよう。'],outcomes:['茶を注ぐ間に、菓子の大きさの話は終わった。','大包平は自分の皿を引き寄せた。']},
-  v1112_pair_9:{open:['清光、これでいいんじゃない？','待って。そっちは赤、こっちは朱でしょ。','……赤い方はどっち？','今、説明したじゃん！'],outcomes:['窓辺で見比べると、安定にも違いが分かった。','加州が色見本を一枚選んだ。']},
-  v1112_pair_11:{open:['どうだ国広、もう畳み終わったぜ！','兼さん、一番下が裏返しだよ。','最後に直すつもりだったんだ！','じゃあ、一番上もね。'],outcomes:['二振りは最後の布を畳み直した。','和泉守が布を一枚ずつ確かめ直した。']}
- };
- for(const [id,v] of Object.entries(edits)){const e=EVENTS.find(x=>x.id===id);Object.assign(e.groupScene,v);}
 }
 
 // 0.11.42: 場面・行動・効果を維持し、短い掛け合いを増やす。
 {
- const edits={
-  v1112_pair_8:{open:['ここ通りゃ倉まで早いぜ。','……さっきもそう言ってなかった？','今度は地図もあるけな！','その地図、逆さだよ。'],replies:[['おっと、こっちが上やな。','これなら迷わないね。'],['おう、今度はゆっくり行く。','うん、地図も忘れずにね。']],outcomes:['向きを直した地図を当番表に貼った。','三人で歩いて道順を確かめた。']},
-  v1112_pair_4:{open:['献立、何品にしようか？','盛り付けまで考えると迷うね。','ボク、もうお腹空いちゃった。','まず一品決めようか。']},
-  v1113_pair_3:{open:['おお、先客か。','おや、僕も今来たところだぞ。','では半分ずつか？','うはは、茶碗まで半分にはせんぞ。'],outcomes:['座布団を二枚並べた。','広間で茶を淹れた。']},
-  v1112_pair_1:{open:['おい、その紐揺らすなって……にゃ！','ん？ 風だけど。','じゃあ早く結べよ！','風に言ってみる？'],outcomes:['紐を結び、箱に収めた。','二振りは紐を結び直した。']},
-  v1112_pair_2:{open:['おや、僕の席が埋まっておる。','先にいたのはオレだぜ、御前。','うはは、半分ずつにするか？','もう一枚持ってきゃいいだろ！']},
-  v1112_pair_5:{open:['雲さん、雨の音をどう詠みますか。','俺のお腹の音なら分かるけど。','では、一句の前にお茶ですね。','……お茶だけ？'],outcomes:['句帳の隣に茶を置いた。','雨の音を三人で聞いた。']},
-  v1113_pair_1:{open:['俺の羊羹が一切れ足りん！','茶はまだ残っているぞ。','そういう問題ではない！','では、羊羹を数え直すか。'],outcomes:['羊羹を切り分け、茶を淹れ直した。','次は皿に名前を添えることにした。']},
-  v1113_pair_6:{open:['そっちから渡せば？','清光が先に来たんでしょ。','じゃ、同時に。せーの。','……二つとも受け取れるかな？'],outcomes:['二つの包みを机に並べた。','広間で二つの包みを開けた。']},
-  v1113_pair_7:{open:['おい、さっきより減ってねえか。','わしはまだ一つしか食べちょらんぜよ。','「まだ」って何だよ。','ほいたら、先に分けるかのう。'],outcomes:['残りの握り飯を二皿に分けた。','翌朝の分に名前を付けた。']}
- };
- for(const [id,v] of Object.entries(edits)){const e=EVENTS.find(x=>x.id===id);Object.assign(e.groupScene,v);if(!DailyTone.events.includes(id))DailyTone.events.push(id);}
+ if(!DailyTone.events.includes('v1112_pair_8'))DailyTone.events.push('v1112_pair_8');
 }
 
-// 0.11.43: 日常の掛け合いと選択後の結果を簡潔にする。分類・条件・効果は維持。
-{
- const edits={
- v1113_pair_9:{open:['水、そこじゃぬるくなるだろ……にゃ。','ん。猫より気にしてるじゃん。','気にしてねえ！','じゃ、日陰に置こ。'],replies:[['……これならいいだろ。','ん、猫も来たね。'],['なんでこっちに来んだよ。','南泉のそばがいいんじゃん。']],outcomes:['日陰に置いた器から猫が水を飲んだ。','猫は南泉のそばでしばらく休んだ。']},
- v1113_pair_20:{open:['おや、糸くずか。','……そいつを揺らすなよ。','ほう、気になるか？','ならねえってば……にゃ！'],replies:[['うはは、もうないぞ。','……やっと落ち着いた。'],['僕も掃除をしようか。','御前、糸は揺らすなよ。']],outcomes:['畳の糸くずを片付けた。','二振りは広間を掃除した。']},
- v1112_pair_21:{open:['いい風だねぇ。','お、あっちにも抜け道があるぜ。','風より先に着きそうだねぇ。','へへ、今日はゆっくり行くか。'],outcomes:['三人で風の通る小道を歩いた。','木陰で風の音を聞いた。']},
- v1113_pair_19:{open:['新芽、もう少し伸びるかな。','茶でも飲んで待つか。','一杯じゃ伸びないと思うよ。','なら、二杯だな。'],outcomes:['芽のそばに目印を立てた。','芽から離れた場所で茶を飲んだ。']}
- };
- for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);
-}
 
-// 0.11.44: 日常の会話4件。場面・行動・数値効果・分類は維持。
-{
- const edits={
- v1112_pair_3:{open:['冬の蓄えは大事だからね。','ん。米、何日分？','皆の分なら数えたよ。','俺のおかわりも入ってる？'],outcomes:['干し菜の保存方法を聞いた。','棚に保存方法を書いた札を貼った。']},
- v1112_pair_19:{open:['上の箱は俺が取ろう。','助かります！　でも戻す時は誰が？','……俺か。','じゃあ、下の棚にしましょうか。'],outcomes:['よく使う箱を下の棚に移した。','二振りは手の届く高さに箱を並べた。']},
- v1112_pair_24:{open:['色札で分けるの、可愛くない？','いいね。名前も書こうか。','えー、字が色より目立つじゃん。','じゃあ小さく書くね！'],outcomes:['札の色を選んだ。','玄関の棚に色と名前の札が並んだ。']},
- v1113_pair_5:{open:['……国広、五分だけ休むぞ。','うん。さっきも五分って言ってたけどね。'],outcomes:['二振りは座布団を使って休んだ。','起こさず廊下を通り過ぎた。']}
- };
- for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);
-}
 
 // 0.11.45: 日常交流の導入・返答・結末を短く。選択と効果は維持。
 {
- const edits={
- v1113_pair_10:{open:['雲さん、乾くまで待ちましょう。','うう……最後の一文字だけ残ってる。'],replies:[['頭、新しい紙をありがとうございます。','今度は窓から離れるね。'],['読めるところから写しましょう。','最後の一文字は任せて。']],outcomes:['手紙を書き直した。','読める文字から清書した。']},
- v1113_pair_13:{open:['雪の日の備えって大事だよね。','ん。毛布、俺の分も数えた？'],replies:[['ボクが数えるよ！','じゃ、俺は棚ね。'],['雪国の話ならいろいろあるよ。','……毛布、もう一枚持ってくる。']],outcomes:['毛布と備品の数を記した。','毛布を広げて雪国の話を聞いた。']},
- v1113_pair_14:{open:['おーい、雨。庭を一周したぜ！','私はまだ池の一句を考えているところです。'],replies:[['お、ここもいい眺めやな。','頭もご一緒にどうぞ。'],['よし、今度は歩幅を合わせる。','では、池の向こうまで。']],outcomes:['三人で池の景色を眺めた。','二振りはゆっくり庭を歩いた。']}
- };for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);
  DailyTone.events.push('v1113_pair_10','v1113_pair_13','v1113_pair_14');
 }
 
 // 0.11.46: 療養時の短いお見舞い。個別文がない場合は地の文。
 DailyTone.careVisit={heshikiri_hasebe:'書類は預かりました。今日はお休みください。',tsurumaru_kuninaga:'面白い話を持ってきたぜ。……おっと、小声でな。',shokudaikiri_mitsutada:'食事は用意したよ。無理せずゆっくりね。',uguisumaru:'茶はここに置いておこう。',ookanehira:'何か必要なら言え。用事は引き受けるぞ。',horikawa_kunihiro:'部屋の片付けは済ませておきましたよ。',kashuu_kiyomitsu:'今日はゆっくりしてなよ。',goke_kanemitsu:'お見舞いの果物、置いておくね。'};
-// 0.11.46: 選択と効果は維持し、場面の会話を短く。
-{const edits={v1112_pair_25:{open:['この器、直して使えそうだね。','ほう。まだ茶を飲めるか。','直してからね。','ははは、気が早かったな。']},v1112_pair_10:{open:['国広、昔の町並みだぞ。','うん、兼さん。写真の端まで見てみよう。','お、あの店は見覚えがあるな。','じゃあ拡大してみようか。']}};for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);}
 
 // 0.11.47: 日常会話の精読。選択・効果・抽選分類は維持。
-{const edits={group_tosa:{open:['ほれ、海の絵じゃ。土佐を思い出すぜよ。','……絵を見せるだけじゃ済まねえんだろ。'],outcomes:['陸奥守の海の話を聞いた。','二振りと絵を飾る場所を決めた。','二振りは絵を眺めていた。']},v1112_pair_12:{open:['これでは札を取り違えるだろうね。','……名前だけじゃ足りないか。','では、来歴も書こう。','ああ。俺の分は俺が書く。'],outcomes:['二枚の札にそれぞれの説明を加えた。','二振りは自分の札を書き上げた。']}};for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);}
 
-// 0.11.48: 固有交流の短文化。行動・効果・抽選分類は維持。
-{const edits={v1112_pair_6:{open:['雲さん、その庭が気になりますか。','うん。昔の主のことは色々言われるけど、この庭は歩いてみたいな。','庭を歩けば、句も浮かぶでしょう。','雨さん、句を考えてる間に迷子にならないでね。'],outcomes:['庭園の資料を絵図の隣に並べた。','二振りは庭園の話を続けた。']},v1112_pair_20:{open:['説明札がずいぶん長くなったね。','省くわけにはいかないからね。','もう一枚、札が要りそうだ。','……見出しから考え直そうか。'],outcomes:['説明札を読みやすく整えた。','刀帳に資料の出典を書き添えた。']}};for(const [id,v] of Object.entries(edits))Object.assign(EVENTS.find(e=>e.id===id).groupScene,v);}
