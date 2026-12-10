@@ -174,7 +174,7 @@ for(const e of EVENTS.filter(e=>["seasonalCold","managementWarning"].includes(e.
    "murakumo_gou"
   ],
   "title": "雨宿りの一句",
-  "text": "雨に降られて、五月雨と村雲が軒下へ駆け込んだ。庭の飛び石の上では雨粒が跳ねている。",
+  "text": "雨に降られて、五月雨と村雲が軒下へ駆け込んだ。飛び石から跳ねた水で二振りの靴下の先が濡れている。",
   "open": [
    "雲さん、石の上の雨をご覧ください。まるで踊っているようです。",
    "うん……でも俺の足元、さっきから水が跳ねるんだけど。",
@@ -185,7 +185,7 @@ for(const e of EVENTS.filter(e=>["seasonalCold","managementWarning"].includes(e.
   ],
   "choices": [
    "軒下で一緒に雨音を聞く",
-   "乾いた手拭いを差し出す",
+   "乾いた手拭いを一枚ずつ差し出す",
    "「濡れた靴下も一句になりそう」と冗談を言う"
   ],
   "replies": [
@@ -204,7 +204,7 @@ for(const e of EVENTS.filter(e=>["seasonalCold","managementWarning"].includes(e.
   ],
   "outcomes": [
    "軒先のしずくが途切れるまで、三人で雨の音を聞いた。",
-   "二振りは足元を拭き、今度は水が跳ねない場所へ並んだ。",
+   "二振りは手拭いで靴下の水気を取り、今度は雨の跳ねない場所へ並んだ。",
    "五月雨が考え込む横で、村雲は足を引っ込めた。"
   ],
   "effects": [

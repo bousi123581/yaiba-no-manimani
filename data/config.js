@@ -67,7 +67,7 @@ CFG.chatGain={personalMin:3,managementMin:3};
 CFG.groupBond={perChoice:75,maxPerSword:225};
 
 // 0.11.13: birth balance and fictional assignment.
-CFG.rankWeights=[18,23,23,18,18];
+CFG.rankWeights=[24,28,25,18,5];
 CFG.spiritMax=[65,80,90,105,115];
 CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", "備中国", "豊後国", "薩摩国", "備後国", "陸奥国", "筑前国", "石見国", "伯耆国", "越中国", "肥後国", "加賀国", "周防国", "豊前国", "肥前国", "越前国", "武蔵国"];
 
@@ -89,3 +89,8 @@ CFG.lightPairShare=.80;
 
 // 0.11.57: 初回・達成後とも最低18か月の間隔を設ける。
 CFG.investigationInterval=18;
+// 0.11.85: 架空の結界維持と帰還時の顕現札。
+CFG.ward.maintenanceSpirit=8; CFG.ward.maintenanceHealth=3;
+CFG.ward.attackSpirit=22; CFG.ward.attackHealth=10;
+CFG.ward.breachAfterSuccess=.10; CFG.ward.breachAfterPartial=.25; CFG.ward.breachAfterFailure=.55;
+CFG.sortieDropChance=.375;
