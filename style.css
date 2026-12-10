@@ -220,7 +220,7 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 #modal.short-game #modalBody button.choice,#modal.compact-puzzle #modalBody button.choice{background:#e4eef6;color:#193b57;border:1px solid #7494b1;width:100%;}
 #modal.short-game #modalBody button.primary,#modal.compact-puzzle #modalBody button.primary{background:#315a7c;color:#fff;border:1px solid #254563;}
 #modal #modalBody .repair-grid{max-width:none;width:100%;gap:8px;}
-#modal #modalBody .repair-tile{height:auto;min-height:60px;background:#315a7c;color:#fff;border:2px solid #254563;padding:6px;}
+#modal #modalBody .repair-tile{height:clamp(60px,12dvh,84px);min-height:0;background:#315a7c;color:#fff;border:2px solid #254563;padding:6px;}
 #modal #modalBody .repair-tile.revealed{background:#fff7df;color:#493623;border-color:#bba36b;}
 #modal #modalBody .repair-tile.matched{background:#e3f1e5;color:#25472a;border-color:#6b9b72;}
 #modal.short-game #modalBody button:disabled,#modal.compact-puzzle #modalBody button:disabled{opacity:.65;}
@@ -229,3 +229,22 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 @media(max-width:390px){#modal #modalBody .team-picker{grid-template-columns:1fr;}#modal #modalBody .repair-grid.pairs-4{grid-template-columns:repeat(4,minmax(0,1fr));}}
 #modal.selection-modal #modalBody button[data-act]{min-height:48px;padding:10px 12px;touch-action:manipulation;}
 #modal.selection-modal #modalBody button.primary{background:#315a7c;color:#fff;border:1px solid #254563;}
+
+/* 0.11.57: same tile box for face, back and matched state. */
+#modal.short-game #modalBody .repair-grid .repair-tile{box-sizing:border-box;width:100%;height:clamp(60px,12dvh,84px);min-height:0;max-height:84px;aspect-ratio:auto;padding:4px;gap:2px;overflow:hidden;transform:none;transition:background-color .15s,border-color .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#modal #modalBody .repair-tile svg{display:block;width:30px;height:30px;flex:0 0 30px;max-height:none;}
+#modal #modalBody .repair-tile small{display:block;font-size:11px;line-height:14px;height:14px;flex:0 0 14px;white-space:nowrap;}
+#modal #modalBody .repair-tile .tile-back{display:block;line-height:46px;}
+#modal #modalBody .repair-grid{grid-auto-rows:clamp(60px,12dvh,84px);align-items:stretch;}
+#modal:not(.dev-modal):not(.novel-modal)[open]{height:auto;min-height:0;top:var(--dialog-top);bottom:auto;margin:0 auto;max-height:calc(100dvh - var(--dialog-top) - var(--dialog-bottom));}
+#modal:not(.dev-modal):not(.novel-modal)[open]{top:calc(var(--dialog-top) + (100dvh - var(--dialog-top) - var(--dialog-bottom))/2);transform:translateY(-50%);}
+#modal #modalBody{flex:0 1 auto;min-height:0;overflow-y:auto;}
+#modal #modalBody .speech,#modal #modalBody .row.listitem{min-height:0;align-items:flex-start;}
+#modal.talk-modal #modalBody,#modal.short-scene #modalBody{gap:8px;padding:12px 14px;}
+#modal #modalBody .mini-prose{margin:0;}
+
+#modal.short-game #modalBody:has(.matching){scrollbar-gutter:stable;}
+.matching .match-feedback{min-height:38px;display:flex;align-items:center;margin:0;}
+
+/* 0.11.60: 日常の場所選択と短編。 */
+.daily-places{display:grid;gap:10px;margin:12px 0}.daily-places>div{border:1px solid #d9cbd5;border-radius:12px;padding:12px;background:#faf7fa}.daily-places p{margin:6px 0 10px}.daily-places button{min-height:48px}.daily-short>p{line-height:1.9;margin:12px 0}.daily-short .dialogue{margin:8px 0}
