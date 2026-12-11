@@ -3,8 +3,10 @@ window.Novel=(()=>{
  const key='yaiba-novel-reader-v61', labels=['交流','好意','恋慕','恋刀','婚姻'];
  const data=window.NOVEL_FINAL;
  const ids=Object.keys(data), j='jikkyuu_mitsutada', version=5;
- const revision=14, acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
+ const revision=Math.max(15,...Object.values(data).flat().map(sc=>sc.editorialRevision||0)), acceptsFocus=(sc,p)=>(!sc?.fixedReading||p.focus===0||p.focus===-1)&&(!(sc?.editorialAction||sc?.fixedReading)||(p?.editorialRevision||0)>=(sc.editorialRevision||1));
 
+ // Historical display titles remain readable in v1 reading-record backups.
+ const legacyTitles={"ookanehira:0009":["異なる展示"],"yamanbagiri_chougi:0026":["古い評価表"],"izuminokami_kanesada:0002":["磨き布の色"],"izuminokami_kanesada:0026":["古い磨き跡"],"sasanuki:0026":["港の地図の記憶"]};
  let sessionRecords={};function read(){try{let o=JSON.parse(localStorage.getItem(key)||'{}');return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:{}),...sessionRecords}}catch{return {...sessionRecords}}}
  function progress(id,life){const p=(life===undefined?read():life?.readingRecords||{})[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
  if(p&&p.modalVersion!==version){chapter=0;completed=[];}
@@ -15,7 +17,7 @@ window.Novel=(()=>{
  function outcome(sc,focus){return sc.outcomes[focus];}
  function exportRecords(){const raw=read();return {version:1,characters:Object.fromEntries(ids.filter(id=>Object.hasOwn(raw,id)).map(id=>{const p=progress(id);return [id,{chapter:data[id][p.chapter].title,focus:p.focus,editorialRevision:revision,completed:p.completed.map(i=>data[id][i].title)}]}))};}
  function importRecords(records){if(records?.version!==1||!records.characters||typeof records.characters!=='object'||Array.isArray(records.characters))return 0;
-  let count=0;for(const id of ids){const r=records.characters[id];if(!r||typeof r!=='object'||!Array.isArray(r.completed))continue;const p=progress(id), lookup=new Map(data[id].map((sc,i)=>[sc.title,i]));const imported=r.completed.filter(t=>typeof t==='string'&&lookup.has(t)).map(t=>lookup.get(t));p.completed=[...new Set([...p.completed,...imported])].sort((a,b)=>a-b);if(lookup.has(r.chapter)){p.chapter=lookup.get(r.chapter);p.focus=[-1,0,1,2].includes(r.focus)&&acceptsFocus(data[id][p.chapter],r)?r.focus:-1;}store(id,p);count++;}return count;
+  let count=0;for(const id of ids){const r=records.characters[id];if(!r||typeof r!=='object'||!Array.isArray(r.completed))continue;const p=progress(id), lookup=new Map(data[id].map((sc,i)=>[sc.title,i]));data[id].forEach((sc,i)=>{for(const title of legacyTitles[sc.id]||[])if(!lookup.has(title))lookup.set(title,i);});const imported=r.completed.filter(t=>typeof t==='string'&&lookup.has(t)).map(t=>lookup.get(t));p.completed=[...new Set([...p.completed,...imported])].sort((a,b)=>a-b);if(lookup.has(r.chapter)){p.chapter=lookup.get(r.chapter);p.focus=[-1,0,1,2].includes(r.focus)&&acceptsFocus(data[id][p.chapter],r)?r.focus:-1;}store(id,p);count++;}return count;
  }
  // Calendar-based reading reminder. No sword affinity, ownership, or relationship data
  // is read or changed. Book selection follows only the independent reader's history.
