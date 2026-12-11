@@ -1,1 +1,13 @@
-window.REVIEW_BATCH={"version": "第103作業版 会話校正（途中）", "ids": [], "loyal": [], "events": ["shared85_kitchen", "shared85_veranda", "shared85_hall"], "notes": "山姥切国広・蜂須賀虎徹・堀川国広・和泉守兼定・大和守安定の忠臣成立後25話を個別化。共通3題材の12配役を部分再照合、全63配役の構造検査。", "outingSlots": [], "chatCount": 0, "loyalAfterSlots": [["yamanbagiri_kunihiro", 6], ["yamanbagiri_kunihiro", 7], ["yamanbagiri_kunihiro", 8], ["yamanbagiri_kunihiro", 9], ["yamanbagiri_kunihiro", 10], ["hachisuka_kotetsu", 6], ["hachisuka_kotetsu", 7], ["hachisuka_kotetsu", 8], ["hachisuka_kotetsu", 9], ["hachisuka_kotetsu", 10], ["horikawa_kunihiro", 6], ["horikawa_kunihiro", 7], ["horikawa_kunihiro", 8], ["horikawa_kunihiro", 9], ["horikawa_kunihiro", 10], ["izuminokami_kanesada", 6], ["izuminokami_kanesada", 7], ["izuminokami_kanesada", 8], ["izuminokami_kanesada", 9], ["izuminokami_kanesada", 10], ["yamatonokami_yasusada", 6], ["yamatonokami_yasusada", 7], ["yamatonokami_yasusada", 8], ["yamatonokami_yasusada", 9], ["yamatonokami_yasusada", 10]]};
+window.REVIEW_BATCH={
+ "version": "第49作業版・横断点検／初期刀残り2振り（未完了）",
+ "ids": [],
+ "loyal": [
+  "yamanbagiri_kunihiro",
+  "hachisuka_kotetsu"
+ ],
+ "events": [],
+ "notes": "山姥切国広・蜂須賀虎徹の忠臣本編・成立後・成立台詞と日常を点検。基礎ZIP未添付。",
+ "outingSlots": [],
+ "chatCount": 0,
+ "loyalAfterSlots": []
+};
