@@ -286,3 +286,30 @@ dialog#modal.short-game{max-height:calc(100vh - var(--dialog-top) - var(--dialog
 .title-update-log .update-notes{margin-top:10px;padding-top:10px;color:var(--ink)}
 @media(max-width:360px){.title-home{gap:14px;margin:8px auto}.title-intro{gap:5px;padding:6px 4px}.title-tools{gap:4px;padding:8px}.title-tools .title-tile{font-size:11px;min-height:66px}.title-main-actions{padding:0 2px}}
 @media(max-height:680px) and (min-width:361px){.title-home{gap:14px;margin:8px auto}.title-intro{padding:4px 8px;gap:5px}.title-tools .title-tile{min-height:64px}}
+
+/* 0.11.88 work: transmission overlays must retain their dedicated palette on touch/hover/focus. */
+dialog.transmission-dialog button.transmission-overlay,
+dialog.transmission-dialog button.transmission-overlay:hover:not(:disabled),
+dialog.transmission-dialog button.transmission-overlay:focus-visible,
+dialog.transmission-dialog button.transmission-overlay:active{background:#172b40;color:#d7eaf9;border:0;box-shadow:none;transition:none;}
+dialog.raid-transmission button.raid-overlay,
+dialog.raid-transmission button.raid-overlay:hover:not(:disabled),
+dialog.raid-transmission button.raid-overlay:focus-visible,
+dialog.raid-transmission button.raid-overlay:active{background:radial-gradient(ellipse at center,#65404b,#231a29);color:#f8e7dc;animation:none;border:0;box-shadow:none;transition:none;}
+dialog.raid-transmission button.raid-overlay :is(strong,span){color:inherit;}
+dialog.raid-transmission button.raid-overlay small{color:#f4dcd5;}
+dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px solid #f4dcd5;outline-offset:-8px;}
+
+/* 開発モードだけの表示整理 */
+.dev-modal .dev-home-info{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper)}
+.dev-modal .dev-home-info summary{cursor:pointer;font-weight:600;padding:5px 0}
+.dev-modal .dev-home .dev-entry{min-height:64px}
+.dev-modal .dev-test-grid button{min-height:44px}
+@media(min-width:600px){.dev-modal .dev-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 関係深化の人物一覧：狭幅の可読性とフォーカス表示 */
+.dev-modal .dev-relationship-list .dev-field{padding:12px;border-radius:12px}
+.dev-modal .dev-relationship-list .dev-nav{margin-top:8px;gap:8px}
+.dev-modal .dev-relationship-list .dev-nav button{min-height:44px;line-height:1.45;overflow-wrap:anywhere}
+.dev-modal .dev-relationship-list button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:680px){.dev-modal .dev-relationship-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}}
