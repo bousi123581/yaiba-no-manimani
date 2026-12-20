@@ -64,12 +64,12 @@ window.CHILD_HISTORY_TOPICS=[
  ['ichimonji_norimune','一文字の来歴','古い記録と伝承'],
  ['nansen_ichimonji','猫にまつわる昔話','一文字の工芸文化'],
  ['yamanbagiri_chougi','長船の工芸文化','本歌と写しの考え方'],
- ['samidare_gou','五月雨を詠んだ和歌','江の来歴'],
- ['murakumo_gou','村雲を描いた古い絵','江の工芸文化'],
- ['buzen_gou','豊前の地名と歴史','江の来歴'],
+ [null,"",""],
+ [null,"",""],
+ [null,"",""],
  ['yamatonokami_yasusada','沖田総司と新選組','幕末の京都の記録'],
- ['izuminokami_kanesada','土方歳三の手紙','幕末の新選組の歴史'],
- ['horikawa_kunihiro','土方歳三と仲間たち','堀川の工芸文化']
+ [null,"",""],
+ [null,"",""]
 ];
 // 旧版の歴史題材を、年齢別の内容に沿って一つのグループに移行する。
 window.LEGACY_HISTORY_BOND_GROUPS=[['shinsengumi','shinsengumi'],['literature','literature'],['tosa','tosa'],['horikawa','craftLegend'],['regionalCraft','regionalCraft'],['tea','tea'],['tosa','tosa'],['regionalCraft','regionalCraft'],['heian','heian'],['date','date'],['craftLegend','craftLegend'],['oda','oda'],['kobizen','kobizen'],['heian','heian'],['oda','oda'],['date','osafune'],['kobizen','craftLegend'],['heian','heian'],['uesugi','osafune'],['uesugi','ichimonji'],['ichimonji','craftLegend'],['ichimonji','ichimonji'],['osafune','craftLegend'],['literature','go'],['plants','go'],['go','go'],['shinsengumi','shinsengumi'],['shinsengumi','shinsengumi'],['shinsengumi','horikawa']];
@@ -92,9 +92,9 @@ window.HISTORY_BOND_GROUPS={
  ichimonji:{name:'一文字',tags:['刀派：一文字']},
  kobizen:{name:'古備前',tags:['刀派：古備前']},
  go:{name:'江',tags:['刀派：江']},
- literature:{name:'細川・文芸文化',tags:['ゆかり：細川'],members:['samidare_gou','mikazuki_munechika','imanotsurugi']},
+ literature:{name:'細川・文芸文化',tags:['ゆかり：細川'],members:['mikazuki_munechika','imanotsurugi']},
  tea:{name:'茶の湯・暮らしの文化',members:['jikkyuu_mitsutada','uguisumaru','kasen_kanesada','shokudaikiri_mitsutada']},
- plants:{name:'植物と季節の文化',members:['jikkyuu_mitsutada','samidare_gou','murakumo_gou','tsurumaru_kuninaga']}
+ plants:{name:'植物と季節の文化',members:['jikkyuu_mitsutada','tsurumaru_kuninaga']}
 };
 // 各年代の題材は5つ。見送りを含めて6択。就任前のみ発生する点は従来通り。
 for(const [age,id,title,lead,topics] of [

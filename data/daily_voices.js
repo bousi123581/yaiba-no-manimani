@@ -244,20 +244,18 @@ window.EDITORIAL_DAILY1114={
 // Context first. Polite speakers use a separate, individually written wording set.
 window.editorialDailyVoice=function(id,title,close){
  const row=EDITORIAL_DAILY1114[title];if(!row)return null;
- const polite=['heshikiri_hasebe','samidare_gou','horikawa_kunihiro','souza_samonji','imanotsurugi'].includes(id);
+ const polite=['heshikiri_hasebe','souza_samonji','imanotsurugi'].includes(id);
  const custom={
-  'samidare_gou:茶葉の棚':['頭、茶葉ごとに香りが違いますね。','いつもの香りに戻るのもよいものです。','では、こちらの香りも試しましょう。'],
   'hizen_tadahiro:夕餉の前':['……腹減ったな。まだ支度が残ってんのか。','台所で聞いてくる。手が足りねえなら貸すぞ。','膳を出しときゃ、すぐ食えるな。'],
   'uguisumaru:茶葉の棚':['さて、どの茶にするか。香りもそれぞれだな。','うむ。いつもの茶も飽きぬものだ。','たまには違う茶も悪くない。'],
   'nansen_ichimonji:小さな音':['あ？　庭で鳥が鳴いてんな……にゃ。','あの枝か。……追っかけねえよ。','そうだな。静かにしてりゃ逃げねえだろ。'],
   'ookurikara:道具箱':['……棚の奥に箱があった。','使えるものだけ残すぞ。','ここなら邪魔にならない。'],
   'shokudaikiri_mitsutada:夕餉の前':['いい匂いだね。盛り付けも格好よくしたいな。','台所の手が足りるか聞いてみよう。','じゃあ、膳を並べておこうか。'],
-  'buzen_gou:帰りの空':['お、日が傾いてきたな。どの道で帰るん？','おう、あっちの道も気になっちょった。','そうやな。暗くなる前に戻ろうぜ。'],
   'kasen_kanesada:花屋の前':['花の姿も器との取り合わせで変わるものだね。','本丸の花瓶に似合うものを選ぼうか。','庭に向く花かどうか、聞いてみよう。']
  };
  const v=(custom[id+':'+title]||row[polite?1:0]).slice();
  // Familiarity affects the address, not the subject of the conversation.
- if(close&&id==='samidare_gou'&&!v[0].startsWith('頭'))v[0]='頭、'+v[0];
- if(close&&id==='horikawa_kunihiro')v[0]='主さん、'+v[0];
+ 
+ 
  return v;
 };
