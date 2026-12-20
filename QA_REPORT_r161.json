@@ -1,0 +1,190 @@
+{
+  "revision": 154,
+  "scope": "Node.js VM・現役登録、原稿、イベント、旧セーブ移行、日常抽選・効果・保存の回帰。ブラウザ実機未実施。",
+  "quality": {
+    "counts": {
+      "characters": 24,
+      "stories": 184,
+      "branches": 552,
+      "loyal": 72,
+      "events": 115,
+      "commonEnd": 0,
+      "loyalAfter": 72
+    },
+    "errors": [],
+    "warnings": [
+      {
+        "id": "hizen_tadahiro:0027",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "jikkyuu_mitsutada:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0002",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0009",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0010",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0018",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0025",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookurikara:0026",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "heshikiri_hasebe:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "heshikiri_hasebe:0009",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "heshikiri_hasebe:0010",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "heshikiri_hasebe:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "heshikiri_hasebe:0018",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "tsurumaru_kuninaga:0009",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "tomoegata_naginata:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookanehira:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookanehira:0018",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookanehira:0025",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "ookanehira:0026",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0002",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0009",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0010",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0018",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0025",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "shokudaikiri_mitsutada:0026",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "uguisumaru:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "uguisumaru:0002",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "uguisumaru:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "uguisumaru:0025",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "uguisumaru:0026",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0001",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0002",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0009",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0010",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0017",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0018",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0025",
+        "msg": "性別表記を要確認"
+      },
+      {
+        "id": "mikazuki_munechika:0026",
+        "msg": "性別表記を要確認"
+      }
+    ]
+  },
+  "tests": {
+    "migration": 8,
+    "selection": 1050,
+    "otherCandidateContexts": 6600,
+    "oldImport": 23,
+    "numeric": 24,
+    "save": 8
+  }
+}
