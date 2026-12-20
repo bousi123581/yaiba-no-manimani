@@ -15,7 +15,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "庭先の時間",
  "storyBias": 3,
- "icon": "tbc_sord.png",
+ "icon": "himetsuru_ichimonji.png",
  "expectedIcon": "himetsuru_ichimonji.png",
  "initial": false,
  "enabled": true,

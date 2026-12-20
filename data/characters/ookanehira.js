@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "おおかねひら",
  "type": "太刀",
  "school": "古備前",
- "icon": "tbc_sord.png",
+ "icon": "ookanehira.png",
  "expectedIcon": "ookanehira.png",
  "initial": false,
  "official": 53,

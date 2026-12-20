@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "いまのつるぎ",
  "type": "短刀",
  "school": "三条",
- "icon": "tbc_sord.png",
+ "icon": "imanotsurugi.png",
  "expectedIcon": "imanotsurugi.png",
  "initial": false,
  "official": 11,

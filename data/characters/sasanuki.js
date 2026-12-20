@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "ささぬき",
  "type": "太刀",
  "school": "波平",
- "icon": "tbc_sord.png",
+ "icon": "sasanuki.png",
  "official": 212,
  "firstPerson": "オレ",
  "masterAddress": "主（仮）",

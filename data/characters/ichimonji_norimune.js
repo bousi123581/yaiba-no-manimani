@@ -15,7 +15,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "昔と今の記録",
  "storyBias": 6,
- "icon": "tbc_sord.png",
+ "icon": "ichimonji_norimune.png",
  "expectedIcon": "ichimonji_norimune.png",
  "initial": false,
  "enabled": true,

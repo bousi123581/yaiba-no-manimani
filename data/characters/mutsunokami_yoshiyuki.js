@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "むつのかみよしゆき",
  "type": "打刀",
  "school": "",
- "icon": "tbc_sord.png",
+ "icon": "mutsunokami.png",
  "initial": true,
  "official": 93,
  "firstPerson": "わし",

@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "おおくりから",
  "type": "打刀",
  "school": "広光",
- "icon": "tbc_sord.png",
+ "icon": "ookurikara.png",
  "official": 116,
  "firstPerson": "俺",
  "masterAddress": "あんた",

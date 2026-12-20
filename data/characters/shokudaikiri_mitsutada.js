@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "しょくだいきりみつただ",
  "type": "太刀",
  "school": "長船",
- "icon": "tbc_sord.png",
+ "icon": "shokudaikiri_mitsutada.png",
  "expectedIcon": "shokudaikiri_mitsutada.png",
  "initial": false,
  "official": 73,

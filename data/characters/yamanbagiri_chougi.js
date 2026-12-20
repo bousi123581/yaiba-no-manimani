@@ -15,7 +15,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "記録と成果",
  "storyBias": 2,
- "icon": "tbc_sord.png",
+ "icon": "yamanbagiri_chougi.png",
  "expectedIcon": "yamanbagiri_chougi.png",
  "initial": false,
  "enabled": true,

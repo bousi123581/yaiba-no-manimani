@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "つるまるくになが",
  "type": "太刀",
  "school": "五条",
- "icon": "tbc_sord.png",
+ "icon": "tsurumaru.png",
  "official": 130,
  "firstPerson": "俺",
  "masterAddress": "きみ",

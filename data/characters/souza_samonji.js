@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "そうざさもんじ",
  "type": "打刀",
  "school": "左文字",
- "icon": "tbc_sord.png",
+ "icon": "souza_samonji.png",
  "expectedIcon": "souza_samonji.png",
  "initial": false,
  "official": 81,

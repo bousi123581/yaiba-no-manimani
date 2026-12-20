@@ -5,7 +5,7 @@ registerCharacter({
  "reading": "ともえがたなぎなた",
  "type": "薙刀",
  "school": "",
- "icon": "tbc_sord.png",
+ "icon": "tomoe.png",
  "official": 140,
  "firstPerson": "俺",
  "masterAddress": "主",

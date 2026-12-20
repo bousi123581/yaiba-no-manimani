@@ -15,7 +15,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "暮らしの支度",
  "storyBias": 0,
- "icon": "tbc_sord.png",
+ "icon": "goke_kanemitsu.png",
  "expectedIcon": "goke_kanemitsu.png",
  "initial": false,
  "enabled": true,
