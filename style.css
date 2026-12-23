@@ -313,3 +313,8 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 .dev-modal .dev-relationship-list .dev-nav button{min-height:44px;line-height:1.45;overflow-wrap:anywhere}
 .dev-modal .dev-relationship-list button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(min-width:680px){.dev-modal .dev-relationship-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}}
+
+.washi-face .field-text,.washi-result p{white-space:pre-line;line-height:1.75;text-align:left}
+.resolved-items{text-align:left;border-top:1px solid #9f907a66;padding:6px 0}
+.resolved-items h4{margin:4px 0;font-size:14px;color:inherit}
+.resolved-items p{margin:4px 0;line-height:1.65}
