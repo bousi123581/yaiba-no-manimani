@@ -91,7 +91,7 @@ window.HISTORY_BOND_GROUPS={
  osafune:{name:'長船',tags:['刀派：長船']},
  ichimonji:{name:'一文字',tags:['刀派：一文字']},
  kobizen:{name:'古備前',tags:['刀派：古備前']},
- go:{name:'江',tags:['刀派：江']},
+
  literature:{name:'細川・文芸文化',tags:['ゆかり：細川'],members:['mikazuki_munechika','imanotsurugi']},
  tea:{name:'茶の湯・暮らしの文化',members:['jikkyuu_mitsutada','uguisumaru','kasen_kanesada','shokudaikiri_mitsutada']},
  plants:{name:'植物と季節の文化',members:['jikkyuu_mitsutada','tsurumaru_kuninaga']}
@@ -114,13 +114,13 @@ for(const [age,id,title,lead,topics] of [
   ['osafune','備前長船の工芸文化','備前長船の工芸を自由研究にする'],
   ['ichimonji','一文字の工芸と来歴','一文字の工芸を自由研究にする'],
   ['kobizen','古備前の文化財','古備前の文化を自由研究にする'],
-  ['horikawa','堀川の工芸と作品の写し','作品の写しと伝承を自由研究にする'],
-  ['kanesada','兼定と戦国・幕末の工芸','兼定の工芸文化を自由研究にする']]],
+  ['craftLegend','名刀とその写し','名刀と写しの違いを自由研究にする'],
+  ['literature','細川家に伝わる和歌','細川家と和歌を自由研究にする']]],
  [17,'history17','記憶をたどる','自分の関心を深めるため、昔の人々と文化の記録を読み返した。',[
   ['literature','和歌や昔の文学','和歌や昔の文学の記録を読み返す'],
   ['tea','茶の湯と暮らしの文化','茶の湯の記録を読み返す'],
   ['craftLegend','古い工芸品の記録と伝承','工芸品の記録と伝承を読み返す'],
-  ['go','江の来歴と工芸文化','江の工芸文化の記録を読み返す'],
+  ['uesugi','上杉家に伝わる刀','上杉家に伝わる刀の記録を読み返す'],
   ['plants','植物や季節を描く文化','植物や季節の文化の記録を読み返す']]]
 ]){
  const options=topics.map(([group,subject,text])=>({text,group,memory:`${age}歳：${subject}に関心を持った`,groupBonds:{[group]:CFG.groupBond.perChoice},effects:{}}));
