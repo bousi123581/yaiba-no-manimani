@@ -318,3 +318,26 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 .resolved-items{text-align:left;border-top:1px solid #9f907a66;padding:6px 0}
 .resolved-items h4{margin:4px 0;font-size:14px;color:inherit}
 .resolved-items p{margin:4px 0;line-height:1.65}
+.field-text{white-space:pre-line;overflow-wrap:anywhere}
+.dev-modal .dev-filter-item[hidden]{display:none!important}
+.dev-modal .section-switch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.dev-modal .section-switch button{flex:none;padding:.5rem .8rem;border-radius:2rem}
+.dev-modal .quick-test button{background:var(--soft);color:var(--accent);border:1px solid var(--edge)}
+.dev-modal .dev-home .dev-entry{border-inline-start:3px solid var(--accent);padding:12px 14px}
+.dev-modal .dev-home-info{margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:12px}
+.dev-modal .dev-home-info summary{cursor:pointer;font-weight:600}
+.dev-modal .dev-home-info[open] summary{margin-bottom:12px}
+.dev-modal .dev-list .dev-entry{width:100%}
+.dev-modal #devSearch{box-sizing:border-box;width:100%;padding:10px 12px;margin-bottom:8px}
+.last-scene{position:relative;isolation:isolate;overflow:hidden;border-radius:12px}
+.last-body{padding:8px;line-height:1.8}
+.last-body button{display:block;margin:8px 0;width:100%}
+.last-cut{position:absolute;inset:0;z-index:2;background:#161321;overflow:hidden;animation:cutout .8s ease forwards}
+.last-cut:before{content:'';position:absolute;left:-30%;top:50%;height:4px;width:160%;background:white;box-shadow:0 0 13px 3px #dbcfff;transform:rotate(-25deg);animation:drawcut .42s ease-out both}
+.last-cut+.last-body{animation:aftercut .85s linear both}
+@keyframes drawcut{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes cutout{0%,58%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes aftercut{0%,60%{visibility:hidden;opacity:0}100%{visibility:visible;opacity:1}}
+@media(prefers-reduced-motion:reduce){.last-cut{display:none}.last-cut+.last-body{animation:none}}
+
+.dev-modal #devGroup{width:100%;margin:8px 0;padding:10px;border-radius:9px;color:var(--ink);background:var(--soft);border:1px solid var(--edge)}
