@@ -326,7 +326,7 @@ window.NOVEL_FINAL["hizen_tadahiro"]=[
     "chapter": "婚姻",
     "kind": "milestone",
     "memory": "帰ったら最初に",
-    "intro": "遠征から帰った肥前は報告を済ませ、審神者に改めて迎えられた。夕餉の後、彼は審神者を廊下へ誘った。",
+    "intro": "遠征から帰った肥前は報告を済ませ、審神者に改めて迎えられた。夕餉の後、肥前は審神者を廊下へ誘った。",
     "dialogue": [
       [
         "k",
