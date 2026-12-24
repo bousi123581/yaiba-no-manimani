@@ -29,6 +29,8 @@ function achievementCatalog(){let a=[
  for(const id of window.Novel?.ids||[]){const name=Game.get(id).name;a.push(['reading:'+id,name+'・全編読了',name+'の全収録章を読了した。',()=>false]);}
  if(window.Novel?.ids.length)a.push(['reading:all','すべての物語を巡って',`全${Novel.ids.length}振りの物語を読了した。`,()=>false]);
  for(const id of window.Novel?.ids||[]){if(Save.achievements()['read:'+id])a.push(['read:'+id,Game.get(id).name+'・旧版読了','旧版（0.10.10）の全編を読了した記録。',()=>false]);}
+ a.push(['end:veil','神隠し','人の世を離れ、恋刀と境を越えた。',s=>s.ending?.key==='kamikakushi']);
+ for(const id of Object.keys(VEIL))a.push(['end:veil:'+id,Game.get(id).name+'と境の向こうへ',VEIL[id].last,s=>s.ending?.key==='kamikakushi'&&s.ending.partner===id]);
  for(let [key,e] of Object.entries(ENDINGS))a.push(['end:'+key,e.title,e.reason+'の人生を記録した。',s=>s.ending?.key===key]);return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
 Save.achievements=function(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-achievements')||'{}')||{}}catch{return {}}};
 Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];for(let a of achievementCatalog())if(!got[a.id]&&a.test(s)){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a);}try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};
