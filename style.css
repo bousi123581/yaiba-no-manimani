@@ -368,3 +368,65 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 .night-effect{padding:10px;border-radius:8px;background:var(--soft);color:var(--accent);text-align:center;font-size:.88em}
 #modal:has(.night-scene):not(.dev-modal)[open]{width:min(91vw,31rem);max-height:78vh;max-height:78dvh}
 #modal .night-scene .dev-detail-body{padding:8px}
+
+#modal.spirit-night[open]{
+ --accent:#f3d7a3;--soft:#29344d;--edge:#796f68;--ink:#f7f1e8;
+ width:min(91vw,31rem);max-height:78vh;max-height:78dvh;color:#f7f1e8;
+ background:radial-gradient(ellipse at 95% -15%,#3b486b,transparent 55%),linear-gradient(155deg,#171e37,#101326 68%,#251d36);
+ border:1px solid #b39974;box-shadow:0 20px 68px #05061499,inset 0 0 0 4px #111629,inset 0 0 0 5px #dcc29b33;color-scheme:dark
+}
+#modal.spirit-night::backdrop{background:#040719bb}
+#modal.spirit-night .modal-head{background:transparent;border-bottom:1px solid #ddc29f4d}
+#modal.spirit-night #modalTitle{color:#ffe5b3;letter-spacing:.08em}
+#modal.spirit-night #modalTitle:before{content:"☾";margin-right:.45em}
+#modal.spirit-night #modalBody,#modal.spirit-night .night-scene,#modal.spirit-night .night-scene p{background:none;color:#f7f1e8}
+#modal.spirit-night button{color:#fff0cf;border:1px solid #ac9979;background:#242d48;white-space:normal;line-height:1.65}
+#modal.spirit-night button.choice{text-align:left;padding:.75em 1em;font-family:var(--serif)}
+#modal.spirit-night button.choice:before{content:"✧　";color:#ebc78c}
+#modal.spirit-night button:is(:hover,:focus-visible){background:#384767;outline:1px solid #ffe3b5;outline-offset:1px}
+#modal.spirit-night .night-scene header,#modal.spirit-night :is(.night-break,.night-choice,.night-effect){color:#f8dba5}
+#modal.spirit-night .night-reply{scroll-margin-top:1em;border-top:1px solid #ac997988}
+#modal.spirit-night .night-arrival{
+ position:relative;isolation:isolate;width:100%;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:12px;
+ min-height:min(49dvh,25rem);padding:24px 12px;overflow:hidden;border:0;border-radius:5px;font-family:var(--serif);text-align:center;
+ background:radial-gradient(ellipse at 50% 33%,#64799a80,transparent 58%),radial-gradient(1px 1px at 20% 25%,#f9dfac,transparent 100%) 0 0/73px 91px,radial-gradient(1px 1px at 70% 50%,#cce0ff,transparent 100%) 0 0/101px 79px,#10162c;
+ animation:veilIn .56s ease-out both
+}
+#modal.spirit-night .night-orbit{position:relative;display:block}
+#modal.spirit-night .night-face{display:block;width:clamp(92px,18vh,148px);height:clamp(92px,18vh,148px);object-fit:contain;border-radius:50%;background:radial-gradient(circle at 40% 46%,#fffbea,#d2c7b6);border:1px solid #ffe4ac;box-shadow:0 0 0 5px #1a243b,0 0 0 6px #dabc89,0 0 46px #ccdfff77}
+.night-orbit:after{content:"✦";position:absolute;top:0;right:0;font-size:1.7em;color:#fff1bc;text-shadow:0 0 9px #ffd999}
+#modal.spirit-night .night-arrival strong{font-weight:500;letter-spacing:.2em;margin-top:6px}
+#modal.spirit-night .night-call{font-size:clamp(17px,4.6vw,22px);color:#fff9f0;line-height:1.85;text-wrap:balance;animation:voiceIn .55s .21s ease-out both}
+#modal.spirit-night .night-arrival small{font-size:13px;color:#d7def2;letter-spacing:.12em}
+@keyframes veilIn{from{clip-path:inset(48% 0);opacity:.3}to{clip-path:inset(0);opacity:1}}
+@keyframes voiceIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#modal.spirit-night :is(.night-arrival,.night-call){animation:none}}
+
+#modal .heir-intro{position:relative;display:flex;isolation:isolate;overflow:hidden;align-items:center;justify-content:center;flex-direction:column;gap:1rem;min-height:min(24rem,58dvh);width:100%;padding:24px 10px;color:#ffedc8;background:radial-gradient(ellipse at 50% 40%,#694852,#2d273c 65%,#161927);border:1px solid #b99a6d;font-family:var(--serif)}
+#modal .heir-intro strong{font-size:1.35rem;font-weight:500;letter-spacing:.19em}
+#modal .heir-intro small{font-size:.9rem;line-height:1.85}
+#modal .heir-face{width:clamp(96px,22vh,184px);height:clamp(96px,22vh,184px);object-fit:contain;border-radius:50%;background:#fff3de;border:2px solid #e0bf87;box-shadow:0 0 34px #efb4a455}
+.heir-petals i{position:absolute;top:-14px;width:10px;height:15px;background:#ffdbde;border-radius:80% 0 80% 15%;left:14%;opacity:.75}
+.heir-petals i:nth-child(2){left:78%;animation-delay:.3s}.heir-petals i:nth-child(3){left:5%;animation-delay:1s}.heir-petals i:nth-child(4){left:88%;animation-delay:1.6s}
+.arrival-answer{border-top:1px solid var(--edge);padding-top:1rem;line-height:1.85}
+@media(prefers-reduced-motion:no-preference){.heir-petals i{animation-name:driftPetal;animation-duration:4s;animation-timing-function:linear}.heir-intro :is(img,strong){animation:appearHeir 1s ease-out both}}
+@keyframes driftPetal{50%{transform:translate(22px,180px) rotate(190deg)}100%{transform:translate(-16px,410px) rotate(370deg);opacity:0}}
+@keyframes appearHeir{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+#modal.veil-modal[open],.veil-end{--ink:#f5f1e4;--soft:#223645;--accent:#f6daa0;--edge:#88775e;background:radial-gradient(ellipse at 50% 0%,#254454,transparent 65%),linear-gradient(155deg,#0f2433,#141426);color:#f5f1e4;border:1px solid #b39766}
+#modal.veil-modal[open]{width:min(92vw,32rem);max-height:82dvh}
+#modal.veil-modal::backdrop{background:#060b14e8}
+#modal.veil-modal :is(.modal-head,#modalTitle,#modalBody,.speech,.bubble,.name,.player-reply){background:none;color:#f6ead2}
+#modal.veil-modal button{background:#223444;color:#fff0d3;border:1px solid #ac986f;white-space:normal;line-height:1.75}
+#modal.veil-modal button:is(:hover,:focus-visible){outline:2px solid #e7c98e}
+#modal.veil-modal .veil-cut{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:1em;min-height:min(54dvh,25rem);padding:1.5rem 1rem;width:100%;background:radial-gradient(ellipse at center,#6aa3b44d,transparent 70%),radial-gradient(1.6px 1.6px at 14% 26%,#ffe3a3,transparent) 0 0/71px 99px,radial-gradient(1px 1px at 70% 70%,white,transparent) 0 0/55px 44px,#0c1c2c;font:1.14rem/1.85 var(--serif);text-wrap:balance}
+#modal.veil-modal .veil-face{width:clamp(92px,19vh,155px);height:clamp(92px,19vh,155px);object-fit:contain;border-radius:50%;background:#eef6f5;border:1px solid #fceac0;box-shadow:0 0 40px #7bd3ff85}
+.veil-prose,.veil-end{line-height:1.95;font-family:var(--serif);overflow-wrap:anywhere}
+.veil-boundary{padding:.75em;border-block:1px solid #cfb57f77;color:#fbe2b4}
+.veil-end{padding:clamp(1.2rem,5vw,3rem);border-radius:12px}
+.veil-end :is(h2,h3,small,dt){color:#f4d39a}.veil-end h2{font-weight:500;letter-spacing:.42em;font-size:2rem}
+.veil-end dl div{display:flex;justify-content:space-between;border-bottom:1px solid #fff2;gap:1em;padding:.35em 0}.veil-end dd{margin:0;text-align:right}
+.ach-summary progress{width:100%;accent-color:var(--accent);display:block;margin:.7em 0}
+.ach-group{margin:.6rem 0;border-bottom:1px solid var(--edge)}.ach-group summary{cursor:pointer;font-weight:600;padding:.8em .3em}.ach-group .achievement-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));padding:.5em 0}
+@media(prefers-reduced-motion:no-preference){.veil-cut{animation:veilStars 12s linear infinite}.veil-cut :is(strong,img){animation:appearHeir 1.4s ease both}}
+@keyframes veilStars{to{background-position:0 0,0 -99px,0 -44px,0 0}}
