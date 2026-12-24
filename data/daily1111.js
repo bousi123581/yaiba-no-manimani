@@ -2709,13 +2709,30 @@ window.DailyTone={
   "yamanbagiri_kunihiro": "……ああ。これなら探しやすいな。"
  },
  "careVisit": {
-  "heshikiri_hasebe": "書類は預かりました。今日はお休みください。",
-  "tsurumaru_kuninaga": "面白い話を持ってきたぜ。……おっと、小声でな。",
-  "shokudaikiri_mitsutada": "食事は用意したよ。無理せずゆっくりね。",
-  "uguisumaru": "茶はここに置いておこう。",
-  "ookanehira": "何か必要なら言え。用事は引き受けるぞ。",
-  "kashuu_kiyomitsu": "今日はゆっくりしてなよ。",
-  "goke_kanemitsu": "お見舞いの果物、置いておくね。"
+  "kashuu_kiyomitsu": "爪のことはあとでいいって。ほら、今はあったかくしてなよ。",
+  "kasen_kanesada": "枕元の花は、香りの淡いものに替えておこうか。",
+  "mutsunokami_yoshiyuki": "よう寝たら、また話を聞かせちゃるき。今は目ぇ閉じちょき。",
+  "yamanbagiri_kunihiro": "……眩しいか。少し障子を閉めておく。",
+  "hachisuka_kotetsu": "ここは俺に任せて、君はゆっくり休むといい。",
+  "jikkyuu_mitsutada": "喉が渇いたら、ひと口ずつね。慌てなくていいよ。",
+  "hizen_tadahiro": "……粥ならあるぞ。食えそうになったら呼べよ。",
+  "sasanuki": "外の音、気になる？　じゃ、オレがちょっと静かにしてくるよ。",
+  "tsurumaru_kuninaga": "今日は驚きもお預けだ。静かにしてるさ、きみが眠るまではな。",
+  "ookurikara": "……冷める前に飲め。盆はあとで取りに来る。",
+  "tomoegata_naginata": "あるじ、起き上がるなら俺の腕を使え。",
+  "heshikiri_hasebe": "火急の用件だけ、俺が伺います。どうか今はお休みください。",
+  "ookanehira": "……声が大きい？　む。これならどうだ。",
+  "imanotsurugi": "しずかにあるけますよ。ほら、あしおと、しなかったでしょう？",
+  "souza_samonji": "……眠れそうですか。でしたら、灯りを少し落としましょう。",
+  "shokudaikiri_mitsutada": "お腹が空いたら教えてね。食べやすいものを用意するよ。",
+  "uguisumaru": "茶は元気になってからにしよう。今日は白湯でどうだ。",
+  "mikazuki_munechika": "はっはっは。布団から出ずともよい。俺の方が近くへ寄ろう。",
+  "goke_kanemitsu": "キミの仕事はボクが預かるよ。元気になったら返すからね。",
+  "himetsuru_ichimonji": "ん。眠くなるまで、ここにいよっか。",
+  "ichimonji_norimune": "おや、まだ起きてたのかい。年寄りの長話でも聞けば眠れるかねえ。",
+  "nansen_ichimonji": "布団、ずれてるぞ。……ほら、肩までかけとけ、にゃ。",
+  "yamanbagiri_chougi": "君が気にしそうなことは片付けておいたよ。これで休めるかな。",
+  "yamatonokami_yasusada": "眠れなくても、横になってるだけでいいよ。僕、少し静かにしてるね。"
  }
 };
 window.REUSED_MINI={

@@ -5,7 +5,7 @@ window.CFG = {
  normalCost:100, ticketCost:3, startingResources:650, monthlyIncome:24, maintenance:2,
  appointmentMin:16, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
  eventInterval: {new:3,adult:6,middle:18,elder:24}, crisisChance:0.045,
- resonance:{months:120,trust:90,affection:80},
+ 
  defaultSettings:{speed:2,auto:false,stats:false,peaceful:false,loss:true,detail:'normal',readingNotices:true},
  missionUnlockLevel:3, levelXP:5, holdMs:1400, modalDelay:500, actionInterval:3, saveKey:'yaiba-manimani-v61',
 };
