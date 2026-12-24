@@ -11,7 +11,7 @@ window.Novel=(()=>{
  function progress(id,life){const p=(life===undefined?read():life?.readingRecords||{})[id],len=data[id]?.length||0;let chapter=Number.isInteger(p?.chapter)?p.chapter:0,completed=Array.isArray(p?.completed)?p.completed:[];
  if(p&&p.modalVersion!==version){chapter=0;completed=[];}
  chapter=Math.max(0,Math.min(len-1,chapter));const focus=p?.modalVersion===version&&[0,1,2].includes(p.focus)&&acceptsFocus(data[id]?.[chapter],p)?p.focus:-1;return {chapter,focus,editorialRevision:revision,completed:[...new Set(completed.filter(i=>Number.isInteger(i)&&i>=0&&i<len))],modalVersion:version};}
- function store(id,p,life){if(!ids.includes(id))return;if(life){life.readingRecords??={};life.readingRecords[id]=JSON.parse(JSON.stringify(p));}try{const o=read(),prior=progress(id);const merged={...p,completed:[...new Set([...prior.completed,...p.completed])].sort((a,b)=>a-b)};o[id]=merged;sessionRecords[id]=merged;localStorage.setItem(key,JSON.stringify(o))}catch{}}
+ function store(id,p,life){if(!ids.includes(id))return;if(life){life.readingRecords??={};life.readingRecords[id]=JSON.parse(JSON.stringify(p));window.Game?.scheduleSupply(life);}try{const o=read(),prior=progress(id);const merged={...p,completed:[...new Set([...prior.completed,...p.completed])].sort((a,b)=>a-b)};o[id]=merged;sessionRecords[id]=merged;localStorage.setItem(key,JSON.stringify(o))}catch{}}
  function quoteSaniwa(t){const x=String(t??'').trim();return x.startsWith('『')&&x.endsWith('』')?x:'『'+x.replace(/^「|」$/g,'')+'』';}
  function focusText(sc,focus){return sc.outcomes?.[focus]?.text??sc.outcomes?.[0]?.text??'';}
  function outcome(sc,focus){return sc.outcomes[focus];}

@@ -24,7 +24,7 @@ function achievementCatalog(){let a=[
  ['repair','四季の守護','結界を完全に修復した。',s=>s.perfectRepair],
  ['ward','守られた本丸','結界で異変を防いだ。',s=>s.wardPrevented],
  ['recovery','立て直された本丸','運営を立て直した。',s=>s.recoveredManagement],
- ['promotion','霊力共鳴','霊力ランクが昇格した。',s=>s.rank>s.birthRank],['schoolPrimary','新しい教室','小学校入学の出来事を経験した。',s=>(s.childChoices?.primary||0)>0],['schoolMiddle','次の教室','中学校入学の出来事を経験した。',s=>(s.childChoices?.middleSchool||0)>0]];
+ ['promotion','霊力供給','霊力ランクが昇格した。',s=>s.rank>s.birthRank],['schoolPrimary','新しい教室','小学校入学の出来事を経験した。',s=>(s.childChoices?.primary||0)>0],['schoolMiddle','次の教室','中学校入学の出来事を経験した。',s=>(s.childChoices?.middleSchool||0)>0]];
  for(let c of Game.chars()){a.push(['meet:'+c.id,c.name+'との縁',c.name+'を迎えた。',s=>s.swords.some(x=>x.id===c.id)]);for(let [i,label] of ['相棒','懐刀','我が忠臣'].entries())a.push(['loyal:'+c.id+':'+i,c.name+'・'+label,c.name+'との'+label+'の関係が成立した。',s=>s.swords.some(x=>x.id===c.id&&x.relationship?.route==='loyal'&&x.relationship.progress>=(i+1)*2)]);if(Game.romanceData(c.id)){for(let [i,label] of ['好意','恋慕','恋刀','婚姻'].entries()){let stage=i+1,id=stage===4?'married':'stage'+stage;a.push(['story:'+c.id+':'+id,c.name+'・物語の'+label,'恋刀の物語で'+label+'の主要章を読了した（旧版の記録を含む）。',s=>s.swords.some(x=>x.id===c.id&&x.romance?.stage>=stage)]);}}}
  for(const id of window.Novel?.ids||[]){const name=Game.get(id).name;a.push(['reading:'+id,name+'・全編読了',name+'の全収録章を読了した。',()=>false]);}
  if(window.Novel?.ids.length)a.push(['reading:all','すべての物語を巡って',`全${Novel.ids.length}振りの物語を読了した。`,()=>false]);
