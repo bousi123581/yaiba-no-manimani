@@ -110,7 +110,7 @@ registerCharacter({
  "weight": 100,
  "scoutArt": "",
  "scoutEnabled": true,
- "scoutAlias": "赤い装いの人物",
+ "scoutAlias": "赤いマフラーの人物",
  "scenes": {
   "near": "え、俺が近侍？　いいよ。主のこと、しっかり見ておくから。",
   "personal": [
