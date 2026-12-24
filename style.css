@@ -341,3 +341,30 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 @media(prefers-reduced-motion:reduce){.last-cut{display:none}.last-cut+.last-body{animation:none}}
 
 .dev-modal #devGroup{width:100%;margin:8px 0;padding:10px;border-radius:9px;color:var(--ink);background:var(--soft);border:1px solid var(--edge)}
+
+#modal.novel-modal[open]{
+ width:min(90vw,32rem);max-width:calc(100vw - 32px);height:auto;min-height:0;
+ max-height:76vh;max-height:min(76dvh,calc(100dvh - var(--dialog-top) - var(--dialog-bottom)));
+ top:50%;bottom:auto;transform:translateY(-50%);margin:0 auto;
+}
+#modal.novel-modal #modalBody{min-height:0;overflow-y:auto;flex:0 1 auto;gap:.5rem}
+#modal.novel-modal .novel-paper{font-size:clamp(14px,3.8vw,16px);line-height:1.75;padding:0}
+#modal.novel-modal .novel-paper p{margin:.4em 0}
+#modal .followup{min-width:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:6px;text-align:left;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+#modal .followup h4{font-size:.86rem;color:var(--accent);letter-spacing:.09em;margin:0 0 5px}
+#modal .followup p{margin:4px 0;white-space:pre-line}
+#modal .washi-face .field-text,#modal .washi-result.followup p{white-space:pre-line;font-size:clamp(14px,3.8vw,16px);text-align:left;line-height:1.65}
+#modal .washi-result.followup{margin-top:10px}
+#modal .summon-reveal .summon-large{animation:none;visibility:visible;opacity:1;object-fit:contain;width:min(45vw,23vh,176px);height:min(45vw,23vh,176px)}
+#modal .hold-forge .forge-icon{display:block;background:radial-gradient(ellipse,#fff9ee,#eddcc9);object-fit:contain;min-height:54px}
+@media(max-height:480px){#modal.novel-modal[open]{max-height:84vh;max-height:84dvh}}
+
+.night-scene{font-family:var(--serif);line-height:1.85;overflow-wrap:anywhere;text-align:left;padding:4px 6px}
+.night-scene header{display:flex;align-items:center;gap:12px;color:var(--accent);letter-spacing:.09em}
+.night-scene p{margin:.64em 0;white-space:pre-line}
+.night-choice{font-weight:600;color:var(--accent);padding:10px 0 0}
+.night-reply{border-top:1px solid var(--edge);margin-top:14px}
+.night-break{color:var(--accent);text-align:center;margin:.65em auto}
+.night-effect{padding:10px;border-radius:8px;background:var(--soft);color:var(--accent);text-align:center;font-size:.88em}
+#modal:has(.night-scene):not(.dev-modal)[open]{width:min(91vw,31rem);max-height:78vh;max-height:78dvh}
+#modal .night-scene .dev-detail-body{padding:8px}
