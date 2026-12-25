@@ -14,7 +14,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "日々の習慣",
  "storyBias": 7,
- "icon": "tbc_sord.png",
+ "icon": "yamatonokami_yasusada.png",
  "expectedIcon": "yamatonokami_yasusada.png",
  "initial": false,
  "enabled": true,

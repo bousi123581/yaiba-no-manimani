@@ -14,7 +14,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "月と庭",
  "storyBias": 6,
- "icon": "tbc_sord.png",
+ "icon": "mikazuki.png",
  "expectedIcon": "mikazuki_munechika.png",
  "initial": false,
  "enabled": true,

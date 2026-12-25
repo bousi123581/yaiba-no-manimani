@@ -14,7 +14,7 @@ registerCharacter({
  "avoid": "一面的な描写を避ける",
  "theme": "仲間との日常",
  "storyBias": 7,
- "icon": "tbc_sord.png",
+ "icon": "nansen.png",
  "expectedIcon": "nansen_ichimonji.png",
  "initial": false,
  "enabled": true,
