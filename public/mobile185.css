@@ -1,0 +1,18 @@
+.ending,.ending :is(.result,.metrics,.metric,.listitem,.veil-end,dd,.stack),.speech,.speech>.grow,.end185,.end185 details{min-width:0;max-width:100%}
+.ending .result .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ending :is(strong,dd,p,h2,h3,small,button),.speech :is(.name,.bubble),.player-reply,.novel-paper p,.night-scene p,.night-call,#modalTitle,.end185,.entry .grow{overflow-wrap:anywhere;word-break:normal;line-break:strict}
+.speech .bubble{white-space:pre-line}
+.speech>.portrait{flex:none;object-fit:contain;aspect-ratio:1}
+#modalTitle{min-width:0}
+#modalBody>.speech,#modalBody>.player-reply{flex-shrink:0}
+.end185{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;line-height:1.75}
+.end185 summary{cursor:pointer;padding:12px 0;font-weight:bold}
+.end185 details{border-top:1px solid var(--line)}
+.end185 p{font-size:14px;margin:0 0 12px}
+@media(max-width:359px){
+.ending .result .metrics{grid-template-columns:minmax(0,1fr)}
+.ending .veil-end dl div{flex-wrap:wrap;gap:4px}
+.ending .veil-end dd{margin:0}
+#modal .speech>.portrait{width:36px;height:36px}
+#modal .speech{gap:7px}
+}

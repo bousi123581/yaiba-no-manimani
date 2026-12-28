@@ -1,0 +1,29 @@
+#lab{display:grid;gap:10px;color:#372e47;font:15px/1.6 system-ui,sans-serif;grid-template-columns:minmax(0,1fr);padding:2px}
+#lab .labbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#lab select,#lab textarea{width:100%;box-sizing:border-box;min-width:0;color:#332743;background:white;border:1px solid #c9bfd3;border-radius:12px;font:inherit;padding:10px}
+#lab .labbar select{flex:1}
+#lab textarea{resize:vertical;min-height:78px;font-size:16px}
+#lab button{min-height:44px;font-size:14px;padding:8px;color:#524263;background:#fcfaff;border:1px solid #d8cfe4;border-radius:12px}
+#lab .tiles{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#lab button[aria-pressed=true],#lab .go{color:white;background:#594373;border-color:#594373;font-weight:bold}
+#lab button[aria-pressed=true]:before{content:"✓　"}
+#lab button:disabled{opacity:.48}
+#lab small{display:block;font-size:13px;color:#665974}
+#lab .context,#lab .mine,#lab .theirs{padding:12px 15px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:14px;font:16px/1.75 serif}
+#lab .context{background:#f8f2e8;border-left:3px solid #b49258}
+#lab .mine{margin-left:10%;background:#ebe4f4}
+#lab .theirs{margin-right:8%;background:white;border:1px solid #ded4e7}
+#lab #msg{color:#982e41}
+#lab #msg:empty{display:none}
+
+#lab [hidden]{display:none!important}
+#lab #composeLab{display:grid;gap:8px}
+#lab summary{cursor:pointer;padding:8px 0;color:#594373;font-weight:bold}
+#lab .context{font-size:15px;line-height:1.65}
+#lab #pendingLab .mine{margin-bottom:12px}
+#lab .typing{position:relative;display:flex;align-items:center;gap:5px;background:#ede7f3;border-radius:20px 20px 20px 5px;padding:14px 17px;width:fit-content;margin:5px 0 10px}
+#lab .typing i{width:7px;height:7px;background:#604876;border-radius:50%;animation:labpulse 1.15s ease-in-out infinite}
+#lab .typing i:nth-child(2){animation-delay:.15s}
+#lab .typing i:nth-child(3){animation-delay:.3s}
+@keyframes labpulse{0%,65%,100%{opacity:.4;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#lab .typing i{animation:none}}
