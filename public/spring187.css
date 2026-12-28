@@ -1,0 +1,9 @@
+.spring187{background:linear-gradient(145deg,#fffdf8,#fff4ef 46%,#f6e7e7);color:#48323c;line-height:1.95;font-family:var(--serif);padding:clamp(14px,4vw,30px);border-radius:16px;border:1px solid #dbc5b0;overflow-wrap:anywhere;min-width:0}
+.spring187 small,.spring187 h2,.spring187 h3{color:#8c485a;letter-spacing:.08em}
+.spring187 h2{font-size:1.65rem;margin:.3em 0 .9em}
+.spring187 blockquote{margin:1em 0;padding:0 .8em;border-left:2px solid #bc9160;color:#784150}
+.spring187 dl div{display:flex;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #b292692e;gap:.25em .7em;padding:.35em 0}
+.spring187 dd{margin:0;font-weight:bold}
+.spring187After{display:flex;gap:12px;align-items:center;margin:1.7em 0 .8em}
+#modal #modalBody .spring187{flex:none}
+#modal .spring187 .name{color:#784150}
