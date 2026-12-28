@@ -35,7 +35,8 @@ function achievementCatalog(){let a=[
  for(const id of Object.keys(VEIL))a.push(['end:veil:'+id,Game.get(id).name+'と境の向こうへ','この刀と神隠しの結末を迎えた。',s=>s.ending?.key==='kamikakushi'&&s.ending.partner===id]);
  for(let [key,e] of Object.entries(ENDINGS))a.push(['end:'+key,e.title,e.reason+'の人生を記録した。',s=>s.ending?.key===key]);a.push(['festival192','祭りの記憶','七歳でふるさとの祭りに参加した。',s=>s.childChoices?.festival192>0]);return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
 Save.achievements=function(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-achievements')||'{}')||{}}catch{return {}}};
-Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];for(let a of achievementCatalog())if(!got[a.id]&&a.test(s)){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a);}try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};
+Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];const reached=new Set(Array.isArray(s.earned194)?s.earned194:[]);
+ for(let a of achievementCatalog())if(a.test(s)){if(LifeStats.eligible(a.id))reached.add(a.id);if(!got[a.id]){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a)}}s.earned194=[...reached];try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};
 // Reading records are independent from the life save and never advanced by an avatar.
 Save.updateReadingAchievements=function(){if(!window.Novel)return [];const got=this.achievements(),catalog=new Map(achievementCatalog().map(a=>[a.id,a])),news=[];const stamp=new Date().toLocaleDateString('ja-JP')+' · 読了';let all=true;
  const unlock=id=>{if(!got[id]&&catalog.has(id)){got[id]={stamp,month:0,source:'reading'};news.push(catalog.get(id));}};

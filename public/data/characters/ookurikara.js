@@ -64,16 +64,11 @@ registerCharacter({
   "manage": [
    "庭の当番は終えた。次の担当にも伝えてある。"
   ],
-  "journeyBefore": [
-   "……行ってくる。",
-   "……支度はできている。"
-  ],
+  "journeyBefore": ["……行ってくる。"],
   "journeyDuring": [
    "……これを記録すればいいんだな。"
   ],
-  "journeyReturn": [
-   "戻った。報告はそこに置いた。"
-  ],
+  "journeyReturn": ["……戻った。報告は俺からする。", "ここまでだ。……いったん戻った。"],
   "journeyCare": [
    "……分かった。少し休む。",
    "……静かな場所だった。それだけだ。",

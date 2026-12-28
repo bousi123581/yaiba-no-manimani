@@ -1,0 +1,35 @@
+#modal.dialog193 #modalBody button.gate194.heir-intro{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;padding:clamp(20px,6vw,38px) 10px!important;gap:16px!important;position:relative;width:100%!important;overflow:hidden
+}
+#modal.dialog193 #modalBody button.gate194 :is(strong,small,img){display:block!important;flex:none!important;white-space:nowrap!important;text-align:center!important;align-self:center;margin:0 auto!important;position:relative}
+#modal.dialog193 #modalBody button.gate194 strong{font:600 clamp(17px,5vw,25px)/1.65 serif!important;letter-spacing:.08em!important}
+#modal.dialog193 #modalBody button.gate194 small{font-size:clamp(11px,3.4vw,15px)!important}
+#modal.dialog193 #modalBody button.gate194 .heir-face{width:clamp(84px,32vw,140px)!important;height:auto!important;aspect-ratio:1}
+#modal.dialog193 #modalBody button.gate194:hover{background:var(--pane)!important}
+#modal #modalBody .sani194{display:flex!important;flex-direction:column;align-items:flex-end;margin:16px 0 16px auto!important;max-width:calc(100% - 42px);clear:both;line-height:1.7}
+#modal #modalBody .sani194>span{display:block!important;font:600 .88rem/1.6 sans-serif;color:var(--sub,#704d32);margin-bottom:4px}
+#modal #modalBody .sani194>div{box-sizing:border-box;display:block;background:#d9e9e4!important;color:#183e39!important;max-width:100%;border-radius:13px 3px 13px 13px;padding:10px 14px;text-align:left;font:400 1rem/1.75 serif;white-space:pre-line;overflow-wrap:anywhere}
+#modal #modalBody :is(.followup,.system.story,.followup .system,.prior-scene,.mini-prose,.washi-result,.followup .mini-prose){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--ink,inherit)!important;line-height:1.8}
+#modal #modalBody .system.story{font:400 1rem/1.85 serif!important;margin:12px 0}
+#modal #modalBody .team-picker label{position:relative;display:grid!important;grid-template-columns:24px 34px minmax(0,1fr);align-items:center}
+#modal #modalBody .team-picker label small{grid-column:1/-1;line-height:1.5}
+#modal #modalBody .team-picker input.teamCheck{position:absolute;opacity:0}
+#modal #modalBody .team-picker label:has(:focus-visible){outline:2px solid #28665d}
+.order194{width:23px;height:23px;display:grid;place-items:center;border:1px solid #af9475;color:#fff;background:#695039;border-radius:50%;font:700 14px sans-serif}
+.order194:empty{background:transparent}
+.order194:first-letter{font-variant-numeric:tabular-nums}
+.team-picker label:has(:disabled) .order194:empty{border-style:dashed}
+#modal #modalBody .missive194{position:relative;isolation:isolate;overflow:hidden;padding:26px 17px 22px;text-align:center;background:repeating-linear-gradient(95deg,#fff6 0 1px,transparent 1px 5px),linear-gradient(155deg,#f9e7c8,#fffdf4 50%,#f5e6c7);border:1px solid #b4935f;outline:1px solid #bf9e6766;outline-offset:-7px;border-radius:4px;color:#38271b;animation:letter194 .48s ease-out both}
+#modal #modalBody .missive194:before{content:'';position:absolute;inset:-40% -30% 55%;transform:rotate(8deg);border-radius:50%;background:#b99b6512;z-index:-1}
+#modal #modalBody .missive194 :is(p,h3,small){color:#423127!important}
+#modal #modalBody .missive194 h3{font:600 1.2rem/1.65 serif;letter-spacing:.1em;margin:15px 0 8px}
+#modal #modalBody .missive194 p{text-align:left!important}
+.seal194{font:600 27px/44px serif;width:46px;height:46px;margin:0 auto 16px;border:3px double #a1392f;border-radius:50%;transform:rotate(-9deg);color:#a1392f}
+.cord194{margin:22px auto 0;width:88%;height:4px;border-block:1px solid #974133}
+.cord194:after{content:'◆';color:#974133;background:#fcf3dd;display:block;margin:-13px auto;width:22px}
+@keyframes letter194{from{opacity:0;transform:translateY(15px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){#modal #modalBody .missive194{animation:none}}
+.rate194{font:600 .83rem/1.6 sans-serif;white-space:nowrap;display:inline-block;margin-inline-start:6px;color:inherit}
+.stats194{padding:10px;margin:12px auto;border:1px solid #bc9b7455;border-radius:9px;font:400 .86rem/1.6 sans-serif;overflow-wrap:anywhere}
+.stats194 button{margin-top:8px;font-size:.9rem}
