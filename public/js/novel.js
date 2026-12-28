@@ -57,9 +57,9 @@ window.Novel=(()=>{
   if(choice==='book'){t.book=id;Game.suppressLoyalPending(s);return nextBookScene(s,id)||{kind:'waiting',id};}
   return {kind:'loyal',id};
  }
- function readingDue(s){if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return false;const t=s.readerTrack||{},choices=t.choices||{},book=ids.includes(t.book)&&choices[t.book]==='book'?t.book:null;if(s.month<(Number.isInteger(t.nextAt)?t.nextAt:0))return false;return (s.swords||[]).some(x=>Game.get(x.id)&&!Object.hasOwn(choices,x.id)&&readingUnlocked(s,x.id))||!!nextBookScene(s,book);}
+ function readingDue(s){if(!s||s.phase!=='honmaru'||s.ending||s.pending||!Number.isInteger(s.appointed)||s.month<216)return false;const t=s.readerTrack||{},choices=t.choices||{},book=ids.includes(t.book)&&choices[t.book]==='book'?t.book:null;if(s.month<(Number.isInteger(t.nextAt)?t.nextAt:0))return false;return (s.swords||[]).some(x=>Game.get(x.id)&&!Object.hasOwn(choices,x.id)&&readingUnlocked(s,x.id))||!!nextBookScene(s,book);}
  function readingNotice(s){
-  if(!s||s.phase!=='honmaru'||s.ending||s.pending||s.settings?.readingNotices===false||!Number.isInteger(s.appointed)||s.month<216)return null;
+  if(!s||s.phase!=='honmaru'||s.ending||s.pending||!Number.isInteger(s.appointed)||s.month<216)return null;
   const t=readerTrack(s);if(s.month<t.nextAt)return null;
   // The selected book excludes new loyalty scenes for that sword only.
   const id=(s.swords||[]).find(x=>readingChoices(s,x.id).length)?.id;

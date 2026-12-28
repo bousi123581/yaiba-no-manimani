@@ -15,7 +15,7 @@ window.JOURNEY_TYPES={
  normal:{name:'通常出陣',desc:'時の記録に現れた欠けを確かめる調査。',rounds:2,resources:150},
  important:{name:'重要出陣',desc:'政府から託された時の記録の復元調査。',rounds:3,resources:230}
 };
-window.JOURNEY_POLICIES=[{text:'慎重に、無理なく',score:1,fatigue:3},{text:'積極的に記録を集める',score:2,fatigue:7},{text:'皆の意見を尊重する',score:1,fatigue:4}];
+window.JOURNEY_POLICIES=[{text:'慎重に、無理なく',score:1,fatigue:3},{text:'積極的に敵を追う',score:2,fatigue:7},{text:'皆の意見を尊重する',score:1,fatigue:4}];
 // ヒントを読み、架空の記憶の断片を選ぶ。実際の歴史や戦術の知識は不要。
 window.JOURNEY_CARE=['おかえり。まずはゆっくり休んで','どんな景色だった？　話を聞かせて','皆で記録をまとめよう'];
 for(const m of INVESTIGATIONS){m.kind='journey';m.desc='過去の時代に残された架空の記録を集める。歴史知識は不要。';}
@@ -1967,7 +1967,7 @@ window.DROP_HOME='本丸へ持ち帰られた一振りに、審神者が霊力�
 window.CARD_RULES={light:{count:3,goal:7,partial:4,bonus:100},normal:{count:4,goal:9,partial:5,bonus:60},important:{count:5,goal:11,partial:6,bonus:80},investigation:{count:5,goal:11,partial:6,bonus:50}};
 for(const [k,r] of Object.entries(CARD_RULES)){if(JOURNEY_TYPES[k]){JOURNEY_TYPES[k].rounds=r.count;JOURNEY_TYPES[k].desc=`現地から届く${r.count}枚の絵札を読み、部隊の報告に応じて任務を進める。`;}}
 for(const m of INVESTIGATIONS)m.desc='五枚の絵札で記録を集め、最後に調査を総括する。歴史知識は不要。';
-window.REPAIR_MOTIFS=['桜','月','楓','雪'];
+window.REPAIR_MOTIFS=['蝶','月','楓','雪'];
 // 0.9.8: playable mission list and shorter games.
 CARD_RULES.normal.count=3; CARD_RULES.normal.goal=7; CARD_RULES.normal.partial=4;
 CARD_RULES.important.count=4; CARD_RULES.important.goal=9; CARD_RULES.important.partial=5;

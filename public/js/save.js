@@ -62,7 +62,7 @@ function life192Rows(t){
  if(!e.partner)add(t.heirId||e.heirId?'初期刀（継承）':'初期刀',name(t.initial||e.initial));
  add('初鍛刀',name(a.find(x=>x.summonKind==='初鍛刀')?.id));
  if(!e.partner&&!e.exile)add('最後の近侍',name(t.near||e.attendant));
- if(t.rank!=null&&t.birthRank!=null)add('霊力',CFG.flowers[t.birthRank]+' → '+CFG.flowers[t.rank]);
+ if(t.rank!=null&&t.birthRank!=null)add('霊力',[...new Set([t.birthRank,t.rank])].map(i=>CFG.flowers[i]+'（霊力ランク'+CFG.ranks[i]+'）').join(' → '));
  if(a.length)add('迎えた刀剣男士',a.length+'振り');
  if(t.missionCount)add('政府任務',t.missionCount+'件');
  if(t.investigationDone?.length)add('特命調査',t.investigationDone.length+'段階達成');
