@@ -66,7 +66,7 @@ function life192Rows(t){
  if(t.missionCount)add('政府任務',t.missionCount+'件');
  if(t.investigationDone?.length)add('特命調査',t.investigationDone.length+'段階達成');
  const book=t.readerTrack?.book;
- if(book&&name(book)&&!e.partner)add('恋刀の物語',name(book)+'　'+stage192(t,{id:book}).replace('恋刀ルート　',''));
+ if(book&&name(book)&&!e.partner)add('恋刀の物語',name(book)+'　'+window.lifeStage193(t,{id:book}).replace('恋刀ルート　',''));
  const loyal=a.filter(x=>x.relationship?.route==='loyal'&&x.relationship.progress>=6).map(x=>name(x.id)).filter(Boolean);
  if(loyal.length)add('忠臣',loyal.join('、'));
  if(t.childChoices?.festival192>0)add('七歳の思い出',t.province+'の祭り');
