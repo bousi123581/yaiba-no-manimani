@@ -635,8 +635,8 @@ window.ARRIVALS={
      "なら、もう一輪摘んでこよう。君も来るかい？"
     ]
    ],
-   "intro": "玄関で歌仙兼定が一輪の花を活け直していた。",
-   "line": "ようこそ。君を迎えるのに、どちらの花器がいいか迷ってね。",
+   "intro": "玄関で歌仙兼定が待っていた。手には一輪の花。傍らには青と白の花器が並んでいる。",
+   "line": "ようこそ、僕らの本丸へ。君を迎える花を、どちらに活けようかと迷っていてね。",
    "first": "鍛刀所はこちらだよ。さて、どんな出会いが待っているかな。",
    "year": "去年の花がまた咲いたよ。今年は君に活けてもらおうかな。"
   },
@@ -656,7 +656,7 @@ window.ARRIVALS={
     ]
    ],
    "intro": "門の脇で陸奥守吉行が写真機を三脚に据えていた。",
-   "line": "おお、来たか！　新しい本丸の一日目じゃ。記念に一枚、どうぜよ？",
+   "line": "おお、よう来たのう！　おんしがここの主になった記念に、一枚どうぜよ？",
    "first": "いざ、初鍛刀じゃ！　おんしの力、見せとうせ。",
    "year": "ほれ、去年の一枚じゃ。今年はみんなで撮るぜよ。……こりゃ、もっと下がらんと入らんのう！"
   },
@@ -695,28 +695,28 @@ window.ARRIVALS={
      "俺の？　ふふ、困った時はいつでもおいで。ここだよ。"
     ]
    ],
-   "intro": "蜂須賀虎徹が本丸の見取り図を広げた。部屋の名前が丁寧な字で書き込まれている。",
-   "line": "君が迷わないようにと思ってね。さて、どこから案内しようか。",
+   "intro": "門を開けて迎えた蜂須賀虎徹が、本丸の見取り図を広げた。部屋の名前が丁寧な字で書き込まれている。",
+   "line": "ようこそ。君が迷わず歩けるようにと思ってね。さて、どこから案内しようか。",
    "first": "それじゃあ鍛刀所へ行こう。君の初仕事だね。",
    "year": "見取り図、まだ持っていたのかい？　……ずいぶん書き込みが増えたね。今度は俺が写させてもらおうかな。"
   },
   "jikkyuu_mitsutada": {
    "pairs": [
     [
-     "何の花？",
-     "朝顔だよ。君が毎朝ここを通るって聞いたから。"
+     "何の花が咲くの？",
+     "朝顔だよ。ここを通るたびに、君に一つずつ、咲いたところを見てもらえるといいな。"
     ],
     [
      "水やり、手伝ってもいい？",
-     "もちろん。じゃあ、この小さいじょうろは君に。"
+     "うん。じゃあ、じょうろをもう一つ取ってくるよ。……ふふ、今日からまた二人で世話ができるね。"
     ],
     [
      "一緒に咲くところを見たいな",
      "うん。最初の一輪を見つけたら、君を呼びに行こう。"
     ]
    ],
-   "intro": "門のそばで実休光忠が花に水をやっていた。足元に小さな芽が並んでいる。",
-   "line": "前の主と蒔いたんだ。ちょうど今日、芽が出たよ。",
+   "intro": "門が開くと、実休光忠が穏やかに微笑んだ。審神者の荷物を預かり、歩きだす前に、門の脇の小さな双葉を指さした。",
+   "line": "待っていたよ。僕は実休光忠。……君に最初に見せたいのが、これなんだ。前の主と蒔いた種がね、今朝、芽を出したんだよ。",
    "first": "今度は君が新しい仲間を迎える番だね。僕も一緒に行くよ。",
    "year": "去年の朝顔から採った種、今年も芽が出たよ。……ねえ、君のじょうろはどこだったかな。"
   },
@@ -735,8 +735,8 @@ window.ARRIVALS={
      "おう。……ひい、ふう。ちっ、奇数か。"
     ]
    ],
-   "intro": "肥前忠広が厨から顔を出した。手にした盆には、握り飯が山盛りだ。",
-   "line": "遅かったな。……飯、まだだろ。",
+   "intro": "門の脇で待っていた肥前忠広が、黙って審神者の荷物を持ち、まっすぐ厨へ向かった。卓の上には山盛りの握り飯がある。",
+   "line": "……腹減ってんだろ。案内は飯のあとでいいよな。",
    "first": "腹は満ちたか？　なら、鍛刀所へ行くぞ。",
    "year": "今日も握り飯かよ。……ああ、最初の日もそうだったな。今度はちゃんと偶数だ。"
   },
@@ -755,8 +755,8 @@ window.ARRIVALS={
      "そうそう。ついでにオレも、っと。"
     ]
    ],
-   "intro": "縁側の笹貫が、審神者の固い歩き方を見て隣をぽんと叩いた。",
-   "line": "肩、上がってるよ。ちょっと座ってく？",
+   "intro": "門まで迎えに来た笹貫は、審神者の歩き方をちらりと見て、手近な縁側に腰を下ろした。隣をぽんと叩く。",
+   "line": "ようこそ、主。……肩、上がってるよ。案内の前にちょっと座ってく？",
    "first": "さて、初鍛刀といこうか。さっきみたいに肩の力、抜いてね。",
    "year": "一年前はあんなに固かったのに、今じゃオレの座布団まで使ってる。……いいよ、半分貸して。"
   },
@@ -812,11 +812,11 @@ window.ARRIVALS={
     ],
     [
      "巴形はいつ起きるの？",
-     "俺か？　……俺のことも、この紙に書いておくか。"
+     "俺は夜明け前だ。……ふむ。俺のことも、ここに書いておくか。"
     ]
    ],
-   "intro": "巴形薙刀が筆を構え、審神者の前に座った。",
-   "line": "あるじ。まずは朝、何時に起きたいか教えてくれ。",
+   "intro": "門前で審神者を迎えた巴形薙刀は、荷物を部屋まで運ぶと、筆と帳面を手に向かいへ座った。",
+   "line": "明日からは俺が起こしに行こう。主、朝は何時に起きたい？",
    "first": "あるじ、初鍛刀の支度が整った。案内しよう。",
    "year": "一年が経った。あるじがあと少しと言う時は、あと半刻ほど必要だとわかった。"
   },
@@ -895,7 +895,7 @@ window.ARRIVALS={
      "ええ。立ったまま知恵を絞るのも疲れますしね。"
     ]
    ],
-   "intro": "玄関には座布団が二枚。宗三左文字が片方を勧めた。",
+   "intro": "玄関まで迎えに来た宗三左文字は、すぐそばの座敷へ審神者を通した。座布団が二枚、向かい合わせに敷いてある。",
    "line": "前の主に、あなたの緊張をほぐすよう頼まれたんですが。……さて、どうしたものでしょうね。",
    "first": "鍛刀所へ行きましょう。どんな刀を迎えるのか、僕も気になります。",
    "year": "一年前よりずいぶん堂々となさいましたね。……僕の分のお菓子まで取るくらいには。"
@@ -915,8 +915,8 @@ window.ARRIVALS={
      "あ、そうだね。君用の手拭い、ここに掛けてあるよ。"
     ]
    ],
-   "intro": "燭台切光忠が鍋の蓋を開けると、出汁のいい香りが玄関まで届いた。",
-   "line": "いらっしゃい。ちょうど味見をしてくれる人を探してたんだ。",
+   "intro": "玄関で審神者を出迎えた燭台切光忠が、真っ先に案内したのは厨だった。鍋の蓋を開けると、出汁のいい香りがふわりと広がった。",
+   "line": "ようこそ、主。君のために作ったんだ。食卓に出す前に、ちょっと味見してくれるかい？",
    "first": "初鍛刀、格好よく決めたいね。さあ、行こうか。",
    "year": "今日のお吸い物、覚えてる？　一年前もこれを作ったんだ。今年は君の好きな具を多めにね。"
   },
@@ -935,7 +935,7 @@ window.ARRIVALS={
      "これはいい。茶が先になくなるか、菓子が先か。"
     ]
    ],
-   "intro": "縁側で鶯丸が急須を傾けていた。審神者に気づくと、空いた座布団を引き寄せた。",
+   "intro": "門を入ると、鶯丸が縁側から手招きした。座布団が二枚、湯呑みも二つ。ちょうど湯が沸いたところらしい。",
    "line": "まあ、一杯どうだ。挨拶なら茶を飲んでからでもできる。",
    "first": "茶も飲んだことだし、鍛刀所へ行くか。",
    "year": "一年前、ここで二人で茶を飲んだな。今じゃ急須が一つでは足りん。嬉しいことだ。"
@@ -955,7 +955,7 @@ window.ARRIVALS={
      "おお、そちらはまだ通っておらぬ。任せたぞ。"
     ]
    ],
-   "intro": "三日月宗近が広い庭を眺めていた。審神者を見つけると、のんびり手を振った。",
+   "intro": "門を開けてくれた三日月宗近が、いくつもの小道が延びる広い庭を見渡して笑った。",
    "line": "よく来たな。さて、俺と一緒に迷ってみるか。",
    "first": "鍛刀所ならば、ほれ、あそこだ。火の音が聞こえるだろう。",
    "year": "一年か。あの池までなら、今や目を閉じてでも行けるぞ。……帰りは迎えに来てくれるか？"
@@ -975,15 +975,15 @@ window.ARRIVALS={
      "そこに目をつけるとは！　それ、ボクの一番のお気に入り。"
     ]
    ],
-   "intro": "机には筆に手拭い、大小の湯呑みがずらり。後家兼光が最後に小さな菓子箱を置いた。",
-   "line": "キミがどれを好きかわからなくてさ。……ちょっと、張り切りすぎた？",
+   "intro": "玄関まで迎えに来た後家兼光が、審神者の部屋の襖を開けた。机には筆に手拭い、大小の湯呑みがずらり。最後に小さな菓子箱まで出てきた。",
+   "line": "ようこそ！　今日からここがキミの部屋だよ。どれが好きか分かんなくてさ。……ちょっと、張り切りすぎた？",
    "first": "さ、初鍛刀だよ。キミの晴れ舞台、ごっちんが見届けるからね。",
    "year": "一年前は湯呑みだけであんなに迷ったのにね。ほら、今は目をつぶっててもキミのがわかるよ。"
   },
   "himetsuru_ichimonji": {
    "pairs": [
     [
-     "迎えに来たよ",
+     "じゃあ、私が迎えに来たってことで",
      "ふふ。逆じゃん。……ありがと。"
     ],
     [
@@ -995,8 +995,8 @@ window.ARRIVALS={
      "ん……どこ？　ちょっと取って。"
     ]
    ],
-   "intro": "縁側でうたた寝していた姫鶴一文字が、足音に目を開けた。",
-   "line": "……ん。お迎えに行くつもりだったんだけど。来ちゃった？",
+   "intro": "門のすぐ内側、桜の枝がかかる縁側で姫鶴一文字が待っていた。足音に顔を上げ、ふっと目元を緩めた。",
+   "line": "あ、来た。おれ、もうちょい先まで迎えに行くつもりだったんだけど。……待ってるうちに、ちょっと寝てたかも。",
    "first": "んじゃ、鍛刀所行こっか。おれもついてく。",
    "year": "あれから一年？　……今日は寝てないよ。ちゃんと、きみのこと待ってた。"
   },
@@ -1036,7 +1036,7 @@ window.ARRIVALS={
     ]
    ],
    "intro": "南泉一文字が両手を膝に揃え、深々と頭を下げた。",
-   "line": "今日から世話になるぜ、にゃ。……くそっ、ここまで何度も練習したのによ！",
+   "line": "ようこそ、オレたちの本丸へ……にゃ。……くそっ、あんだけ練習したのによ！",
    "first": "んじゃ、鍛刀所に行くか。大丈夫だ、オレもいるし……にゃ。",
    "year": "一年前の挨拶、まだ覚えてんのかよ。……今年は一発で決めるぜ。就任一周年、おめでとう、にゃ！"
   },
@@ -1056,7 +1056,7 @@ window.ARRIVALS={
     ]
    ],
    "intro": "山姥切長義が手際よく荷物を預かり、部屋の鍵を渡した。",
-   "line": "案内の順番も決めてあるよ。何か希望はあるかな？",
+   "line": "ようこそ、新しい主。案内の順番は決めてあるけれど、先に見たいところはあるかな？",
    "first": "次は初鍛刀だ。手順は俺が説明するから、安心していい。",
    "year": "君を迎えた日の予定表、まだ持っているよ。今なら最初に書き込むのは、君と話す時間かな。"
   },
@@ -1075,7 +1075,7 @@ window.ARRIVALS={
      "僕？　うーん、歩いたあとでごろごろするのが好き。"
     ]
    ],
-   "intro": "大和守安定が玄関に履物を二足並べた。片方は庭履き、もう片方は室内履きだ。",
+   "intro": "門で出迎えた大和守安定が、玄関に履物を二足並べた。庭履きと室内履きだ。",
    "line": "ねえ、君は外を歩くのと、部屋でのんびりするの、どっちが好き？",
    "first": "初鍛刀だね。僕も隣で見てるから、落ち着いてね。",
    "year": "一年前は君のこと、何も知らなかったなあ。今は足音だけでわかるよ。ほら、さっきも当たったでしょ？"
@@ -1191,7 +1191,7 @@ window.Game=(()=>{
  function updateLifePlan(s){if(!s.lifePlan)return;let mode=s.settings.peaceful?'peaceful':'normal';if(s.lifePlanMode===mode)return;s.lifePlanMode=mode;s.ageEnd=Math.min(1200,Math.max(s.month+12,s.lifePlan[mode]+12*((s.up191||0)-(s.settings.peaceful?0:s.down191||0))));}
  function ageHealthLoss(a){return a>=80?6:a>=70?4:a>=60?3:a>=50?2:a>=40?1:0;}
  function healthTick(s){if(s.settings.peaceful||s.month%3!==0)return;let r=rand(s),old=s.health;if(r<.15)s.health=clamp(s.health-(1+Math.floor(rand(s)*3)));else if(r<.30)s.health=clamp(s.health+1);if(s.health!==old)log(s,s.health<old?'日々の疲れが少し残った。':'穏やかに過ごし、少し調子が戻った。',null,'dailyLog');}
- function create(name,legacy={},seed=Date.now()>>>0,settings={}){const s={version:C.version,life194:globalThis.crypto?.randomUUID?.()||null,earned194:[],intro192:true,revision010:true,revision117:true,revision118:true,revision119:true,revision1113:true,aptitudes:{},province:null,seed:seed>>>0,name:(name||'名もなき子').trim().slice(0,24)||'名もなき子',month:0,appointed:null,phase:'child',origin:'',trait:'',rank:0,birthRank:0,rankKnown:false,promoted:false,appointmentAt:0,scout:null,route:'',initial:null,near:null,resources:C.startingResources,tickets:0,health:100,spirit:0,unity:45,stability:80,experience:0,swords:[],pairs:{},memories:[],logs:[],offers:[],missionCount:0,done:{},pending:null,legacy:JSON.parse(JSON.stringify(legacy||{})),settings:{...C.defaultSettings,...settings},readingRecords:{},ending:null,nextEvent:0,ageEnd:0,policy:'balanced',childChoices:{},groupBonds:{},groupBondHistory:[],legacyHistoryChoices:{},nextAction:null,missionUnlocked:false,investigationDone:[],missionNotice:null,nextJourney:null,journeyCount:0,eventSeen:{},interactionFocus:null,lastSpiritWarning:null,lastRaid:null,afterRestIllness:false};s.origin=weighted(s,ORIGINS,o=>o.weight).id;s.trait='未定';s.rank=s.birthRank=weighted(s,C.ranks.map((_,i)=>i),i=>C.rankWeights[i]);s.spirit=maxSpirit(s);let early=s.origin==='relative'&&rand(s)<C.earlyInheritance.probability;let lo=early?C.earlyInheritance.min:C.appointmentMin,hi=early?C.earlyInheritance.max:C.appointmentMax;s.appointmentAt=(lo+Math.floor(rand(s)*(hi-lo+1)))*12;s.lifePlan=lifePlan(rand(s));s.lifePlanMode=s.settings.peaceful?'peaceful':'normal';s.ageEnd=s.lifePlan[s.lifePlanMode];s.route=rand(s)<.35?'現代遠征中の刀剣男士からの紹介':ORIGINS.find(o=>o.id===s.origin).route;if(early||(s.origin==='relative'&&rand(s)<.30))s.route='本丸の継承';if(s.route.startsWith('現代'))s.scout=pick(s,chars().filter(c=>c.scoutEnabled))?.id||null;log(s,'新しい人生が始まった。');memory(s,'誕生');s.pending={type:'birth'};return s}
+ function create(name,legacy={},seed=Date.now()>>>0,settings={}){const s={version:C.version,life194:globalThis.crypto?.randomUUID?.()||null,earned194:[],intro192:true,revision010:true,revision117:true,revision118:true,revision119:true,revision1113:true,aptitudes:{},province:null,seed:seed>>>0,name:(name||'名もなき子').trim().slice(0,24)||'名もなき子',month:0,appointed:null,phase:'child',origin:'',trait:'',rank:0,birthRank:0,rankKnown:false,promoted:false,appointmentAt:0,scout:null,route:'',initial:null,near:null,resources:C.startingResources,tickets:0,health:100,spirit:0,unity:45,stability:80,experience:0,swords:[],pairs:{},memories:[],logs:[],offers:[],missionCount:0,done:{},pending:null,legacy:JSON.parse(JSON.stringify(legacy||{})),settings:{...C.defaultSettings,...settings},readingRecords:{},ending:null,nextEvent:0,ageEnd:0,policy:'balanced',childChoices:{},groupBonds:{},groupBondHistory:[],legacyHistoryChoices:{},nextAction:null,missionUnlocked:false,investigationDone:[],missionNotice:null,nextJourney:null,journeyCount:0,eventSeen:{},interactionFocus:null,lastSpiritWarning:null,lastRaid:null,afterRestIllness:false};s.origin=weighted(s,ORIGINS,o=>o.weight).id;s.trait='未定';s.rank=s.birthRank=weighted(s,C.ranks.map((_,i)=>i),i=>C.rankWeights[i]);s.spirit=maxSpirit(s);let early=s.origin==='relative'&&rand(s)<C.earlyInheritance.probability;let lo=early?C.earlyInheritance.min:C.appointmentMin,hi=early?C.earlyInheritance.max:C.appointmentMax;s.appointmentAt=(lo+Math.floor(rand(s)*(hi-lo+1)))*12;s.lifePlan=lifePlan(rand(s));s.lifePlanMode=s.settings.peaceful?'peaceful':'normal';s.ageEnd=s.lifePlan[s.lifePlanMode];s.route=rand(s)<.35?'現代遠征中の刀剣男士からの紹介':ORIGINS.find(o=>o.id===s.origin).route;if(early||(s.origin==='relative'&&rand(s)<.30))s.route='本丸の継承';if(s.route.startsWith('現代'))s.scout=pick(s,chars().filter(c=>c.scoutEnabled))?.id||null;s.province=C.provinces[(s.seed>>>0)%C.provinces.length];log(s,'新しい人生が始まった。');memory(s,'誕生');s.pending={type:'birth'};return s}
  function line(s,id,key){const c=get(id);if(!c)return '';if(key==='season')return c.dialogue.season[season(s)];return pick(s,c.dialogue[key]||c.dialogue.daily)||''}
  function say(s,id,key){log(s,line(s,id,key),id,'dialogue')}
  function near(s){return active(s).find(x=>x.id===s.near)?.id||active(s)[0]?.id||null}
