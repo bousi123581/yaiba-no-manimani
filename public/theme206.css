@@ -1,0 +1,23 @@
+.ach-group{container-type:inline-size}
+.ach-group .achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+@container (max-width:262px){.ach-group .achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ach-group details.achievement-tile{display:block;min-width:0;margin:0;padding:0;border-radius:10px;overflow-wrap:anywhere}
+.ach-group .achievement-tile>summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:10px 4px;min-height:85px;text-align:center;font-size:.85rem;line-height:1.4;list-style:none}
+.ach-group .achievement-tile>summary::-webkit-details-marker{display:none}
+.ach-group .achievement-tile>summary>*{max-width:100%;white-space:normal}
+.ach-group .achievement-tile>summary small{font-size:.73rem;font-weight:500}
+.ach-group .achievement-tile>summary small:after{content:" ﹀";font-size:.65rem}
+.ach-group .achievement-tile[open]>summary small:after{content:" ︿"}
+.ach-group .achievement-tile .achievement-mark{font-size:18px;line-height:1}
+.ach-group details.achievement-tile[open]{grid-column:1/-1;padding:0 10px 10px}
+.ach-group .achievement-tile[open]>small{display:block;line-height:1.6}
+button[data-icon206]{position:relative;padding-inline-start:3.15rem!important;text-align:left}
+button[data-icon206]>svg{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);pointer-events:none;color:inherit}
+.flow206{border:1px solid #d8c1a6;border-radius:14px;padding:.85em;background:#fffaf2;color:#493838}
+.flow206 ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem;margin:.85rem 0 .15rem;padding:0}
+.flow206 ol li{position:relative;display:flex;align-items:center;flex-direction:column;text-align:center;font-size:.84rem;line-height:1.5;margin:0;padding:0;gap:.42rem}
+.flow206 ol li:not(:last-child):after{content:"";position:absolute;right:-.7rem;top:1rem;width:7px;height:7px;border-top:2px solid #966339;border-right:2px solid #966339;transform:rotate(45deg)}
+.flow206 svg{box-sizing:content-box;background:#efe1d0;border-radius:50%;padding:.5rem;color:#6f422a}
+.row.listitem.duty206{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem}
+.row.listitem.duty206>button{grid-row:2;grid-column:1/-1;width:calc(50% - .25rem);margin:0}
+.row.listitem.duty206>button:last-child{justify-self:end}

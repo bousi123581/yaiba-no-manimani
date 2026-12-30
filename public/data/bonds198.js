@@ -64,7 +64,7 @@ window.rosterReview198=function(){
   for(const [key,n] of Object.entries({daily:2,consult:1})){
    const a=AUTHORED_CHAT[id]?.[key];need(a?.length>=n&&a.every(mini),key==='daily'?'日常':'相談')
   }
-  for(const [key,label,n] of [['outing','外出',10],['garden','庭',5],['tidy','片付け',5]]){
+  for(const [key,label,n] of [['outing','外出',10],['garden','馬当番',5],['tidy','畑仕事',5]]){
    const a=REUSED_MINI[id]?.[key];need(Array.from({length:n},(_,j)=>a?.[j]).every(mini),label)
   }
   const loy=LOYAL_STORIES[id],arc=Game.ARC191[id],nov=NOVEL_FINAL[id];

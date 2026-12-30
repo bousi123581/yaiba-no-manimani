@@ -1486,7 +1486,7 @@ function inheritanceOffer(s){
  }
  function fate189(v){const a=[40,25,12,5,1,0],i=Math.min(4,Math.floor(v/20));return (a[i]+(a[i+1]-a[i])*(v/20-i))/100}
  function raidAttemptChance(s){if(s.appointed===null||s.month-s.appointed<12||s.lastRaid!=null&&s.month-s.lastRaid<24)return 0;return ([1.5,2.5,3.5,5,7][s.rank]+risk189(s))/100}
- function raidBreachChance(s,ratio=1,risk=risk189(s)){return ((ratio>=1?5:ratio>=.75?10:ratio>=.5?25:55)+5*risk)/100}
+ function raidBreachChance(s,ratio=1,risk=risk189(s)){return ((ratio>=1?5:ratio>=.75?10:ratio>=.5?25:55)+5*risk)/100*(s.ward207>s.month ? 0.5:1)}
  function flee189(s){
   if(s.pending?.type!=='event'||!s.pending.attack||s.pending.id!=='crisis'||s.ending)return false;
   const who=s.near||s.pending.who,order=active(s).slice().sort((a,b)=>(a.id===who)-(b.id===who)||a.joined-b.joined).map(x=>x.id);
@@ -3040,7 +3040,7 @@ function inheritanceOffer(s){
  }
  function near204(s,x){
   const n=x.nearMonths=(x.nearMonths||0)+1;
-  if(n%3===0){let gain=n===6?4:2;apply(s,{trust:gain,affection:gain},x.id)}
+  if(n%3===0){let gain=n===6?4:2,a=x.affection,t=x.trust;apply(s,{trust:gain,affection:gain},x.id);x.passA206=(x.passA206||0)+(x.affection-a);x.passT206=(x.passT206||0)+(x.trust-t)}
   if((n===6||n===18||n===48)&&s.health>=60&&!s.revolt190&&!s.inspector191&&x.trust>20){
    let name=get(x.id).name,d=x.days204||{};
    let detail=s.month-(d.tripAt??-999)<=2?name+'が任務から戻り、執務室にはまた、聞き慣れた声が響くようになった。':age(s)>=65?name+'は細かな文字を読みやすいように、机の上の明かりを審神者の方へ寄せた。':bond190(s,x)==='恋刀'?'仕事が済んでも、'+name+'と審神者はもうしばらく、並んで庭を眺めていた。':bond190(s,x)==='忠臣'?name+'に留守を託せると思うと、審神者は安心して席を立てた。':'';
@@ -3145,19 +3145,33 @@ function inheritanceOffer(s){
   }else if(i!==2){apply(s,i===0?{affection:5,trust:3}:{affection:3,trust:5},id);mark204(s,x,b.mode,p.title)}
   let effects=effectSummary(s,old,id);if(effects)log(s,effects,null,'story');memory(s,p.title,id);return result(s,p.title+'・結果',p.start)
  }
+ function record206(s,x){
+   const q=x.history206??=[];
+   if(q.at(-1)?.[0]===s.month)return;
+   q.push([s.month,x.affection-(x.passA206||0),x.trust-(x.passT206||0)]);
+   if(q.length>7)q.shift()
+ }
+ function slow206(s,x){
+   const old=x.history206?.find(v=>v[0]===s.month-6);
+   return old&&s.month-(x.days204?.coldAt??-999)>=12&&(x.trust<100||x.affection<100)&&
+    Math.max(0,x.affection-(x.passA206||0)-old[1])+Math.max(0,x.trust-(x.passT206||0)-old[2])<5
+ }
  function visit204(s){
   if(s.pending||s.ending||s.appointed==null||s.health<60||s.first190||s.last190||s.inspector191||s.audit191>0||s.revolt190>0||unrest(s).ok||s.month-(s.rest191??-999)<2)return false;
   let elapsed=s.month-s.appointed,a=available(s),x=a.find(x=>x.id===s.near&&x.wait204?.length);
-  if(x&&x.trust>20&&s.unity>30&&(s.month-(s.lastVisit204??s.appointed)<8||!a.some(v=>inviteEligible(s,v))))return milestone204(s,x,x.wait204.shift());
+  if(x&&x.trust>20&&s.unity>30&&(s.month-(s.lastVisit204??s.appointed)<12||!a.some(v=>inviteEligible(s,v))))return milestone204(s,x,x.wait204.shift());
   let y=elapsed>=60?5:elapsed>=24?2:0;
-  if(y&&s.unity>30&&s.month-(s.lastVisit204??s.appointed)<8&&elapsed<12*y+12&&!s.done['help204'+y]&&!s.readerTrack?.book&&!Object.keys(s.readerTrack?.choices||{}).length&&!Object.values(s.readingRecords||{}).some(r=>r?.chapter>0||r?.completed?.length)&&!s.swords.some(x=>x.relationship?.route||x.relationship?.progress||x.days204?.cold)&&!unrest(s).bad.length){
+  if(y&&s.unity>30&&s.month-(s.lastVisit204??s.appointed)<12&&elapsed<12*y+12&&!s.done['help204'+y]&&!s.readerTrack?.book&&!Object.keys(s.readerTrack?.choices||{}).length&&!Object.values(s.readingRecords||{}).some(r=>r?.chapter>0||r?.completed?.length)&&!s.swords.some(x=>x.relationship?.route||x.relationship?.progress||x.days204?.cold)&&!unrest(s).bad.length){
    let pool=rank204(s).filter(x=>a.includes(x)&&x.trust>=15&&!x.personal190&&s.month-(x.lastLifeInvite??-999)>=6);
    x=(y===5&&pool.find(x=>x.id===s.initial))||pool[0];
    if(x){s.done['help204'+y]=true;return rescue204(s,x,y)}
   }
   let gap=s.month-(s.lastVisit204??s.appointed);
-  if(gap<4||gap<5&&s.month<s.nextEvent)return false;
-  if(!beginLifeInvite(s))return false;
+  if(gap<8)return false;
+  if(gap<12){
+    const target=a.find(v=>v.id===s.interactionFocus)||a.find(v=>v.id===s.near);
+    if(!target||!slow206(s,target)||!beginLifeInvite(s,[target.id]))return false
+  }else if(!beginLifeInvite(s))return false;
   if(s.month>=s.nextEvent&&!s.replace204){s.replace204=true;s.swap204=true}
   return true
  }
@@ -3218,6 +3232,81 @@ function lifeOptions(p){if(p.bond204)return p.bond204.options;const e=extra199(p
  const placeEvents={hall:['mixed_slippers','gift_wrapping','lost_bookmark','quiet_birthday'],veranda:['tea','garden','bell_wind','sleepy_cat','too_many_flowers','sunny_blankets','quiet_time'],kitchen:['meal','extra_rice','tea_temperature']};
  function placeOf(e){if(e.sharedPlace)return e.sharedPlace;if(e.reform?.place)return e.reform.place==='garden'?'veranda':e.reform.place;for(const [place,ids] of Object.entries(placeEvents))if(ids.includes(e.id))return place;return null;}
  function placeCandidates(s,place){return EVENTS.filter(e=>placeOf(e)===place&&eventEligible(s,e,available(s)));}
+ const notes207={"kashuu_kiyomitsu": ["爪を塗り直すたび、審神者の視線が少し気になる。", "新しい色を試すと、真っ先に審神者の前で手を広げる。", "爪の先が剥げた日も、帰ったらまず審神者に顔を見せたい。", "今日は飾らないまま、審神者に聞いてほしい話がある。", "紅の爪染め", "小指の爪にひと塗りして、審神者の目の高さまで持ち上げた。"], "kasen_kanesada": ["審神者がどんな花に足を止めるか、興味がある。", "庭で見つけた花の名を、審神者に教えるのが楽しみだ。", "詠みかけの歌も、審神者になら聞かせてみたい。", "下の句を空けた短冊を手に、審神者を探している。", "藤色の短冊", "一枚にさらりと上の句を書き、審神者の前に筆を置いた。"], "mutsunokami_yoshiyuki": ["審神者が生まれた時代の話を聞いてみたい。", "面白いものを見つけると、審神者を呼ぶ声がひときわ弾む。", "途方もない夢も、審神者と話していると実現できそうな気がする。", "広げた地図の上に、真っ先に審神者に見せたい景色がある。", "小さな方位磁針", "くるりと身を翻し、針が北へ戻るのを何度も面白そうに眺めた。"], "yamanbagiri_kunihiro": ["審神者の目が布に向くと、つい端を引き下げてしまう。", "声を掛けられると、布の下から目を合わせるようになった。", "審神者が隣なら、黙っていても居心地がいい。", "布の端を握りかけた手を下ろした。今度は自分から話したい。", "丈夫な手袋", "指を曲げて具合を確かめると、畑へ向かう審神者の鍬まで肩に担いだ。"], "hachisuka_kotetsu": ["審神者が刀を見る目を知りたがっている。", "手入れの道具を選ぶとき、審神者の意見も聞きたくなる。", "浦島のことで迷うと、審神者の顔が浮かぶ。", "兄について、審神者になら話せることがひとつある。", "絹の袱紗", "絹の光沢を楽しみ、折り目を揃えて大切に懐へしまった。"], "jikkyuu_mitsutada": ["審神者の足音を覚えようと、廊下に耳を澄ませている。", "薬草茶を淹れながら、今日はどんな話が聞けるかと楽しみにしている。", "思い出せないことも、審神者の前ではそのまま口にできる。", "今も鮮明に覚えている一日のことを、審神者に伝えておきたい。", "硝子の小瓶", "摘んだばかりの薄荷を一枝挿し、審神者にも香りを分けた。"], "hizen_tadahiro": ["審神者に呼ばれると、今度は何を斬るのかと身構える。", "飯の誘いだとわかると、返事より先に足が動く。", "審神者となら、箸が止まるような昔話も少しはできそうだ。", "茶碗はもう空だ。それでも、審神者が席を立つまで残っている。", "大ぶりの飯碗", "いつもの一膳をよそうと、まだ半分も空いている。すぐに杓文字を取り直した。"], "sasanuki": ["審神者がどこまで冗談に乗ってくれるか、様子を見ている。", "審神者が笑い出すと、つられて自分まで吹き出してしまう。", "笑って流しかけた話の続きを、審神者には聞いてほしい。", "今日は茶化さずに話すつもりだ。審神者と二人になるのを待っている。", "波模様の手拭い", "両端をつまみ、布の波を審神者の方まで走らせた。"], "tsurumaru_kuninaga": ["審神者が何に驚くのか、目下の関心はそこにある。", "仕掛けを思いつくと、審神者を共犯に誘いたくなる。", "何も仕掛けずに縁側で過ごす時間も、審神者となら悪くない。", "今日は仕掛けを用意していない。その理由を審神者に話したくなった。", "からくり箱", "すぐには開けず、どちらが先に仕掛けを見抜くかと審神者に勝負を挑んだ。"], "ookurikara": ["用が済めば、審神者に一礼して立ち去る。", "話が途切れても、審神者が言葉を探している間は待っている。", "縁側で審神者を見かけると、黙って隣に腰を下ろすことが増えた。", "審神者と目が合うと一度顔を背けた。けれど、今日はその場を離れない。", "革の腕当て", "留め具を合わせて腕をひと振りした。外す気はないらしい。"], "tomoegata_naginata": ["審神者の一日の過ごし方を知りたがっている。", "審神者に呼ばれる前に用意が整うと、ひそかに嬉しい。", "審神者と過ごした何気ない日も、自分の来歴として大切にしている。", "審神者と初めて会った日のことを、自分の言葉で語ってみたい。", "白紙の綴じ本", "一頁目に今日の日付と、これを誰から贈られたかを書き入れた。"], "heshikiri_hasebe": ["審神者の次の命を聞き漏らすまいと、背筋を伸ばしている。", "休憩に誘われると、近頃は自分の湯呑みも持ってくる。", "命を待つだけでは間に合わぬ時も、審神者の望みを汲める自信がある。", "今日は自分から願い出たいことがある。審神者の手が空くのを待っている。", "紫の組紐", "結び目を丁寧に整えると、日々持ち歩く鍵束に取り付けた。"], "ookanehira": ["審神者が自分の働きにどんな評価を下すか、気になっている。", "稽古の成果を審神者に見せる日は、朝から声に張りがある。", "審神者の指摘なら、悔しくても最後まで聞いてから稽古場に戻る。", "手合わせを見届けた審神者に、勝敗より先に聞きたいことがある。", "深紅の鉢巻", "額にきりりと結び、そのまま審神者を稽古場の特等席へ案内した。"], "imanotsurugi": ["審神者がどれくらい高く跳べるのか気になっている。", "審神者と遊ぶ日は、朝からとっておきの隠れ場所を探している。", "審神者と手をつないで歩くときは、ゆっくり進むのも好きだ。", "遊びの誘いをひと休みして、審神者に聞いてもらいたい昔話がある。", "よく飛ぶ紙鳶", "糸巻きを審神者に預け、風をつかまえに駆け出した。"], "souza_samonji": ["審神者が自分をどこに置くつもりか、静かに見ている。", "審神者が庭に出る頃、縁側に姿を見せるようになった。", "皮肉の陰に隠してきた本音も、審神者の前では時折こぼれる。", "今日は審神者を庭に誘う側に回ってみようかと思っている。", "蝶の透かし彫りの扇", "日の光に透かし、審神者の袖に蝶の影を落として微笑んだ。"], "shokudaikiri_mitsutada": ["審神者の好きな味を知りたくて、食卓をそっと見渡す。", "新しい献立が浮かぶと、最初のひと口は審神者に頼みたい。", "審神者の前では、少しくらい格好のつかない自分も笑って見せられる。", "今夜は二人分の夜食を作るつもりだ。ゆっくり話したいことがある。", "桜材の料理箸", "長さを確かめるように卵を巻き、端のひと切れを審神者の小皿に載せた。"], "uguisumaru": ["審神者が茶を飲むのにどれほど時間をかけるか、眺めている。", "審神者が来る足音を聞き分けて、湯呑みをもう一つ出す。", "審神者との茶の時間なら、冷めたことに気づかず話し込む日もある。", "急須を置いた。今日は大包平の話の前に、審神者に伝えたいことがある。", "青磁の湯呑み", "茶を注ぐと、淡い青の底に映った空を審神者にも見せた。"], "mikazuki_munechika": ["審神者が慌ただしく行き来する様子を、面白そうに目で追っている。", "審神者の足が止まるよう、縁側に菓子を一つ余分に置く。", "審神者と過ごすひとときには、時の短さを惜しむようになった。", "今宵は月が出る前に、審神者を縁側へ呼んでおきたい。", "蒔絵の菓子皿", "菓子を一つずつ並べ、最後の一つを半分に割って審神者と分けた。"], "goke_kanemitsu": ["審神者が忙しくなる時間を、さりげなく確かめている。", "審神者が手伝いを頼んでくれると、少し得意な気分になる。", "自分の方が誰かを頼りたい日には、審神者の部屋に足が向く。", "いつもなら笑って引き受けるところで、審神者にひとつ相談したくなった。", "小花柄の風呂敷", "ひと結びで手提げを作り、審神者に持ち手を差し出して見せた。"], "himetsuru_ichimonji": ["審神者に呼び止められると、片目だけ開けて用件を待つ。", "気に入りの昼寝場所を、審神者には教えてもいいと思っている。", "審神者の足音が近づいても、肩の力を抜いたままでいられる。", "眠そうにしているが、審神者の足音を聞き逃す気はない。", "柔らかな小枕", "一度頬を寄せると、そのまま動かなくなった。口元だけが笑っている。"], "ichimonji_norimune": ["審神者がどんな采配を振るうか、楽しみに眺めている。", "審神者に一本取られると、つい声を上げて笑ってしまう。", "審神者に意見を尋ねてから、自分の腹を決めることもある。", "今日は昔語りをひとつ。審神者がどんな答えを返すか、今から楽しみだ。", "折り畳みの将棋盤", "駒を並べ終えるなり、先手は譲ろうとばかりに掌を上に向けた。"], "nansen_ichimonji": ["審神者の前でだけは、猫の呪いに振り回されたくない。", "審神者と目が合うと、追いかけていた落ち葉をそっと足で隠す。", "呪いのせいで失敗した日も、審神者となら笑い話にできる。", "語尾を気にして黙るより、今は審神者に伝えたいことがある。", "縞模様の巾着", "揺れる紐を指先で二度弾いたところで審神者と目が合い、慌てて口を結んだ。"], "yamanbagiri_chougi": ["審神者が口にする判断の根拠に興味がある。", "審神者と意見が割れた日ほど、話し合いに熱が入る。", "まだ答えの出ない悩みも、審神者になら途中から話せる。", "言葉を選び直すのはこれで三度目。審神者にだけは誤解されたくない。", "銀の栞", "読みかけの頁に挟み、本を閉じてから、もう一度開いて意匠を眺めた。"], "yamatonokami_yasusada": ["審神者が手合わせを見に来ると、いつもより早く構えを取る。", "稽古の後、審神者を誘って涼むのが楽しみになった。", "昔を懐かしむ夜には、審神者の前で思い出をひとつずつ辿る。", "今日は沖田の話から始めて、これからの自分の話をするつもりだ。", "浅葱色の手拭い", "額の汗を拭って広げ、空の色とどちらが青いか審神者と見比べた。"], "fudou_yukimitsu": ["審神者に期待されると、先回りして自分を悪く言いたくなる。", "審神者に任された仕事は、文句を言いつつ最後まで気にしている。", "うまくいった日は、審神者に褒められるまで少しだけ居残る。", "自分を卑下する言葉を飲み込んだ。審神者に、やってみたいと伝えたい。", "金平糖の小箱", "一粒つまんでそっぽを向いたが、審神者の方には開いた箱を差し出した。"], "yagen_toushirou": ["審神者の働きぶりと休み方を、ひと通り見ておきたい。", "審神者が休憩を取ると、自分も隣でひと息つくようになった。", "自分の見立てに迷いがある時こそ、審神者の意見が聞きたい。", "今夜は審神者と膝を突き合わせて、部隊の先行きを話し合いたい。", "薬草を量る小さな秤", "左右の皿に同じ枚数の葉を載せ、重さの違いを審神者に見せた。"], "midare_toushirou": ["審神者はどんな装いが好きなのか、気になっている。", "新しい髪型が決まると、審神者の前でくるりと回ってみせる。", "少し元気の出ない朝も、審神者と身支度をすれば笑顔になれる。", "今日はおしゃれの相談にかこつけず、審神者に本音を話してみたい。", "桃色のリボン", "髪の右と左に交互に当て、審神者に似合う方を選んでもらった。"], "gokotai": ["審神者の膝に虎が乗っても叱られないか、そわそわしている。", "審神者が来ると、虎たちより先に挨拶できる日が増えた。", "怖かったことも、審神者が待ってくれると最後まで話せる。", "虎たちをそっと座らせた。今日は自分から審神者に声を掛けたい。", "ふかふかの敷物", "我先に集まってきた五匹を数え、一番小さな虎の分だけ端を広げた。"], "ichigo_hitofuri": ["弟たちが審神者の前でどう振る舞っているか、気に掛けている。", "弟たちの小さな成長を、審神者と喜び合うのが楽しみだ。", "審神者と二人の時は、兄として気を張らずにいられる。", "弟たちの話はまた明日。今日は自分のことを審神者に聞いてほしい。", "金縁の写真立て", "皆で収まるにはどう並ぼうかと考え、審神者の立つ位置を真ん中に決めた。"], "kogitsunemaru": ["自慢の毛並みに審神者が気づくのを待っている。", "毛先を整えると、審神者に出来栄えを見せに来る。", "審神者の手に櫛を預けて、ゆったり目を閉じるようになった。", "今日は櫛を置いても、もうしばらく審神者の傍にいたい。", "つげの櫛", "毛先に櫛を通すと、するりと抜けた感触に満足そうに目を細めた。"], "buzen_gou": ["審神者が歩く速さを、時々振り返って確かめている。", "いい道を見つけると、次は審神者も連れてこようと思う。", "審神者と話しながら帰る日は、最短の道を選ばなくなった。", "今日は走り出す前に、審神者の隣でゆっくり話をしたい。", "風を通す手袋", "指を広げて風にかざし、審神者にも片方をはめてみるよう勧めた。"], "samidare_gou": ["審神者が雨の音を好むかどうか、知りたいと思っている。", "雨が降ると、審神者に聞かせたい句がひとつ増える。", "審神者の隣では、句にできない気持ちも言葉にしてみたくなる。", "用意した句帳は懐にしまった。今日は自分の言葉で審神者に伝えたい。", "携帯用の矢立", "さっそく筆を取り、墨の乾かぬうちに新しい一句を審神者に見せた。"], "murakumo_gou": ["審神者に呼ばれると、用件を聞く前にお腹に手がいく。", "審神者と日なたにいると、いつの間にかお腹から手が離れる。", "つらい日は、審神者に少し休みたいと自分から言える。", "今日はお腹が痛くなる前に、審神者に相談しようと決めている。", "小さな湯たんぽ", "布でくるんでお腹に当て、長い息をひとつ吐いて審神者に笑いかけた。"], "horikawa_kunihiro": ["審神者がどこに何をしまうのか、手伝いながら覚えている。", "審神者との分担がぴたりと決まると、片付けまで楽しい。", "審神者に任せて、途中で手を休めることも覚えた。", "手伝いの用事はもう済んだ。それでも審神者を訪ねたい理由がある。", "針山つきの裁縫箱", "小さな仕切りに色糸を並べ、空いた一段を審神者の繕い物用に残した。"], "izuminokami_kanesada": ["審神者の視線に気づくと、さりげなく羽織を翻す。", "手合わせの後は、審神者がどこを見ていたか聞くのが楽しみだ。", "格好のつかなかった一手も、審神者となら納得するまで振り返れる。", "今日は自分の強さをこの先どう使いたいか、審神者に話すつもりだ。", "朱塗りの鏡", "髪を整え、角度を変えてもう一度。審神者が笑うと、得意げに顎を上げた。"]};
+ function mood207(s,x){
+  const notes=notes207[x.id];
+  if(!notes||!active(s).includes(x))return '';
+  if(x.trust<=20&&(x.personal190||x.orange191||x.days204?.cold))return '今は審神者と少し距離を置きたいようだ。';
+  const path=s.readerTrack?.choices?.[x.id],book=path==='book',r=x.relationship||{};
+  const ready=available(s).includes(x)&&s.month>=(s.readerTrack?.nextAt??0)&&(book?!!Novel.nextBookScene(s,x.id):path==='loyal'||r.route==='loyal'?!!relationshipEvent(s,x):Novel.readingUnlocked(s,x.id));
+  const deep=book?Novel.progress(x.id,s).completed.length>0:(r.chapter174||r.progress||0)>0;
+  return notes[ready?3:deep||Math.min(x.trust,x.affection)>=22?2:x.days204?.chat||x.days204?.consult||x.days204?.duty||Math.min(x.trust,x.affection)>=15?1:0]
+ }
+ function hint207(s){
+  if(s.pending?.type!=='day'||s.ending)return null;
+  const a=available(s).filter(x=>x.lastTalk!==s.month&&!(x.trust<=20&&(x.personal190||x.orange191))&&notes207[x.id]);
+  if(!a.length)return null;
+  const x=a.find(x=>x.id===s.interactionFocus)||a[(s.month+(s.journeyCount||0)+(s.logs?.length||0))%a.length];
+  const pool=EVENTS.filter(e=>placeOf(e)&&dailyPlaces.some(p=>p.id===placeOf(e))&&!e.pair&&!dedicatedEvent(e.id)&&!e.legacyOnly&&(!e.cast||e.cast.length===1&&e.cast[0]===x.id)&&e.reform?.branches?.length!==0&&e.id!==x.lastSharedChat&&voicedActors(e,[x]).length&&eventEligible(s,e,available(s)));
+  const ev=pool.length?pool[(s.month+(s.logs?.length||0))%pool.length]:null,place=dailyPlaces.find(p=>ev&&p.id===placeOf(ev));
+  return {id:x.id,name:get(x.id).name,ev,place:place?.name}
+ }
+ function meet207(s,id){
+  const q=hint207(s);if(!q||q.id!==id)return false;
+  if(!q.ev)return beginChat(s,id,'daily');
+  const x=available(s).find(x=>x.id===id);
+  if(beginEvent(s,q.ev,id,false)===false)return false;
+  x.lastSharedChat=q.ev.id;(s.lastPlaceEvent??={})[placeOf(q.ev)]=q.ev.id;
+  bonus189(s,'chat',{health:1,unity:1});chat204(s,x,'daily',q.ev.title,false);x.lastTalk=s.month;return true
+ }
+ const options207={
+  meal:['皆でご馳走を囲む',80,0,'結束＋6'],
+  gift:['万屋で贈り物を選ぶ',30,0,'一振りの好感度＋4'],
+  fix:['本丸を修繕する',100,0,'安定度＋8'],
+  ward:['結界を補強する',0,15,'今月を含む6か月間、襲撃時の結界突破率を半減'],
+  view:['季節の景趣に替える',150,0,'季節のひと幕・健康＋4・結束＋3']
+ };
+ function lock207(s,key,id){
+  const cost=options207[key];
+  if(s.pending?.type!=='day'||s.ending||!Object.hasOwn(options207,key))return '今は選べません';
+  if(key==='ward'&&s.ward207>s.month)return '補強中・残り'+(s.ward207-s.month)+'か月';
+  if(key==='meal'&&s.unity>=100||key==='fix'&&s.stability>=100)return 'すでに上限です';
+  if(key==='view'&&s.view207===Math.floor((s.month+2)/3))return '今季は変更済みです';
+  if(key==='gift'&&!id&&!available(s).length)return '今は会える相手がいません';
+  if(key==='gift'&&id){
+    const x=available(s).find(x=>x.id===id);
+    if(!x||!notes207[id])return '今は会えません';
+    if(x.affection>=100)return '好感度は上限です';
+    if(x.gift207!=null&&x.gift207+6>s.month)return 'あと'+(x.gift207+6-s.month)+'か月';
+  }
+  return s.resources<cost[1]?'資源不足':s.spirit<cost[2]?'霊力不足':''
+ }
+ function choose207(s,key,id){
+  if(lock207(s,key,id)||key==='gift'&&!id)return false;
+  const [label,cost,sp]=options207[key],start=s.logs.length,who=key==='gift'?id:null;
+  s.pending={type:'day',manual:true,who};
+  const old=effectsSnapshot(s,who);
+  let text='',title=label,effect={};
+  if(key==='gift'){
+   const x=available(s).find(x=>x.id===id),v=notes207[id],name=get(id).name;
+   x.gift207=s.month;title=name+'への贈り物';effect={affection:4};
+   text='万屋で選んだ'+v[4]+'を手渡すと、'+name+'は包みを開いた。'+v[5]
+  }else if(key==='meal'){
+   const dinners=['大皿の天ぷらが空になるたび、厨から揚げたてが届いた。最後の海老を巡るじゃんけんには、審神者も加わった。','広間に七輪を並べて、皆で団子にたれを塗った。誰が焼いたものか、審神者の皿にはひときわ大きな串が一本。','大鍋のすき焼きを囲むうちに、あちこちから卵のおかわりを頼む声がした。最後のうどんまできれいになくなった。'];
+   text=dinners[s.meals207||0];s.meals207=((s.meals207||0)+1)%dinners.length;effect={unity:6}
+  }else if(key==='fix'){
+   text='審神者が気に掛けていた廊下の傷んだ床板を張り替え、建て付けの悪い戸も直した。夜の見回りを迎えても、あの軋む音はもう聞こえない。';effect={stability:8}
+  }else if(key==='ward'){
+   s.ward207=s.month+6;text='審神者が門の両脇に手をかざすと、淡い光が塀を伝い、本丸を一周した。重ねた結界が庭の上で静かに閉じた。今月から半年間、敵は結界を突破しにくくなる。'
+  }else{
+   s.view207=Math.floor((s.month+2)/3);
+   [title,text]=[['春の景趣・花筏','庭の池を花びらが埋めていく。誰かが浮かべた笹舟が、薄紅の水面をゆっくりと横切った。'],['夏の景趣・夕涼み','青楓の下に縁台を出し、皆で西瓜を分けた。種飛ばしの記録は、庭石の向こうまで伸びた。'],['秋の景趣・月見の庭','紅葉の間から満月が昇る。縁側に団子を運んできた審神者のために、皆が少しずつ席を詰めた。'],['冬の景趣・雪あかり','庭の雪に小さなかまくらが並んだ。一つずつ灯がともるたび、障子の向こうから歓声が上がった。']][season(s)];
+   effect={health:4,unity:3}
+  }
+  apply(s,{...effect,resources:-cost,spirit:-sp},who);
+  log(s,title,null,'choice');log(s,text,null,'story');log(s,effectSummary(s,old,who),null,'story');
+  result(s,title,start);s.pending.triggerWho=who;if(key==='view')s.pending.season207=season(s);return true
+ }
  function beginDailyAt(s,place){if(s.pending?.type!=='day'||!dailyPlaces.some(p=>p.id===place)||s.ending)return false;let pool=placeCandidates(s,place);const a=available(s);if(!a.length)return false;if(!pool.length){pool=EVENTS.filter(e=>placeOf(e)===place&&!e.legacyOnly&&!e.cast&&!dedicatedEvent(e.id)&&voicedActors(e,a).length&&e.id!==s.lastPlaceEvent?.[place]);}if(!pool.length)pool=EVENTS.filter(e=>placeOf(e)===place&&!e.legacyOnly&&!e.cast&&!dedicatedEvent(e.id)&&voicedActors(e,a).length);if(!pool.length)return false;const ev=balancedEvent(s,pool);const who=ev.cast?.[0]||pick(s,voicedActors(ev,a))?.id;(s.lastPlaceEvent??={})[place]=ev.id;beginEvent(s,ev,who,ev.pair?pickPair(s,a,who):false);return recordObservation(s)||!!s.pending;}
  function canVisitPlace(s,place){const a=available(s);return placeCandidates(s,place).length>0||EVENTS.some(e=>placeOf(e)===place&&!e.legacyOnly&&!e.cast&&!dedicatedEvent(e.id)&&voicedActors(e,a).length);}
  function resolveReform(s,ev,index){const p=s.pending,d=ev.reform,observe=!d.branches.length;if(!Number.isInteger(index)||index<0||index>=(observe?1:3))return false;if(d.series){const prev=s.dailySeries?.[d.series];if(d.step===1&&prev||d.step>1&&(!prev||prev.step!==d.step-1||s.month-prev.month<(d.delay||0)))return false;}
@@ -3907,7 +3996,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
     s.nameHistory[nearSword.id].hint=true;
     log(s,get(nearSword.id).name+'が審神者に呼びかけ、ひと呼吸おいた。廊下の向こうから足音が近づくと、いつもの呼び方に戻った。',null,'dailyLog');
   }
-  if(nearSword)near204(s,nearSword);let n=active(s).length;s.resources=Math.max(0,s.resources+C.monthlyIncome-Math.min(24,n*C.maintenance)+(s.policy==='work'?8:0)+(near(s)?2:0)+traitBonus(s,'income'));let before191=s.stability;monthlyWard(s);healthTick(s);upkeep189(s);if(s.month%12===0){s.experience++;if(s.policy==='care'){s.unity=clamp(s.unity+2);s.health=clamp(s.health+2)}else if(s.policy==='work')s.health=clamp(s.health-2);if(s.settings.peaceful){if(age(s)>=65)s.health=clamp(s.health-(age(s)>=80?2:1));}else s.health=clamp(s.health-ageHealthLoss(age(s)));if(!s.resources){s.stability=clamp(s.stability-3);log(s,'物資が不足し、本丸の整備が滞った。',null,'notice')}}
+  for(const x of active(s))record206(s,x);if(nearSword)near204(s,nearSword);let n=active(s).length;s.resources=Math.max(0,s.resources+C.monthlyIncome-Math.min(24,n*C.maintenance)+(s.policy==='work'?8:0)+(near(s)?2:0)+traitBonus(s,'income'));let before191=s.stability;monthlyWard(s);healthTick(s);upkeep189(s);if(s.month%12===0){s.experience++;if(s.policy==='care'){s.unity=clamp(s.unity+2);s.health=clamp(s.health+2)}else if(s.policy==='work')s.health=clamp(s.health-2);if(s.settings.peaceful){if(age(s)>=65)s.health=clamp(s.health-(age(s)>=80?2:1));}else s.health=clamp(s.health-ageHealthLoss(age(s)));if(!s.resources){s.stability=clamp(s.stability-3);log(s,'物資が不足し、本丸の整備が滞った。',null,'notice')}}
   s.stability=Math.max(s.stability,before191-3);for(const x of active(s))if(x.returnAt&&x.returnAt<=s.month){x.status='通常';x.returnAt=0;log(s,`${get(x.id).name}が本丸に戻った。`);memory(s,'本丸へ帰還',x.id)}
   if(vital191(s)||audit191(s))break;
   if(tick190(s)||alert189(s)||supplyDue(s)||nameCheck(s)||veilCheck(s)||springCheck(s))break;
@@ -3942,7 +4031,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
   let x=active(s).find(x=>x.id===id),pool=DAILY1111[category],seen=x.miniSeen??={},key=category,previous=seen[key]??[],slots=pool.map((_,i)=>i).filter(i=>category!=='outing'||topic==='daily'||(topic==='modern'?[3,4].includes(i):![3,4].includes(i))),indices=slots.filter(i=>!previous.includes(i));if(!indices.length){const last=previous.filter(i=>slots.includes(i)).at(-1);indices=slots.filter(i=>i!==last);if(!indices.length)indices=slots;previous=previous.filter(i=>!slots.includes(i));}let i=pick(s,indices),a=pool[i];seen[key]=[...previous,i];const reused=REUSED_MINI[id]?.[category]?.[i];return {category,topic,...reused,close:x.trust>=65||x.affection>=70&&x.trust>=50};
  }
  function beginMini(s,id,category,topic='daily',authored=null){let m=authored?{...authored,category,topic}:miniScene(s,id,category,topic),start=s.logs.length;s.pending={type:'chat',autoStart:veilAuto,who:id,topic,round:0,lines:[{id,text:m.voice}],mini:m,start};log(s,m.title+'：'+m.intro,null,'important');writeSceneRows(s,sceneRows([id],miniConversation(id,m).script));return true;}
- function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:x.id,text:reply});p.round=2;p.branch=choice;return true;}
+ function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:m.replyScripts?.[choice]?.[0]?.[0]===null?null:x.id,text:reply});p.round=2;p.branch=choice;return true;}
  function chatOptions(p){return p?.mini&&p.round===0?p.mini.choices:[];}
  // 「話す」は人物別短編のみ。共通の一振り原稿は参照して使い、複製しない。
  function authoredChatPool(id,topic){const solo=topic==='daily'?EVENTS.filter(e=>e.groupScene&&e.cast?.length===1&&e.cast[0]===id&&(e.id.startsWith('solo_light_')||e.reform?.branches.length)).map(e=>e.reform?{title:e.title,intro:e.text,voice:e.reform.script.find(l=>l[0]!==null)[1],script:e.reform.script,replyScripts:e.reform.branches.map(b=>b[1]),choices:e.reform.branches.map(b=>b[0]),replies:e.reform.branches.map(b=>b[1].map(l=>l[1]).join('\n')),outcomes:e.reform.branches.map(b=>b[2])}:{title:e.title,intro:e.text,voice:e.groupScene.open[0],choices:e.groupScene.choices,replies:e.groupScene.replies.map(r=>r[0]),outcomes:e.groupScene.outcomes}):[];return [...solo,...(AUTHORED_CHAT[id]?.[topic]||[])];}
@@ -4170,5 +4259,5 @@ if(q.outcome==='secured')s.secured199=true; log(s,q.outcome==='secured'?'本丸�
  }
  if(!s.ending&&!['journey','mission','crisis'].includes(s.pending?.type))normalize189(s);if(!s.pending||s.pending.type!=='resonance')scheduleSupply(s);if(!s.ending)for(const x of active(s))if(VEIL[x.id])veilState(s,x);
  return s}
-for(const [id,t] of Object.entries(Add199)){lastReplies[id]=t.last;if(t.c.romanceEnabled){names186[id]=t.names186;springLines[id]=t.springLines;}} return {preview204,rank204,recap204,appealText202,returnVoice,ARC191,PROMPT191,role191,bond190,chooseLast,chooseAudit,risks191,bed191,audit191,vital191,unrest,V190,answer190,revolt190,close190,mend189,flee189,exile189,risk189,fate189,veilBook,alert189,springInfo,springScene,springCheck,nameStory,veilInfo,veilStory,veilOpen,veilBoundary,autoVeil,scoutMeeting,inheritanceOffer,scheduleSupply,supplyPartner,farewell,lastWords,retireArchive,eventActors,conversation,miniConversation,sceneRows,dailyWeights,dailyNames,dailyPlaces,placeCandidates,canVisitPlace,beginDailyAt,revealSortieDrop,finishSortieDrop,authoredChatPool,beginMini,savedTeam,rememberTeam,teamKey,raidAttemptChance,raidBreachChance,rollRaid,raidDefense,raidRebuild,raidCardInfo,raidCardIds,lifeCause,lifePlan,updateLifePlan,ageHealthLoss,careActions,careVisit,careStep,careFinish,rebuildTurn,rebuildFinish,goalStatus,rememberGoal,fastEnabled,setTimeDetail,scheduledDue,loyalHidden,suppressLoyalPending,dailyCategory,dailyDistribution,dailyToneDistribution,recordObservation,diaryEntries,beginDaily,storedLoyalScene,voluntaryJourney,ensureAppointment,loyalCandidates,activeLoyalAfter,selectedLoyalScene,normalCount,specialUsed,canSpecial,startReport,skipReport,retreatMatch,cardRules,missionCard,fieldLines,missionChoices,cardSpeaker,cardLine,journeyRetreat,repairFlip,repairNext,romanceData,romanceName,loyalScene,routineOptions,resolveRoutine,storyScores,assignStory,storyTemplates,storyFrame,lifeStats,lifeMilestone,lifeOptions,beginLifeInvite,inviteEligible,swordMemories,lifeEpilogue,relation,relationName,routeReady,relationshipEvent,beginRelationship,relationOptions,relationAllowed,relationshipTick,wardCost,lowSpirit,raidChance,raidAttemptChance,raidBreachChance,rollRaid,illnessChance,monthlyWard,warning,setInteractionFocus,beginOuting,maxSpirit,spiritCost,canSpend,ready,pairValue,sharedGroups,pickPair,traitBonus,eventOptions,careOptions,eventConditions,eventEligible,chatOptions,gameContinue,summon,startJourney,journeyAdvance,journeyChoice,journeyCare,offerJourney,scheduleJourney,create,get,chars,near,nearLine,setNear,holdMs,notice,beginEvent,result,age,years,season,seasons,rank,flower,level,unlocked,capacity,active,available,stamp,log,memory,line,stepSize,next,resolve,nameSaniwa,chooseInitial,forge,beginForge,completeForge,failForge,beginChat,chat,endChat,duty,checkUnlock,candidates,weight,groupBondWeight,offer,apply,talk,startMission,startCrisis,answer,finishPuzzle,finish,nextLegacy,migrate,clamp};
+for(const [id,t] of Object.entries(Add199)){lastReplies[id]=t.last;if(t.c.romanceEnabled){names186[id]=t.names186;springLines[id]=t.springLines;}} return {preview204,notes207,mood207,hint207,meet207,options207,lock207,choose207,rank204,recap204,appealText202,returnVoice,ARC191,PROMPT191,role191,bond190,chooseLast,chooseAudit,risks191,bed191,audit191,vital191,unrest,V190,answer190,revolt190,close190,mend189,flee189,exile189,risk189,fate189,veilBook,alert189,springInfo,springScene,springCheck,nameStory,veilInfo,veilStory,veilOpen,veilBoundary,autoVeil,scoutMeeting,inheritanceOffer,scheduleSupply,supplyPartner,farewell,lastWords,retireArchive,eventActors,conversation,miniConversation,sceneRows,dailyWeights,dailyNames,dailyPlaces,placeCandidates,canVisitPlace,beginDailyAt,revealSortieDrop,finishSortieDrop,authoredChatPool,beginMini,savedTeam,rememberTeam,teamKey,raidAttemptChance,raidBreachChance,rollRaid,raidDefense,raidRebuild,raidCardInfo,raidCardIds,lifeCause,lifePlan,updateLifePlan,ageHealthLoss,careActions,careVisit,careStep,careFinish,rebuildTurn,rebuildFinish,goalStatus,rememberGoal,fastEnabled,setTimeDetail,scheduledDue,loyalHidden,suppressLoyalPending,dailyCategory,dailyDistribution,dailyToneDistribution,recordObservation,diaryEntries,beginDaily,storedLoyalScene,voluntaryJourney,ensureAppointment,loyalCandidates,activeLoyalAfter,selectedLoyalScene,normalCount,specialUsed,canSpecial,startReport,skipReport,retreatMatch,cardRules,missionCard,fieldLines,missionChoices,cardSpeaker,cardLine,journeyRetreat,repairFlip,repairNext,romanceData,romanceName,loyalScene,routineOptions,resolveRoutine,storyScores,assignStory,storyTemplates,storyFrame,lifeStats,lifeMilestone,lifeOptions,beginLifeInvite,inviteEligible,swordMemories,lifeEpilogue,relation,relationName,routeReady,relationshipEvent,beginRelationship,relationOptions,relationAllowed,relationshipTick,wardCost,lowSpirit,raidChance,raidAttemptChance,raidBreachChance,rollRaid,illnessChance,monthlyWard,warning,setInteractionFocus,beginOuting,maxSpirit,spiritCost,canSpend,ready,pairValue,sharedGroups,pickPair,traitBonus,eventOptions,careOptions,eventConditions,eventEligible,chatOptions,gameContinue,summon,startJourney,journeyAdvance,journeyChoice,journeyCare,offerJourney,scheduleJourney,create,get,chars,near,nearLine,setNear,holdMs,notice,beginEvent,result,age,years,season,seasons,rank,flower,level,unlocked,capacity,active,available,stamp,log,memory,line,stepSize,next,resolve,nameSaniwa,chooseInitial,forge,beginForge,completeForge,failForge,beginChat,chat,endChat,duty,checkUnlock,candidates,weight,groupBondWeight,offer,apply,talk,startMission,startCrisis,answer,finishPuzzle,finish,nextLegacy,migrate,clamp};
 })();
