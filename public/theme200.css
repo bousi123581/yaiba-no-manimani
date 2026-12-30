@@ -39,22 +39,21 @@ html body #modal#modal #modalBody button:is(.choice,.grow192,.reading-route-choi
 }
 
 #modal.dialog193[data-audit="6"]{--deep:#102532;--wash:#224852}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]){
+#modal.dialog193[data-unrest="2"]{--deep:#132733;--wash:#2d4854}
+#modal.dialog193[data-unrest="6"]{--deep:#231e33;--wash:#42364f}
+#modal.dialog193[data-unrest="9"]{--deep:#301825;--wash:#562d40}
+#modal.dialog193[data-unrest="12"]{--deep:#230d15;--wash:#64232e}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])){
  --paper:var(--deep);--pane:var(--wash);--ink:#fffdf5;--edge:#c2ab85;--sub:#ffe4a4;--action:#ffe4a4;--on:#241d22;
- color-scheme:dark;color:var(--ink)!important;background:radial-gradient(ellipse at 50% 16%,var(--wash),var(--deep) 75%)!important;border-color:var(--edge)!important;
+ color-scheme:dark;color:var(--ink)!important;background:radial-gradient(ellipse at 50% 16%,var(--wash),var(--deep) 75%)!important;border-color:var(--edge)!important
 }
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) .modal-head{background:var(--deep)!important}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody{background:transparent!important;color:var(--ink)!important}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody .stage197{
- background:var(--deep)!important;border-color:var(--edge);box-shadow:inset 0 0 0 4px var(--deep),inset 0 0 0 5px #ebcd9259
-}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody :is(.bubble,.issues197){
- background:var(--wash)!important;color:var(--ink)!important;border:1px solid #ffffff45;border-radius:10px;padding:12px 14px
-}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody .risk197{margin-top:8px;border-color:#ffffff50}
-html body dialog#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody .risk197 b{color:var(--sub)!important}
-html body dialog#modal#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody button{
- color:#261f28!important;background:#fff2d7!important;border:1px solid var(--edge)!important
-}
-html body dialog#modal#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody button:is(:focus-visible,:active,.primary){background:#ffdf98!important;outline-offset:3px}
-html body dialog#modal#modal.dialog193[data-audit]:not([data-audit=""]) #modalBody button:disabled{opacity:1!important;background:var(--deep)!important;color:#d0c7ca!important;border-color:#ffffff45!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) .modal-head{background:var(--deep)!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody{background:transparent!important;color:var(--ink)!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody .stage197{background:var(--deep)!important;border-color:var(--edge);box-shadow:inset 0 0 0 4px var(--deep),inset 0 0 0 5px #ebcd9259}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody :is(.bubble,.issues197){background:var(--wash)!important;color:var(--ink)!important;border:1px solid #ffffff45;border-radius:10px;padding:12px 14px}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody .risk197{margin-top:8px;border-color:#ffffff50}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody .risk197 b{color:var(--sub)!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody button{color:#261f28!important;background:#fff2d7!important;border:1px solid var(--edge)!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody button:is(:focus-visible,:active,.primary){background:#ffdf98!important;outline-offset:3px}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody button:disabled{opacity:1!important;background:var(--deep)!important;color:#d0c7ca!important;border-color:#ffffff45!important}
+html body dialog#modal#modal.dialog193:is([data-audit]:not([data-audit=""]),[data-unrest]:not([data-unrest=""])) #modalBody .unrest202 .message200{border-top:1px solid #ebcd9277;margin-top:16px;padding-top:16px}
