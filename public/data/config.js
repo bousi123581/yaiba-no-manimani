@@ -55,8 +55,8 @@ CFG.spiritMax=[70,85,95,110,120];
 CFG.monthlySpirit=6; CFG.restSpirit=25; CFG.specialRestSpirit=35;
 CFG.ward.lowRatio=.35; CFG.ward.warningCooldown=6; CFG.ward.raidCooldown=12;
 CFG.specialForgeLimit=3;
-CFG.relationship.loyal.affection=[35,50,70];
-CFG.relationship.loyal.trust=[35,65,90];
+CFG.relationship.loyal.affection=[25,45,65];
+CFG.relationship.loyal.trust=[25,55,80];
 CFG.relationship.loyal.months=[6,24,60];
 
 // Ver.0.11.7: one-second event boundary, separate personal/operational conversation rewards.
@@ -94,3 +94,5 @@ CFG.ward.maintenanceSpirit=8; CFG.ward.maintenanceHealth=3;
 CFG.ward.attackSpirit=22; CFG.ward.attackHealth=10;
 CFG.ward.breachAfterSuccess=.10; CFG.ward.breachAfterPartial=.25; CFG.ward.breachAfterFailure=.55;
 CFG.sortieDropChance=.375;
+
+CFG.chatGain.personalMin=5;CFG.chatGain.managementMin=5;

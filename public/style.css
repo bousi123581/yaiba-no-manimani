@@ -382,7 +382,6 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 #modal.spirit-night #modalBody,#modal.spirit-night .night-scene,#modal.spirit-night .night-scene p{background:none;color:#f7f1e8}
 #modal.spirit-night button{color:#fff0cf;border:1px solid #ac9979;background:#242d48;white-space:normal;line-height:1.65}
 #modal.spirit-night button.choice{text-align:left;padding:.75em 1em;font-family:var(--serif)}
-#modal.spirit-night button.choice:before{content:"✧　";color:#ebc78c}
 #modal.spirit-night button:is(:hover,:focus-visible){background:#384767;outline:1px solid #ffe3b5;outline-offset:1px}
 #modal.spirit-night .night-scene header,#modal.spirit-night :is(.night-break,.night-choice,.night-effect){color:#f8dba5}
 #modal.spirit-night .night-reply{scroll-margin-top:1em;border-top:1px solid #ac997988}
@@ -394,7 +393,6 @@ dialog.transmission-dialog button.transmission-overlay:focus-visible{outline:3px
 }
 #modal.spirit-night .night-orbit{position:relative;display:block}
 #modal.spirit-night .night-face{display:block;width:clamp(92px,18vh,148px);height:clamp(92px,18vh,148px);object-fit:contain;border-radius:50%;background:radial-gradient(circle at 40% 46%,#fffbea,#d2c7b6);border:1px solid #ffe4ac;box-shadow:0 0 0 5px #1a243b,0 0 0 6px #dabc89,0 0 46px #ccdfff77}
-.night-orbit:after{content:"✦";position:absolute;top:0;right:0;font-size:1.7em;color:#fff1bc;text-shadow:0 0 9px #ffd999}
 #modal.spirit-night .night-arrival strong{font-weight:500;letter-spacing:.2em;margin-top:6px}
 #modal.spirit-night .night-call{font-size:clamp(17px,4.6vw,22px);color:#fff9f0;line-height:1.85;text-wrap:balance;animation:voiceIn .55s .21s ease-out both}
 #modal.spirit-night .night-arrival small{font-size:13px;color:#d7def2;letter-spacing:.12em}

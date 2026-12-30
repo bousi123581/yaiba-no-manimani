@@ -1,0 +1,10 @@
+#modal.dialog193 #modalBody .night-arrival .label203{font:600 .95rem/1.7 serif;letter-spacing:.23em;padding:0 0 .3rem .23em;color:#ffe1a6!important;border-bottom:1px solid #dfc49799;margin-bottom:.4rem}
+.forge203{margin:.6rem 0;padding:.65rem;border-radius:12px;border:1px solid #a689625e}
+.forge203 summary{cursor:pointer;padding:.3rem .15rem;font-weight:600;line-height:1.5}
+.picks203{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.55rem;margin:.6rem 0;min-width:0}
+html body :is(#modal#modal #modalBody,#app) .picks203 button.face203.choice{display:flex!important;align-items:center!important;justify-content:flex-start;gap:.8rem!important;text-align:left!important;line-height:1.5!important;padding:.55rem .7rem!important;width:100%!important;min-width:0;margin:0!important;white-space:normal!important}
+.picks203 .face203 span{min-width:0;overflow-wrap:anywhere}
+.picks203 .face203 em{display:block;font:600 .8rem/1.5 system-ui,sans-serif}
+.picks203 .face203 img.pick203{flex:0 0 46px;width:46px!important;height:46px!important;border-radius:50%;object-fit:contain;background:#fff!important;border:1px solid #c9ad80}
+html body #modal#modal #modalBody .picks203 button.face203:disabled{opacity:1!important;border:1px solid #b98b55!important;background:#faeed8!important;color:#543817!important}
+#modal .picks203 .face203::before,#modal .picks203 .face203::after{content:none!important}

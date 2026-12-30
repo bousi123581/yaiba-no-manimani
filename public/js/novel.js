@@ -29,7 +29,7 @@ window.Novel=(()=>{
   return {id,i,focus:i===p.chapter?p.focus:-1};
  }
  // A per-life anthology reading schedule, never a sword relationship route.
- const readingThresholds=[[35,35,6],[50,65,24],[70,90,60],[95,85,84]];
+ const readingThresholds=[[25,25,6],[45,55,24],[65,80,60],[90,85,84]];
  function readerTrack(s){
   let t=s.readerTrack;
   if(!t||typeof t!=='object'||Array.isArray(t))t=s.readerTrack={choices:{},book:null,nextAt:0};
