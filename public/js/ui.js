@@ -2,7 +2,12 @@
 const $=id=>document.getElementById(id), app=$('app'), modal=$('modal'), body=$('modalBody'), close=$('closeModal');
 let s=Save.read(), tab='home', running=false, timer=null, modalKind='', toastTimer, team=[], debugId=CHARACTERS[0].id, debugTopic='daily', titleScreen=true, suspended=false, cooldownUntil=0, hold=null, animating=false, logTop=0, logFollow=true, logLife=null, draftName='', lastLogCount=-1, sandboxBackup=null, sandboxMode=false, debugSection='home', devProfileId=CHARACTERS[0].id, devProfileTab='overview', devReturnProfile=false;
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const btn=(text,action,arg='',cls='',disabled=false)=>`<button class="${cls}" data-act="${action}" data-arg="${h(arg)}" ${disabled?'disabled':''}>${h(text)}</button>`;
+function choice200(text,action){
+ const v=String(text??'');
+ const m=v.match(/^(.+?)（([^（）]*(?:霊力|健康|結束|安定度|資源|体力|信頼|好感|適性)[^（）]*(?:[＋−↑↓]|回復|不足)[^（）]*)）$/u)||(action==='answer190'&&v.match(/^(.+?」)(.+)$/u));
+ return m?h(m[1])+'<small class="effect200">'+h(m[2])+'</small>':h(v)
+}
+const btn=(text,action,arg='',cls='',disabled=false)=>`<button class="${cls}" data-act="${action}" data-arg="${h(arg)}" ${disabled?'disabled':''}>${choice200(text,action)}</button>`;
 const THEME_KEY='yaiba-manimani-theme';
 let theme='light';
 function applyTheme(value){theme='light';document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#252333':'#f7f4f8';try{localStorage.setItem(THEME_KEY,theme)}catch{}}
@@ -46,14 +51,16 @@ const notice193={"kashuu_kiyomitsu": "主、手入れの順番、そろそろ決
 function mask193(id,name,text){
  return '<div class="speech"><span class="shadow193">'+portrait(id).replace(/alt="[^"]*"/g,'alt=""')+'</span><div class="grow"><div class="name">'+h(name)+'</div><div class="bubble">'+h(text)+'</div></div></div>'
 }
+const sani200=new Set(['……もう一個、食べたい？','いつも、ここにいてくれるね','おはよう、大包平','明日の厨当番、朝から忙しくなりそう？','鮭の西京焼き！','湯、冷めちゃうよ','……まだ夜だよ？','ごっちん、これ、二人の好きな味ばっかり','南泉、今ので三度目だよ']);
 function prose193(id,text){
- return String(text).split('\n').map(line=>/^「.*」$/.test(line.trim())?person(id,line.trim().slice(1,-1)):supplyText(line)).join('')
+ return String(text).split('\n').map(line=>/^「.*」$/.test(line.trim())?(sani200.has(line.trim().slice(1,-1))?player194(line.trim().slice(1,-1)):person(id,line.trim().slice(1,-1))):supplyText(line)).join('')
 }
 function theme193(title,kind,p,html){
  const raid=p?.attack||p?.raidRecovered||p?.type==='farewell'||/襲撃|防衛|本丸防護|運命の札/.test(title);
  const isTalk=kind==='pending'&&(!p?.puzzle||raid||p.type==='audit191')&&!['journey','first','forge','initial'].includes(p?.type);
  modal.classList.toggle('dialog193',isTalk);
- modal.dataset.shade= !isTalk?'':raid?'raid':p.type==='revolt190'||p.type==='appeal190'?'revolt':p.type==='resonance'||p.supply||p.type==='veil'?'night':p.type==='audit191'||p.type==='scout'||p.type==='name'||p.type==='missionNotice'?'ink':p.type==='spring'||p.type==='last191'?'rose':'paper';
+ const light200=isTalk&&p?.supply&&SPIRIT_NIGHTS[p.supply.who]?.[p.supply.variant]?.lights?.[p.supply.index];
+ modal.dataset.shade= !isTalk?'':light200|| (raid?'raid':p.type==='revolt190'||p.type==='appeal190'?'revolt':p.type==='resonance'||p.supply||p.type==='veil'?'night':p.type==='audit191'||p.type==='scout'||p.type==='name'||p.type==='missionNotice'?'ink':p.type==='spring'||p.type==='last191'?'rose':'paper');
  if(isTalk){
   modal.classList.remove('scout-modal','cold-modal','bond-fit','short-scene','talk-modal','story-modal','veil-modal');
   if(raid||p.type==='audit191')modal.classList.remove('compact-puzzle','short-game');
@@ -95,10 +102,10 @@ function timeLabel(){return s.appointed===null?`${Game.age(s)}歳`:`就任${Game
 // Title screen only. Existing game and record actions are reused.
 const titleIcons={archive:'<path d="M4 4h7a2 2 0 0 1 2 2v14a3 3 0 0 0-3-2H4zM20 4h-5a2 2 0 0 0-2 2v14a3 3 0 0 1 3-2h4z"/>',encounters:'<path d="M12 12c-5-1-7-5-4-8 3-2 5 1 4 4 1-3 4-6 6-3 2 3 0 6-4 7 4 0 6 3 4 6-3 3-5 0-6-4-1 4-4 6-7 4-2-3 2-6 7-6z"/><circle cx="12" cy="12" r="1"/>',achievements:'<path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 2v5m-4 2h8"/>',saveMenu:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/>',updateLog:'<path d="M3 12a9 9 0 1 0 3-7M3 4v6h6m3-4v6l4 2"/>'};
 function titleTile(action,label,detail='',disabled=false){return `<button type="button" class="title-tile" data-act="${action}" data-arg="" ${disabled?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${titleIcons[action]}</svg><span>${h(label)}</span>${detail?`<small>${h(detail)}</small>`:''}</button>`;}
-function renderTitle(){app.innerHTML=`<section class="title-home" aria-label="タイトルメニュー"><div class="title-intro"><span class="title-flower" aria-hidden="true">❀</span><div class="title-kicker"><span>春夏秋冬</span><span class="title-diamond">✧</span><span>縁の年代記</span></div><h2 class="title-logo">刃のまにまに</h2><span class="title-subtitle">巡る季節、結ばれる縁。</span><p>ある人間の誕生から、審神者として過ごす年月まで。刀剣男士たちとの日常を、あなたの選択で紡いでいきます。</p></div><div class="title-main-actions">${s?`<div class="title-last-record">前回の記録：${h(s.name)} ／ ${Game.age(s)}歳</div>${btn('前回の続きから','resume','','primary wide title-pill')}`:''}${btn('新しい人生を始める','newLifeSetup','',`${s?'':'primary '}wide title-pill`)}</div><nav class="title-tools" aria-label="記録と補助機能">${titleTile('archive','人生記録',Save.archive().length+'件',!Save.archive().length)}${titleTile('encounters','刀剣記録',Save.encounters(s).length+' / '+Game.chars().length)}${titleTile('achievements','実績',achievementCatalog().filter(x=>Save.achievements()[x.id]).length+' / '+achievementCatalog().length)}${titleTile('saveMenu','セーブ管理')}${titleTile('help','遊び方')}${titleTile('updateLog','更新履歴')}</nav><small class="title-version">第199版</small></section>`;}
+function renderTitle(){app.innerHTML=`<section class="title-home" aria-label="タイトルメニュー"><div class="title-intro"><span class="title-flower" aria-hidden="true">❀</span><div class="title-kicker"><span>春夏秋冬</span><span class="title-diamond">✧</span><span>縁の年代記</span></div><h2 class="title-logo">刃のまにまに</h2><span class="title-subtitle">巡る季節、結ばれる縁。</span><p>ある人間の誕生から、審神者として過ごす年月まで。刀剣男士たちとの日常を、あなたの選択で紡いでいきます。</p></div><div class="title-main-actions">${s?`<div class="title-last-record">前回の記録：${h(s.name)} ／ ${Game.age(s)}歳</div>${btn('前回の続きから','resume','','primary wide title-pill')}`:''}${btn('新しい人生を始める','newLifeSetup','',`${s?'':'primary '}wide title-pill`)}</div><nav class="title-tools" aria-label="記録と補助機能">${titleTile('archive','人生記録',Save.archive().length+'件',!Save.archive().length)}${titleTile('encounters','刀剣記録',Save.encounters(s).length+' / '+Game.chars().length)}${titleTile('achievements','実績',achievementCatalog().filter(x=>Save.achievements()[x.id]).length+' / '+achievementCatalog().length)}${titleTile('saveMenu','セーブ管理')}${titleTile('help','遊び方')}${titleTile('updateLog','更新履歴')}</nav><small class="title-version">第200版</small></section>`;}
 function newLifeSetup(){if(sandboxMode)return;show('新しい人生を始める',`<div class="stack title-new-options"><p>新しい人生の設定を選んでください。</p><label class="check"><input type="checkbox" id="newPeace">穏やかな人生モード（突発的な死去を無効）</label>${s?'<p class="hint">現在の人生を上書きする前に確認します。必要に応じてセーブ管理からバックアップを作成してください。</p>':''}${btn('新しい人生を始める','new','','primary wide')}${btn('キャンセル','close','','wide')}</div>`,'free');}
 function titleSaveMenu(){if(sandboxMode)return;show('セーブ管理',`<div class="stack title-new-options"><p>JSONバックアップの読み込み・書き出しができます。</p>${btn('セーブを読み込む','import','','wide')}${btn('バックアップを書き出す','exportAll','','wide')}${btn('閉じる','close','','wide')}</div>`,'free');}
-function titleUpdateLog(){show('更新履歴',`<div class="title-update-log"><article class="title-update-latest"><small>最新の更新</small><h3>第199版</h3><p>新たに11振りが加わり、出会える刀剣男士が35振りになりました。</p><p>就任前に粟田口、江、土方歳三、豊臣秀吉にまつわる題材を選べます。どの一振りと縁が結ばれるかは、出会ってからのお楽しみです。</p><p>継承・襲撃・監査の実績を追加しました。刀剣記録は刀派ごとに開けます。</p><p>部隊編成では先に調査方針を選びます。複数の刀剣男士が話す場面は、話し手ごとに吹き出しの色を変えました。</p></article><article><h3>第198版</h3><p>自由研究に堀川と兼定の題材が加わりました。</p></article><article><h3>第197版</h3><p>誕生や本丸継承の場面を新しくし、監査の通知と人生の記録を読みやすくしました。</p></article><article><h3>第196版</h3><p>帰還時や人生の節目の会話を見直しました。</p></article><article><h3>第195版</h3><p>調査方針によって出やすい札が変わるようになりました。</p></article><article><h3>第194版</h3><p>部隊で最初に選んだ一振りが隊長を務めます。</p></article></div>`,'free')}
+function titleUpdateLog(){show('更新履歴',`<div class="title-update-log"><article class="title-update-latest"><small>最新の更新</small><h3>第200版</h3><p>霊力供給の物語に、二人で迎える朝を描きました。夜明けとともに画面の色も変わります。</p><p>時の政府からの書状と監査官の来訪を新しい演出にしました。就任前の選択肢と、行動の効果の表示も整えました。</p></article><article><h3>第199版</h3><p>新たに11振りが加わり、出会える刀剣男士が35振りになりました。</p><p>就任前に粟田口、江、土方歳三、豊臣秀吉にまつわる題材を選べます。どの一振りと縁が結ばれるかは、出会ってからのお楽しみです。</p><p>継承・襲撃・監査の実績を追加しました。刀剣記録は刀派ごとに開けます。</p><p>部隊編成では先に調査方針を選びます。複数の刀剣男士が話す場面は、話し手ごとに吹き出しの色を変えました。</p></article><article><h3>第198版</h3><p>自由研究に堀川と兼定の題材が加わりました。</p></article><article><h3>第197版</h3><p>誕生や本丸継承の場面を新しくし、監査の通知と人生の記録を読みやすくしました。</p></article><article><h3>第196版</h3><p>帰還時や人生の節目の会話を見直しました。</p></article><article><h3>第195版</h3><p>調査方針によって出やすい札が変わるようになりました。</p></article><article><h3>第194版</h3><p>部隊で最初に選んだ一振りが隊長を務めます。</p></article></div>`,'free')}
 const voices189={"kashuu_kiyomitsu": ["ほら、出口はこっち。俺のことはいいから、早く！", "主を無事に帰すまでが俺の仕事でしょ。任せて。", "……やだな。最後くらい、ちゃんと可愛い顔で送り出したかったのに。"], "kasen_kanesada": ["道は僕が開こう。振り返ってはいけないよ。", "君を守り通してこそ、僕は君の刀だ。さあ、お行き。", "君と見た桜が、今になって目に浮かぶよ。……さあ、行ってくれ。"], "mutsunokami_yoshiyuki": ["こっちはわしらに任せちょけ！　はよう！", "おんしの明日を守るがが、わしの最後の大仕事ぜよ！", "おんしと見たいもんが、まだようけあったがのう。"], "yamanbagiri_kunihiro": ["俺が道を開く。走れ！", "俺を信じてくれ。あんたをここで死なせはしない。", "……あんたが俺の名を呼ぶ声、もう一度聞かせてくれ。"], "hachisuka_kotetsu": ["退路は確保した。今のうちに行くんだ！", "君の護衛を引き受けたんだ。最後まで全うさせてくれ。", "すまない。今、君の手を取ったら、放せそうにない。"], "imanotsurugi": ["あるじさま、いまのうちに、はしってください！", "だいじょうぶです。あるじさまのうしろは、ぼくがまもります！"], "jikkyuu_mitsutada": ["こっちだよ。足元に気をつけて。", "僕が引き受けよう。君の行く先に、火の手は届かせない。", "君のことは、何度焼けても思い出せる気がするよ。"], "hizen_tadahiro": ["ぼさっとすんな。こっから先はおれがやる。", "あんたを逃がす時間くらい、おれが稼いでやる。", "……行けよ。引き止めたくなるだろうが。"], "sasanuki": ["おっと、そっちは行き止まり。こっちから抜けて。", "背中はオレに預けて。あんたはそのまま、まっすぐね。", "あーあ。こんな時こそ、気の利いたこと言いたいのにね。"], "heshikiri_hasebe": ["主、今です。どうかお急ぎを！", "主の御無事こそ、俺の望みです。ここはお任せください。", "……主。どうか、生きてください。俺からの、たった一つの願いです。"], "tsurumaru_kuninaga": ["さあ、今だ！　ここは俺が引き受けよう。", "きみを無事に送り届ける。こいつは譲れないんでね。", "参ったな。きみを笑わせるつもりが、俺の方が泣きそうだ。"], "ookurikara": ["行け。ここは俺が斬る。", "あんたの背中は俺が守る。前だけ見てろ。", "……あんたの顔を、もう少し見ていたかった。"], "tomoegata_naginata": ["主、道が開いた。今のうちだ。", "主を守るために俺がいる。案ずることはない。", "主と過ごした日々が、俺の物語になった。……感謝する。"], "ookanehira": ["俺が立つ限り、ここは通さん！　行け！", "お前の守りはこの大包平が引き受けた。何をためらう！", "……俺にも、惜しいと思う時間があったのだな。お前と過ごす時間だ。"], "souza_samonji": ["こちらへ。まだ間に合います。", "あなたを逃がすために、この刃を使いましょう。", "……どうか、あなたは自由に生きてくださいね。"], "shokudaikiri_mitsutada": ["こっちだよ。僕の合図で走って！", "君を無事に送り出すまで、格好つけさせてくれよ。", "ごめんね。明日の朝ごはん、約束してたのにね。"], "uguisumaru": ["こっちは俺に任せて、先に行け。", "お前の命だ。大事にしてくれ。俺もそのためにここにいる。", "……もう一服くらい、お前と茶を飲みたかったな。"], "mikazuki_munechika": ["さあ、道が開けたぞ。行っておいで。", "案ずるな。主を送り出すまで、この三日月が守ろう。", "おぬしと過ごすうち、時が短いと思うようになってな。"], "goke_kanemitsu": ["主、こっち！　走れる？", "主の背中は僕に任せて。ちゃんと守るから！", "……困ったな。君を送り出すの、こんなに難しいんだね。"], "himetsuru_ichimonji": ["主、こっち。早く行きな。", "主のことは、おれがちゃんと逃がすから。", "……ねえ、主。ちょっとだけ、顔見せて。"], "ichimonji_norimune": ["ほれ、今のうちにお行き。", "お前さんを送り出すくらい、俺に任せてくれんかね。", "はは、いかんなあ。今になって別れが惜しくなるとは。"], "nansen_ichimonji": ["走れ、主！　こっちは任せろ、にゃ！", "あんたの背中にゃ、指一本触れさせねえよ。", "……もうちょい、あんたのそばにいたかった、にゃ。"], "yamanbagiri_chougi": ["道は開けたよ。さあ、急いで。", "君が俺に任せたんだ。期待には応えてみせるよ。", "……そんな顔をされたら、俺だって離れがたくなるだろう？"], "yamatonokami_yasusada": ["主、今だよ！　早く！", "僕に任せて。主のところまでは行かせないよ。", "ねえ、僕のこと、たまには思い出してね。"]};
 for(const [id,t] of Object.entries(Add199)){voices189[id]=t.defend;notice193[id]=t.v[2]}
 function hp189(x){
@@ -273,7 +280,7 @@ function supplyPage(p){
  const r=p.supply||p,q=SPIRIT_NIGHTS[r.who][r.variant];
  if(!p.supply&&!p.nightOpened)return '<button type="button" class="night-arrival" data-act="nightOpen"><span class="night-orbit">'+portrait(r.who,'night-face')+'</span><strong>'+h(Game.get(r.who).name)+'</strong><span class="night-call">「'+h(q.call)+'」</span><small>続きを読む　›</small></button>';
  return '<article class="night-scene">'+person(r.who,q.call)+prose193(r.who,q.intro)+(p.supply?
- '<section class="night-reply" data-follow><div class="night-choice">◆ '+h(q.choices[r.index])+'</div>'+prose193(r.who,q.endings[r.index])+(r.effect?'<div class="night-effect">'+h(r.effect)+'</div>':'')+'</section></article>'+btn('閉じる','resolve',0,'primary wide'):
+ '<section class="night-reply" data-follow><div class="night-choice">◆ '+h(q.choices[r.index])+'</div>'+q.endings[r.index].split('\n＊\n').map((part,i)=>(i?'<div class="dawn200">明くる朝</div>':'')+prose193(r.who,part)).join('')+(r.effect?'<div class="night-effect">'+h(r.effect)+'</div>':'')+'</section></article>'+btn('閉じる','resolve',0,'primary wide'):
  '</article>'+q.choices.map((t,i)=>btn(t,'resolve',i,'choice wide')).join(''));
 }
 function supplyShelf(){
@@ -282,7 +289,7 @@ function supplyShelf(){
 }
 function historyButtons198(e){
  const rows=e.choices.map((c,i)=>({c,i}));
- const button=({c,i})=>`<button class="history-choice choice" data-act="resolve" data-arg="${i}"><strong>${h(c.text)}</strong>${c.group?`<small class="bond199">${h(HISTORY_BOND_GROUPS[c.group]?.name)}</small>`:""}</button>`;
+ const button=({c,i})=>`<button class="history-choice choice" data-act="resolve" data-arg="${i}"><strong>${h(c.text)}</strong></button>`;
  const topics=rows.filter(x=>x.c.group),other=rows.filter(x=>!x.c.group);
  let html=topics.slice(0,7).map(button).join('');
  for(let j=7;j<topics.length;j+=6)html+='<details><summary>ほかの題材を見る（'+(j+1)+'〜'+Math.min(j+6,topics.length)+'）</summary><div class="history-topics">'+topics.slice(j,j+6).map(button).join('')+'</div></details>';
@@ -368,12 +375,13 @@ function format194(root){
   el.replaceWith(item)
  }
 }
-const audits197={6:['改善要請','運営を見直す','時の政府から、本丸の運営について改善を求める書状が届いた。'],12:['監査通告','このまま半年続くと立入監査','届いた封書には「監査通告」とある。次の頁には、監査官の派遣に関する一文があった。'],18:['立入監査','このまま半年続くと最終審査','門を叩く音が三度、朝の静けさを破った。門の向こうに、時の政府の印を掲げた人影がある。'],24:['最終審査','不合格で解任','朱の封が施された最後の照会状が届いた。この審査で、今後も本丸を任されるかどうかが決まる。']};
+const audits197={6:['改善要請','本丸の運営状況を確認してください','時の政府から、本丸の運営について改善を求める書状が届いた。'],12:['監査通告','改善がないまま半年経つと、立入監査へ','先の改善要請に続き、時の政府から正式な監査通告が届いた。'],18:['立入監査','改善がないまま半年経つと、最終審査へ','門を叩く音が三度、朝の静けさを破った。門の向こうに、時の政府の印を掲げた人影がある。'],24:['最終審査','不合格で解任','朱の封が施された最後の照会状が届いた。この審査で、今後も本丸を任されるかどうかが決まる。']};
 function auditIntro197(p){
  const k=p.stage,[title,sub,story]=audits197[k],visit=k===18;
  const portrait=visit?mask193(p.who,'時の政府　監査官',p.who==='ichimonji_norimune'?'やあ、朝早くにすまないねえ。立入監査に来たよ。通してもらえるかい？':'時の政府から立入監査に来た。審神者に取り次いでくれるかな。'):'';
- const icon=visit?'<div class="gate197" aria-hidden="true"><i></i><i></i></div>':'<div class="letter197" aria-hidden="true"><b>時</b></div>';
- show(visit?'本丸の門前':k===24?'時の政府より緊急入電':'時の政府より入電','<section class="delivery197 level'+k+'">'+icon+'<small>時の政府　／　'+(visit?'来訪':k===24?'至急・親展':'新着書状')+'</small><h3>'+title+'</h3><strong>'+sub+'</strong><p>'+story+'</p></section>'+portrait+btn(visit?'門を開け、監査官を迎える':k===24?'照会状を開き、審査に進む':'書状を開く','readDispatch194','','primary wide'),'pending',true);body.scrollTop=0
+ const emblem=visit?'<path d="M7 26L40 9L73 26H7ZM13 32H67M18 33V69M62 33V69M25 38H55V68H25ZM40 38V68M31 51H34M46 51H49M10 70H70"/>':'<rect x="7" y="19" width="66" height="44" rx="3"/><path d="M8 21L40 45L72 21M8 61L30 38M72 61L50 38"/><circle cx="40" cy="43" r="7" fill="currentColor"/>';
+ const card=`<section class="dispatch200 lvl${k}"><div class="seal200">時の政府　${visit?'来訪':k===24?'至急・親展':'新着書状'}</div><svg aria-hidden="true" viewBox="0 0 80 80" width="70" height="70" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${emblem}</svg><div class="subject200">${title}</div><div class="steps200" aria-label="監査 第${k/6}段階">${[6,12,18,24].map(n=>'<i class="'+(k>=n?'done':'')+'"></i>').join('')}</div><div class="message200">${story}</div><div class="next200">${sub}</div></section>`;
+ show(visit?'本丸の門前':k===24?'時の政府より緊急入電':'時の政府より入電',card+portrait+btn(visit?'門を開け、監査官を迎える':k===24?'照会状を開き、審査に進む':'書状を開く','readDispatch194','','primary wide'),'pending',true);body.scrollTop=0
 }
 function dispatch194(p){
  const report=p.id==='report',audit=p.type==='audit191',m=MISSIONS.find(v=>v.id===p.id);
@@ -710,7 +718,7 @@ function paper191(p){
  }
  }else if(p.type==='health191'){
  title=p.force?'床に伏す':s.health<=20?'近侍からの休養の提案　体調悪化':'体調不良';
- html=(Game.ARC191[p.who]?person(p.who,Game.ARC191[p.who].rest[0]):'')+(s.spirit<=Game.maxSpirit(s)*CFG.ward.lowRatio?'<p>霊力も減っています。療養を選ぶと、健康と霊力を一緒に回復できます。</p>':'')+'<p>健康 '+s.health+' ／ 100</p><p>'+(p.force?'起き上がろうにも力が入らない。今日は仕事を皆に任せることにした。':'筆を持つ手が止まった。同じ行を三度読み返している。近侍が仕事を引き受けると申し出た。')+'</p>'+b('ひと月休む（療養・健康＋15）','bed191',0)+(p.force?'':b('暫く皆に任せる（3か月・健康＋35・資源−50）','bed191',1,s.resources<50)+b('仕事を続ける','bed191',2))
+ html=(Game.ARC191[p.who]?person(p.who,Game.ARC191[p.who].rest[0]):'')+(s.spirit<=Game.maxSpirit(s)*CFG.ward.lowRatio?'<p>霊力も減っています。療養を選ぶと、健康と霊力を一緒に回復できます。</p>':'')+'<p>健康 '+s.health+' ／ 100</p><p>'+(p.force?'起き上がろうにも力が入らない。今日は仕事を皆に任せることにした。':'筆を持つ手が止まった。同じ行を三度読み返している。近侍が仕事を引き受けると申し出た。')+'</p>'+b('ひと月休む（健康＋15）','bed191',0)+(p.force?'':b('しばらく皆に任せる（3か月・健康＋35・資源−50）','bed191',1,s.resources<50)+b('仕事を続ける','bed191',2))
  }else{
  const k=p.stage;
  title=({6:'運営改善の要請',12:'監査通告',18:'立入監査',19:'監査官を見送って',20:'監査官の返答',24:'最終審査・記録の照合',25:'最終審査の結果',26:'最後の辞令'})[k];

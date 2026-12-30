@@ -1,0 +1,39 @@
+/* 補足はタップ領域を保ったまま本文と分離 */
+html body #modal#modal #modalBody button:is(.choice,.grow192,.reading-route-choice) small{
+ display:block!important;margin:.25rem 0 0!important;font:400 .8rem/1.5 system-ui,sans-serif!important;letter-spacing:.015em!important;color:#43605d!important;opacity:1!important;white-space:normal!important
+}
+#modal.dialog193 #modalBody .dispatch200{
+ --foil:#ffe4a4;--deep:#102532;--wash:#224852;
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;text-align:center;
+ padding:clamp(22px,5vw,32px) clamp(19px,5vw,30px);margin:0 0 16px;border:1px solid #826b43;border-radius:10px;
+ box-shadow:inset 0 0 0 5px var(--deep),inset 0 0 0 6px #ebcd9259,0 6px 14px #19283515;
+ color:#fffdf5!important;background:radial-gradient(ellipse at 50% 16%,var(--wash),var(--deep) 75%)!important
+}
+#modal.dialog193 #modalBody .dispatch200.lvl12{--deep:#182037;--wash:#344463}
+#modal.dialog193 #modalBody .dispatch200.lvl18{--deep:#271f31;--wash:#53384b}
+#modal.dialog193 #modalBody .dispatch200.lvl24{--deep:#300f20;--wash:#662838}
+#modal.dialog193 #modalBody .dispatch200>div{background:transparent!important;text-shadow:none!important;color:#fffdf5!important}
+#modal.dialog193 #modalBody .dispatch200 svg{display:block;margin:8px auto;color:var(--foil)!important;width:clamp(48px,9vh,72px);height:auto}
+#modal.dialog193 #modalBody .dispatch200 :is(.seal200,.next200){color:var(--foil)!important}
+.seal200{font:600 .8rem/1.6 system-ui,sans-serif;letter-spacing:.14em}
+.subject200{font:600 clamp(1.55rem,6vw,2rem)/1.45 serif;letter-spacing:.16em;padding-left:.16em}
+.steps200{display:flex;justify-content:center;gap:5px;margin:14px 0 18px}
+.steps200 i{height:3px;width:24px;background:#ffffff40;border-radius:2px}
+.steps200 .done{background:var(--foil)}
+.message200{font:400 1rem/1.85 serif;text-align:left;letter-spacing:.02em}
+.next200{border-top:1px solid #ffffff40;margin-top:14px;padding-top:12px;text-align:left;font:600 .88rem/1.7 system-ui,sans-serif}
+#modal.dialog193[data-shade=dawn],#modal.dialog193[data-shade=day]{
+ --paper:#fff9ed;--ink:#422c39;--pane:#fffaf6;--sub:#7e4140;--edge:#b47d68;--action:#79424c;--on:#fffbef;
+ color-scheme:light;color:var(--ink)!important;background:linear-gradient(164deg,#f7dad3,#fff3d9 43%,#fffaf1 76%,#e1edee)!important;box-shadow:0 20px 70px #48283240!important
+}
+#modal.dialog193[data-shade=day]{--paper:#f5fbff;--ink:#24374b;--pane:#fffefa;--sub:#34506b;--edge:#88a0ac;--action:#365867;background:linear-gradient(150deg,#d9ecf3,#fffaef 70%)!important}
+#modal.dialog193:is([data-shade=dawn],[data-shade=day])::backdrop{background:#30283c77!important}
+#modal.dialog193:is([data-shade=dawn],[data-shade=day]) #modalTitle:before{content:'☀';color:#99532a}
+#modal.dialog193:is([data-shade=dawn],[data-shade=day]) #modalBody .night-scene{color:var(--ink)!important;background:transparent!important}
+#modal.dialog193 #modalBody .dawn200{display:flex;gap:14px;align-items:center;justify-content:center;font:600 .85rem/1.8 serif;letter-spacing:.24em;margin:1.4rem 0;color:#87423b!important}
+.dawn200:before,.dawn200:after{content:"";flex:1;height:1px;background:#ba896b}
+@media(prefers-reduced-motion:no-preference){
+ .dispatch200 svg,.dispatch200 .subject200{animation:letter200 .45s ease-out both}
+ #modal.dialog193[data-shade=dawn] .night-reply{animation:letter200 .42s ease-out both}
+ @keyframes letter200{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
