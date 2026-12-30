@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200"><defs><pattern id="paper" width="35" height="24" patternUnits="userSpaceOnUse"><rect width="35" height="24" fill="#fff8df" stroke="#aa865d" stroke-width="3"/></pattern></defs><g stroke="#745139" stroke-width="2" fill="none" stroke-linejoin="round"><path fill="#f6e7be" d="M0 0h600v200H0z"/><path fill="url(#paper)" d="M190 0h410v128H190z"/><path fill="#a67853" d="M170 0h432v15H170zM250 0h13v132h-13zM545 0h12v132h-12zM120 125h490v10H120z"/>
+<path fill="#f0d6a2" d="M310 12h176v114H310z"/><path fill="#956749" d="M306 9h185v7H306zM300 120h200v7H300z"/>
+<path fill="#fff5d8" d="M373 16h56v85h-56z"/><circle cx="399" cy="44" r="13" fill="#c57350" stroke="none"/><path fill="#8b9180" d="M374 89l19-23 6 7 12-14 17 30z"/>
+<path d="M360 135L260 200M455 135L540 200M270 135L70 200M550 135L620 159M80 160H600"/>
+<path fill="#744838" d="M308 151h204l-29-18H335zM308 151h204v7H308zM320 158v18h12v-18zM491 158v18h10v-18z"/><path fill="#f6f5d8" d="M395 133q-14-13 4-15v-6h12v6q17 4 1 15zM409 120l18-7-12 13zM362 127h16l-3 9h-10zM444 126h16l-3 9h-10z"/><path fill="#907672" d="M375 175h82l21 18h-120z"/></g></svg>

@@ -1,10 +1,6 @@
 .mood207,.view207{padding:1rem 1.1rem;margin:.85rem 0;background:linear-gradient(115deg,#f6efdd,#fffaf2);border:1px solid #d8c8ac;border-radius:12px;color:#403734;line-height:1.8}
 .mood207 strong{font-size:.86rem;letter-spacing:.12em;color:#74552c}
 .mood207 p{margin:.35rem 0 0;font-family:var(--serif)}
-#modal #modalBody .clue207{display:block;white-space:normal;font-size:.81rem;line-height:1.55;font-weight:500;color:#365872;margin-top:.27rem}
-.meet207{display:flex;gap:.65rem;align-items:center;margin:.5rem 0}
-#modal #modalBody .meet207 button.choice{min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere;margin:0}
-.spend207 section small{display:block;padding:0 .5em;font-size:.83rem;line-height:1.5;color:#584e48}
 .season0,body.scenic207[data-season="0"]{--garden207:#f6dce2}
 .season1,body.scenic207[data-season="1"]{--garden207:#cdeae3}
 .season2,body.scenic207[data-season="2"]{--garden207:#f6d4b5}

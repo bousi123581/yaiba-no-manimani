@@ -1,0 +1,66 @@
+/* Keep the icon in the flow even when the label wraps or the font scales. */
+#modal#modal #modalBody button[data-icon206]{
+ display:grid!important;grid-template-columns:1.55rem minmax(0,1fr)!important;align-items:center!important;justify-items:start!important;gap:.8rem!important;text-align:left!important;padding:.9rem 1rem!important;height:auto!important
+}
+#modal#modal #modalBody button[data-icon206]>svg{position:static!important;transform:none!important;width:100%;height:auto;grid-column:1;grid-row:1;pointer-events:none}
+#modal #modalBody .daytext208{grid-area:1/2;min-width:0;white-space:normal;overflow-wrap:anywhere;pointer-events:none;line-height:1.6}
+.daytext208 small{display:block}
+.panel208,.status208{--paper208:#fffbf4;--edge208:#dfcfb9;--ink208:#352932;--tea208:#78512e;color:var(--ink208);min-width:0}
+.panel208,.duo208,.stock208,.bio208{display:grid;align-items:center;gap:12px;grid-template-columns:minmax(0,1fr)}
+.panel208{align-items:stretch;font-variant-numeric:tabular-nums}
+:is(#modal #modalBody,#app) .panel208 :is(h2,h3,p,small,strong):not(.speech *){margin:0;background:transparent!important;color:inherit;overflow-wrap:anywhere}
+:is(#modal #modalBody,#app) .panel208 p{line-height:1.75}
+#modal #modalBody .panel208 button{margin:0;white-space:normal;line-height:1.5;min-height:46px}
+#modal #modalBody .panel208 button>*{pointer-events:none}
+#modal #modalBody .room208{display:grid;gap:.25rem;position:relative;isolation:isolate;overflow:hidden;width:100%;text-align:left;border:1px solid #ceb89d;color:#392a27!important;background:#fff9ed!important;border-radius:14px;padding:1.1rem 2.1rem 1.1rem 1rem;min-height:94px}
+.room208.hall{--room:url(assets/decor/hall208.svg)}
+.room208.veranda{--room:url(assets/decor/veranda208.svg)}
+.room208.kitchen{--room:url(assets/decor/kitchen208.svg)}
+#modal #modalBody .room208:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fffbf4 5%,#fffbf4e6 38%,#fffbf454 100%),var(--room) right center/cover no-repeat;opacity:.75}
+.room208:after,.pick208:after{content:"";position:absolute;right:1rem;top:calc(50% - 4px);width:8px;height:8px;border:solid #6d4926;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.room208 strong{font:600 1.2rem var(--serif);letter-spacing:.15em}
+.room208 span{font-size:.92rem;text-shadow:0 0 4px #fff,0 0 6px #fff}
+.stock208,.duo208{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+.stock208{background:#493639;color:#fff7e8;border-radius:12px;padding:.85rem .5rem;font-size:.88rem;gap:0}
+.stock208 span+span{border-left:1px solid #ba9c82}
+.stock208 b{color:#ffe0af;font-size:1.04rem;margin-left:.22rem}
+#modal #modalBody .panel208 :is(.buy208,.pick208){display:grid;width:100%;text-align:left;align-items:center;gap:6px 10px;grid-template-columns:minmax(0,1fr) auto;background:#fffcf7!important;color:#432d2b!important;border:1px solid var(--edge208);border-radius:12px;padding:14px;position:relative}
+#modal #modalBody .panel208 .pick208{grid-template-columns:48px minmax(0,1fr);padding-right:2rem}
+#modal #modalBody .panel208 :is(.pick208,.buy208) small{display:block;font-size:.85rem;color:#65544b;line-height:1.55;font-weight:400}
+#modal #modalBody .panel208 :is(.pick208,.buy208):disabled{opacity:1;color:#655e58!important;background:#edeae5!important;border-style:dashed}
+.pick208:disabled:after{display:none}
+.buy208 small{grid-column:1/-1}
+.buy208 b{border-radius:6px;padding:4px 7px;background:#f2e6d0;color:#6d471b;font-size:.82rem}
+#modal #modalBody .panel208 :is(.pick208,.buy208,.room208):enabled:is(:hover,:focus-visible){border-color:#946437;box-shadow:0 2px 8px #70482620}
+.confirm208,.bio208,.fire208,.special208{border:1px solid var(--edge208);padding:1rem;border-radius:14px;background:var(--paper208)}
+.confirm208,.fire208,.special208{display:grid;gap:10px}
+.confirm208{text-align:center;justify-items:center;background:radial-gradient(ellipse at top,#f1dec4,#fffaf0)}
+#modal #modalBody .panel208 .confirm208 img.portrait{width:76px!important;height:76px!important}
+#modal #modalBody .gift208>p{font-family:var(--serif);line-height:1.95}
+.gift208>small{border-top:1px solid var(--edge208);padding-top:10px;text-align:center}
+.bio208{grid-template-columns:64px 1fr;font-size:.9rem}
+#modal #modalBody .bio208 img.portrait{width:64px!important;height:64px!important}
+#modal #modalBody .blade208 .mood207{margin:0;line-height:1.8}
+.relation208{display:flex;gap:12px;align-items:baseline;padding-inline:.45rem}
+.relation208 small{flex:none}
+#modal #modalBody .blade208 details,#app .status208 details{border:none;border-top:1px solid var(--edge208);padding:0 .25rem}
+#modal #modalBody .blade208 summary,#app .status208 summary{padding:.75rem 0;line-height:1.5;font-weight:600;cursor:pointer}
+.blade208 .status-gauge{margin-block:.65rem}
+#app .smith208,#app .status208{background:var(--paper208)!important;color:var(--ink208)!important;padding:clamp(.8rem,3vw,1.5rem)}
+#app .smith208 .fire208{background:radial-gradient(ellipse at top right,#ffe1a4 0%,transparent 60%),linear-gradient(120deg,#f9e4d2,#fff6e9);border-color:#d6b383}
+#app .smith208 h3,#modal #modalBody .confirm208 h3{font:600 1.3rem var(--serif);letter-spacing:.08em}
+#app .special208{background:#f3ede4}
+#app .smith208 button.primary{background:#643934!important;color:#fff9ec!important}
+#modal #modalBody .forge-stage{background:radial-gradient(ellipse at bottom,#f3c185,#fff3de 80%)!important;border:1px solid #c59e75}
+#modal #modalBody .forge-stage:not(.bloom) .hold-forge{background:transparent!important;border-color:transparent!important;color:#51312c!important}
+#app .status208 :is(.status-content,details,summary,.status-level,.status-gauge,.row,p,h2,h3,small,strong,.metric,.hint),#app .datebar :is(.home-name,strong,small),#modal #modalBody:has(.manage195) :is(p,h3),#modal #modalBody .panel208 :is(.bio208,.mood207,.relation208,details,summary,.status-gauge) :is(p,strong,small,h3,span:not(.hp189)){background:transparent!important}
+#app .status208 .status-gauge{padding-block:.25rem}
+#app .status208 .status-level{padding:1rem;border:1px solid var(--edge208);border-radius:12px}
+#app .status208 .status-content{gap:10px}
+@media(max-width:355px){.duo208{grid-template-columns:minmax(0,1fr)}#modal #modalBody .panel208 .buy208{grid-template-columns:minmax(0,1fr);justify-items:start}.stock208 b{display:block}.bio208{padding:.6rem}}
+#modal.dialog193 #modalBody .panel208 button:is(.wide,.primary){margin:0!important;text-align:center!important}
+#modal.dialog193 #modalBody .panel208 :is(.confirm208,.gift208,.pick208,.buy208,.room208) :is(p,small,strong,h3){margin:0!important}
+#modal.dialog193 #modalBody .panel208 .stock208 span{background:transparent!important;color:#fff7e8!important}
+#modal #modalBody .panel208 .stock208 b{color:#ffe0af!important}
+#modal.dialog193 #modalBody .panel208 .stock208{padding:.85rem .4rem}
+#modal #modalBody .panel208 button:focus-visible{outline:2px solid #287367;outline-offset:2px}

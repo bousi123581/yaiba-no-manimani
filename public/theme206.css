@@ -11,8 +11,6 @@
 .ach-group .achievement-tile .achievement-mark{font-size:18px;line-height:1}
 .ach-group details.achievement-tile[open]{grid-column:1/-1;padding:0 10px 10px}
 .ach-group .achievement-tile[open]>small{display:block;line-height:1.6}
-button[data-icon206]{position:relative;padding-inline-start:3.15rem!important;text-align:left}
-button[data-icon206]>svg{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);pointer-events:none;color:inherit}
 .flow206{border:1px solid #d8c1a6;border-radius:14px;padding:.85em;background:#fffaf2;color:#493838}
 .flow206 ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem;margin:.85rem 0 .15rem;padding:0}
 .flow206 ol li{position:relative;display:flex;align-items:center;flex-direction:column;text-align:center;font-size:.84rem;line-height:1.5;margin:0;padding:0;gap:.42rem}
