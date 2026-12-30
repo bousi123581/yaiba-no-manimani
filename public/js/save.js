@@ -33,7 +33,9 @@ function achievementCatalog(){let a=[
  for(const id of Object.keys(VEIL))a.push(['end:hundred:'+id,Game.get(id).name+'と百年の約束','二人で過ごした年月を記録した。',s=>s.ending?.key==='hundred'&&s.ending.partner===id]);
  a.push(['end:veil','神隠し','人の世を離れ、恋刀と境を越えた。',s=>s.ending?.key==='kamikakushi']);
  for(const id of Object.keys(VEIL))a.push(['end:veil:'+id,Game.get(id).name+'と境の向こうへ','この刀と神隠しの結末を迎えた。',s=>s.ending?.key==='kamikakushi'&&s.ending.partner===id]);
- for(let [key,e] of Object.entries(ENDINGS))a.push(['end:'+key,e.title,e.reason+'の人生を記録した。',s=>s.ending?.key===key]);a.push(['festival192','祭りの記憶','七歳でふるさとの祭りに参加した。',s=>s.childChoices?.festival192>0]);return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
+ for(let [key,e] of Object.entries(ENDINGS))a.push(['end:'+key,e.title,e.reason+'の人生を記録した。',s=>s.ending?.key===key]);a.push(['festival192','祭りの記憶','七歳でふるさとの祭りに参加した。',s=>s.childChoices?.festival192>0]);a.push(['inherit:gate','受け継いだ鍵','前任者の本丸と一振りを引き継いだ。',s=>!!s.heirId],['inherit:year','二度目の春へ','継いだ本丸で就任一周年を迎えた。',s=>!!s.heirId&&Game.years(s)>=1],['raid:stand','門を背に','襲撃の際、皆と本丸を守る道を選んだ。',s=>!!s.defended199],['raid:win','夜明けの番人','政府の援軍が着く前に本丸を守り切った。',s=>!!s.secured199]);
+for(const [i,title] of ['届いた改善要請','監査の通告','門前の監査官','最後の照会'].entries()){const n=6*(i+1);a.push(['audit:'+n,title,'監査の第'+(i+1)+'段階「'+['改善要請','監査通告','立入監査','最終審査'][i]+'」を迎えた。',s=>Math.max(s.auditPeak199||0,s.audit191||0)>=n])}
+return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
 Save.achievements=function(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-achievements')||'{}')||{}}catch{return {}}};
 Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];const reached=new Set(Array.isArray(s.earned194)?s.earned194:[]);
  for(let a of achievementCatalog())if(a.test(s)){if(LifeStats.eligible(a.id))reached.add(a.id);if(!got[a.id]){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a)}}s.earned194=[...reached];try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};

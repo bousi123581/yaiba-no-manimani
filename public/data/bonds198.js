@@ -4,7 +4,7 @@
 //   {event:'history13', text:'審神者が選ぶ行動', memory:'日誌に残る結果'}]}
 // tags は人物の groups と完全一致。members はタグを共有しない個別ID。重複は合算しない。
 (()=>{
- const additions=[
+ const additions=[{"id":"awata","name":"粟田口","members":["yagen_toushirou","midare_toushirou","gokotai","ichigo_hitofuri"],"topics":[{"event":"history9","text":"京都の粟田口で刀を作った人々の本を開く","memory":"同じ刀工が作った刀を図版で探した。短い刀の並ぶ頁に、長い太刀も一振り見つけた。"}]},{"id":"gou","name":"江","members":["buzen_gou","samidare_gou","murakumo_gou"],"topics":[{"event":"history9","text":"名前の刻まれていない刀の作者を調べる","memory":"図書室で郷義弘の刀の写真を見た。銘がなくても、刃や地鉄に手がかりがあるという。"}]},{"id":"hijikata","name":"土方歳三","members":["horikawa_kunihiro","izuminokami_kanesada"],"topics":[{"event":"history13","text":"土方歳三の足取りを地図に描く","memory":"多摩、京、そして箱館。地図を広げ直さないと旅の終わりまで入りきらなかった。"}]},{"id":"toyotomi","name":"豊臣秀吉","members":["ichigo_hitofuri"],"topics":[{"event":"history13","text":"大坂城に集められた品を調べる","memory":"秀吉が身近に置いた刀の長さを、資料をもとに実物大の紙に写した。"}]},
   {id:'horikawa',topics:[{event:'history13',text:'堀川国広が各地を旅した足取りを追う',memory:'国広が刀を打った土地を地図に記すと、思いがけず長い旅路が浮かび上がった。'}]},
   {id:'kanesada',topics:[{event:'history13',text:'「兼定」と刻まれた刀の銘を見比べる',memory:'同じ「兼定」でも字の形が違う。資料の写真を並べ、気づいたところをノートに写した。'}]}
  ];
@@ -72,7 +72,7 @@ window.rosterReview198=function(){
   need(arc?.story&&arc.audit&&arc.advice&&arc.rest&&Game.V190[id],'終幕・監査・謀反');
   if(love){
    need(nov?.length===8&&nov.every((v,i)=>v.stage===1+Math.floor(i/2)&&v.kind===(i%2?'variant':'milestone')&&v.outcomes?.length===3),'恋刀');
-   need(RELATION_DAILY_EDITORIAL.variants.filter(v=>v.character===id&&v.route==='novel'&&v.status==='approved').length===8,'恋刀の日常');
+   need(RELATION_DAILY_EDITORIAL.variants.filter(v=>v.character===id&&v.route==='novel'&&(v.status==='approved'||v.status==='integrated'&&!!Add199[id])).length===8,'恋刀の日常');
    need(SPIRIT_NIGHTS[id]?.length===2&&SPIRIT_NIGHTS[id].every(n=>full(n.choices,2)&&full(n.endings,2)),'霊力供給');
    need(VEIL[id]?.gift&&VEIL[id].call&&VEIL[id].after,'神隠し');
   }else need(!nov&&!VEIL[id]&&!SPIRIT_NIGHTS[id],'対象外ルートを確認');

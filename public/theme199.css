@@ -1,0 +1,31 @@
+:root{--pad199:clamp(16px,4.7vw,26px)}
+html body dialog#modal #modalBody{padding-inline:var(--pad199)!important;padding-block:16px max(18px,env(safe-area-inset-bottom))!important;box-sizing:border-box;overflow-wrap:anywhere}
+html body dialog#modal .modal-head{padding-inline:var(--pad199)!important;gap:12px}
+html body dialog#modal #modalBody>*{min-width:0;max-width:100%;box-sizing:border-box}
+html body dialog#modal.compact-puzzle #modalBody,html body dialog#modal.short-game #modalBody{padding:10px clamp(12px,3.8vw,20px)!important;gap:8px}
+#modalBody .speech .grow{min-width:0}
+#modalBody .speech .bubble{line-height:1.75;overflow-wrap:anywhere}
+html body dialog#modal #modalBody :is(.delivery197,.stage197){background:linear-gradient(145deg,var(--hue197,#483644) 0%,#211c2b 82%)!important;color:white!important}
+html body dialog#modal #modalBody :is(.delivery197,.stage197) :is(h3,small,strong,p){background:transparent!important;color:#fffaf3!important;opacity:1!important;text-shadow:0 1px 3px #231d2a}
+html body dialog#modal #modalBody :is(.delivery197,.stage197) small{color:#ffe9af!important}
+html body dialog#modal #modalBody .letter197 b{color:#fff9e5!important;background:#732d34!important}
+html body .v3layout .gamebar{background:#fff9f0!important;color:#392b34!important;border-color:#ddcbb9!important}
+html body .v3layout .gamebar :is(.datebar,.date-main,.date-right,.home-name,.quickstats,.playbar,.controls,.date-main strong,.date-main small){background:transparent!important;color:#392b34!important;text-shadow:none!important}
+.home-name{overflow-wrap:anywhere;line-height:1.45}
+.school199,.ach-group{border:1px solid #dfceb9;border-radius:12px;margin-block:6px;padding:10px 12px}
+.school199 summary,.ach-group summary{font-weight:700;cursor:pointer;padding:5px 0}
+#modalBody .policy195{font-size:.94rem;line-height:1.6}
+#modalBody #teamCount{font-variant-numeric:tabular-nums;font-weight:bold}
+#modal.dev-modal .section-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px;margin-block:8px}
+#modal.dev-modal .section-switch button{padding:10px 5px;margin:0}
+#modal.dev-modal .shelf193>summary{padding:12px;cursor:pointer;font-weight:700}
+#modal.dev-modal details.shelf193{margin-block:5px}
+#modal.dev-modal .dev-trial-tools{flex-wrap:wrap}
+@media(max-height:590px){html body dialog#modal.short-game #modalBody{padding-block:6px!important}}
+#modalBody button.history-choice .bond199{display:block;margin-top:5px;font-size:.87rem;color:#66432e!important;font-weight:500}
+.closing199{padding:16px 18px;border:1px solid #c2a380;background:#fff8ee;color:#352933;border-radius:15px;line-height:1.85}
+.closing199 p,.closing199 .name{color:#352933!important}
+.closing199 .bubble{background:#f1e3d2!important;color:#352933!important}
+html body dialog.ask195 form{padding:clamp(16px,4.7vw,24px);box-sizing:border-box}
+html body dialog.ask195 form>div{gap:12px}
+@media(max-width:380px){html body dialog#modal .modal-head{gap:8px}#modalBody .speech{gap:9px}#modalBody .speech .portrait{width:42px;height:42px}}
