@@ -8,48 +8,88 @@ window.Sound205=(()=>{
  try{const a=JSON.parse(localStorage.getItem(key));if(typeof a?.on==='boolean'&&[a.bgm,a.se].every(v=>Number.isFinite(v)&&v>=0&&v<=100))prefs=a}catch{}
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
  function notice(msg){const out=document.getElementById('audioStatus');if(out)out.textContent=msg;else if(!blocked){blocked=true;let t=document.getElementById('toast');if(t){t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}}}
- function levels(){if(!ctx)return;for(const [node,k] of [[bg,'bgm'],[fx,'se']])node.gain.setTargetAtTime(prefs.on?prefs[k]/100:0,ctx.currentTime,.015)}
+ const url=id=>'assets/audio/'+id+'.mp3';
+ let direct=false,started=false;
+ const fallback=new Set();
+ function levels(){
+  if(track?.audio)track.audio.volume=prefs.bgm/100;
+  for(const a of playing)if(a.pause)a.volume=prefs.se/100;
+  if(ctx&&bg&&fx)for(const [node,k] of [[bg,'bgm'],[fx,'se']])node.gain.setTargetAtTime(prefs.on?prefs[k]/100:0,ctx.currentTime,.015)
+ }
+ function playFile(id,isMusic){
+  const a=new Audio(url(id));
+  a.loop=isMusic&&!preview;a.volume=prefs[isMusic?'bgm':'se']/100;
+  if(isMusic)track={id,audio:a};else playing.add(a);
+  const done=failed=>{
+   if(isMusic){if(track?.audio!==a)return;track=null}
+   else if(!playing.delete(a))return;
+   if(preview===id)sample('');
+   if(failed)notice('再生できませんでした。設定の「音を確認する」をお試しください。')
+  };
+  a.onended=()=>done(false);a.onerror=()=>done(true);
+  a.play()?.catch(()=>done(true))
+ }
  function unlock(){
   if(!prefs.on||document.hidden)return;
-  try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();bg=ctx.createGain();fx=ctx.createGain();bg.connect(ctx.destination);fx.connect(ctx.destination);levels()}
-   if(ctx.state!=='running')ctx.resume().then(()=>change(desired)).catch(()=>notice('画面をタップすると音声が再開します。'));
-   else if(!track&&desired)change(desired)
-  }catch{notice('このブラウザでは音声を再生できません。')}
+  started=true;
+  if(ctx?.state==='closed'){stopMusic();stopFx();ctx=null;cache.clear()}
+  if(location.protocol==='file:'||!(window.AudioContext||window.webkitAudioContext))direct=true;
+  if(!direct){
+   try{
+    if(!ctx){
+     ctx=new (window.AudioContext||window.webkitAudioContext)();
+     bg=ctx.createGain();fx=ctx.createGain();bg.connect(ctx.destination);fx.connect(ctx.destination);levels();
+    }
+    if(ctx.state!=='running'){
+     const current=ctx;
+     current.resume().then(()=>{if(current===ctx&&current.state==='running')change(desired)}).catch(()=>notice('画面をタップすると音声が再開します。'))
+    }
+   }catch{direct=true}
+  }
+  if(desired&&!track)change(desired)
  }
+ function pauseAudio(){
+  stopFx();stopMusic();
+  if(ctx&&ctx.state!=='closed')ctx.suspend().catch(()=>{})
+ }
+ function resumeAudio(){if(started)unlock();queue()}
  async function buffer(id){
   if(!cache.has(id)){
    if(music[id]){const old=[...cache.keys()].filter(k=>music[k]);while(old.length>=2)cache.delete(old.shift())}
-   let promise=fetch('assets/audio/'+id+'.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{cache.delete(id);notice('音源を読み込めませんでした。');return null});
+   let promise=fetch(url(id)).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>new Promise((ok,fail)=>ctx.decodeAudioData(b,ok,fail))).catch(()=>{cache.delete(id);fallback.add(id);return null});
    cache.set(id,promise)
   }return cache.get(id)
  }
  function stopMusic(seconds=0){
   seq++;if(!track)return;
+  if(track.audio){track.audio.pause();track=null;return}
   let {source,gain}=track;track=null;const t=ctx.currentTime;
   gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(0,t+seconds);if(source.buffer)source.stop(t+seconds+.01)
  }
- function stopFx(){stamp++;for(let s of playing)s.stop();playing.clear()}
+ function stopFx(){stamp++;for(let s of playing)s.pause?s.pause():s.stop();playing.clear()}
  async function change(id){
   desired=id;
-  if(!ctx||!prefs.on||document.hidden||!prefs.bgm||!id){stopMusic();return}
+  if(!started||!prefs.on||document.hidden||!prefs.bgm||!id){stopMusic();return}
   if(track?.id===id)return;
-  stopMusic(.55);const ticket=seq;track={id,source:ctx.createBufferSource(),gain:ctx.createGain()};
+  stopMusic(.55);if(direct||fallback.has(id))return playFile(id,true);const ticket=seq;track={id,source:ctx.createBufferSource(),gain:ctx.createGain()};
   const {source,gain}=track;
   const data=await buffer(id);
   if(ticket!==seq)return;
-  if(!data){track=null;return}
+  if(!data){track=null;return playFile(id,true)}
   source.buffer=data;source.loop=!preview;source.connect(gain);gain.connect(bg);
   gain.gain.value=0;gain.gain.linearRampToValueAtTime(1,ctx.currentTime+.42);
-  source.onended=()=>{source.disconnect();gain.disconnect();if(ticket===seq&&preview===id)sample('')};
+  source.onended=()=>{source.disconnect();gain.disconnect();if(ticket===seq){track=null;if(preview===id)sample('')}};
   source.start()
  }
  async function effect(id,solo=false){
-  if(!ctx||!prefs.on||!prefs.se||document.hidden||(!solo&&(trial||!desired)))return;
+  if(!started||!prefs.on||!prefs.se||document.hidden||(!solo&&(trial||!desired)))return;
   if(!solo&&id==='brush'&&performance.now()-lastBrush<1800)return;
   if(id==='brush')lastBrush=performance.now();
   if(id!=='suzu')lastCue=performance.now();
+  if(direct||fallback.has(id))return playFile(id,false);
   const token=stamp,time=performance.now(),data=await buffer(id);
-  if(!data||token!==stamp||document.hidden||((!solo||id==='slash_v2'&&!trial)&&performance.now()-time>650))return;
+  if(token!==stamp||document.hidden||((!solo||id==='slash_v2'&&!trial)&&performance.now()-time>650))return;
+  if(!data)return playFile(id,false);
   let src=ctx.createBufferSource();src.buffer=data;src.connect(fx);playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();if(solo&&preview===id&&token===stamp)sample('')};src.start()
  }
  function once(p,key){
@@ -77,7 +117,7 @@ window.Sound205=(()=>{
   prev=id;change(id);
   if(p?.type==='farewell'){if(p.answer==null&&once(p,'slash')){stopFx();effect('slash_v2',true)}return}
   if(!id||title)return;
-  if(ctx&&prefs.on&&prefs.se&&id==='raid')buffer('slash_v2');
+  if(ctx&&!direct&&prefs.on&&prefs.se&&id==='raid')buffer('slash_v2');
   let sound='';
   if(mail&&once(p,'mail'+p.stage))sound='message';
   else if((p?.summonedId||p?.stage==='dropReveal')&&once(p,'appear'))sound='appear';
@@ -100,10 +140,10 @@ window.Sound205=(()=>{
  }
  function controls(){
   const slider=(k,l)=>'<label>'+l+' <input type="range" min="0" max="100" data-vol="'+k+'" value="'+prefs[k]+'"><output>'+prefs[k]+'%</output></label>';
-  return '<section class="sound205"><label><input id="soundEnabled" type="checkbox" '+(prefs.on?'checked':'')+'> 音声を再生する</label>'+slider('bgm','BGM')+slider('se','効果音')+'<small id="audioStatus" role="status"></small></section>'
+  return '<section class="sound205"><label><input id="soundEnabled" type="checkbox" '+(prefs.on?'checked':'')+'> 音声を再生する</label>'+slider('bgm','BGM')+slider('se','効果音')+(trial?'':'<button type="button" class="wide" id="soundTest205">音を確認する</button>')+'<small id="audioStatus" role="status"></small></section>'
  }
  function sample(id){
-  stopFx();stopMusic();preview=id;
+  stopFx();stopMusic();desired='';preview=id;
   const out=document.getElementById('audioStatus');
   if(out)out.textContent=id?'試聴中　'+(music[id]||effects[id]):'停止中';
   if(!id){desired='';return}
@@ -128,13 +168,23 @@ window.Sound205=(()=>{
   document.addEventListener('change',e=>{if(e.target.dataset.vol==='se')effect('suzu',true)});
   document.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.id==='soundTest205'){
+    if(!prefs.on)return notice('「音声を再生する」にチェックを入れてください。');
+    if(!prefs.bgm&&!prefs.se)return notice('BGMか効果音の音量を上げてください。');
+    stopMusic();stopFx();
+    if(ctx&&ctx.state!=='running'){const old=ctx;ctx=null;cache.clear();direct=true;if(old.state!=='closed')old.close().catch(()=>{})}
+    unlock();queue();
+    notice(prefs.se?'鈴の音を鳴らします。':'BGMを再開します。');
+    if(prefs.se)effect('suzu',true);else if(!desired)notice('この場面ではBGMが流れません。効果音の音量を上げてお試しください。');return
+   }
    if(b.dataset.sample!=null){sample(b.dataset.sample);return}
    if(trial||!prefs.on||!desired||['lastReply','raidDefense','audio205'].includes(b.dataset.act))return;
    if(b.dataset.act==='novelFocus')effect('bond');else if(b.dataset.act&&b.id!=='holdForge'){const mark=performance.now();setTimeout(()=>{if(lastCue<mark)effect('suzu')},28)}
   },true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFx();ctx?.suspend().catch(()=>{})}else{unlock();queue()}});
-  window.addEventListener('pagehide',()=>{stopFx();ctx?.suspend().catch(()=>{})});
-  window.addEventListener('pageshow',()=>{unlock();queue()});
+  document.addEventListener('visibilitychange',()=>document.hidden?pauseAudio():resumeAudio());
+  window.addEventListener('pagehide',pauseAudio);
+  window.addEventListener('pageshow',resumeAudio);
+  window.addEventListener('focus',resumeAudio);
   queue();
   if(prefs.on!==null)return;
   const ask=document.createElement('dialog');ask.id='ask205';ask.setAttribute('aria-labelledby','askTitle205');
