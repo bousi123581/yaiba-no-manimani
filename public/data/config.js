@@ -1,6 +1,6 @@
 // 調整用。期間は月単位。すべて架空のゲーム内数値。
 window.CFG = {
- version: 2, ranks: ['D','C','B','A','S'], flowers:['梅','椿','菖蒲','藤','桜'], capacities: [12,16,18,21,24], rankWeights:[33,35,22,8,2],
+ version: 2, ranks: ['D','C','B','A','S','SS'], flowers:['梅','椿','菖蒲','藤','桜','月下美人'], capacities: [12,16,18,21,24,26], rankWeights:[33,35,22,8,2],
  tickMs: 2600, timeSteps:{child:60,school:36,teen:12,pre:12,new:1,adult:3,middle:12,elder:24},
  normalCost:100, ticketCost:3, startingResources:650, monthlyIncome:24, maintenance:2,
  appointmentMin:16, appointmentMax:25, anniversary:[1,3,5,10,20,30,50,70],
@@ -11,7 +11,7 @@ window.CFG = {
 };
 // v0.3: 霊力別の長押し時間・特命調査の解放段階
 CFG.version=3;
-CFG.holdByRank=[2000,1600,1200,850,500];
+CFG.holdByRank=[2000,1600,1200,850,500,300];
 CFG.scoutIds=['jikkyuu_mitsutada','hizen_tadahiro','sasanuki','tsurumaru_kuninaga','tomoegata_naginata'];
 CFG.investigationLevels=[3,6,10,15,21,28,36,45,55,70,85,100];
 // 0.4 出陣頻度：月単位。危機時は間隔を短縮（架空の調査イベント）。
@@ -68,7 +68,7 @@ CFG.groupBond={perChoice:75,maxPerSword:225};
 
 // 0.11.13: birth balance and fictional assignment.
 CFG.rankWeights=[24,28,25,18,5];
-CFG.spiritMax=[65,80,90,105,115];
+CFG.spiritMax=[65,80,90,105,115,135];
 CFG.provinces=["備前国", "相模国", "山城国", "大和国", "美濃国", "備中国", "豊後国", "薩摩国", "備後国", "陸奥国", "筑前国", "石見国", "伯耆国", "越中国", "肥後国", "加賀国", "周防国", "豊前国", "肥前国", "越前国", "武蔵国"];
 
 // 0.11.21: 未経験の通常イベントに対する重み。
@@ -81,7 +81,7 @@ CFG.ward.raidByRank=[.0025,.0045,.009,.016,.028];
 CFG.ward.raidIntactBreach=.10;
 
 // 0.11.53: maintained barrier breaches on 10% of otherwise blocked attempts.
-CFG.ward.raidByRank=[.0015,.0025,.0035,.005,.007];
+CFG.ward.raidByRank=[.0015,.0025,.0035,.005,.007,.007];
 CFG.ward.raidMinMonths=12;
 CFG.ward.raidCooldown=24;
 // 0.11.55: 二振りが成立する場合は固有交流優先。候補なしは除外・再配分。
