@@ -22,3 +22,39 @@
 #modal.dialog193.spirit-night[data-shade="night"] #modalBody .night-scene .speech .bubble {
   background:#201e32d9!important;border:1px solid #f9bf8140!important;
 }
+
+/* 神隠し　贈り物、約束、呼び声、境の順に日が傾く */
+#modal.dialog193[data-shade="veil-gold"]{
+ --paper:#fff8e9;--ink:#392939;--sub:#78502d;--pane:#fffdf5;--edge:#bd9667;--action:#724139;--on:#fffaf2;
+ --sky:linear-gradient(158deg,#fffdf5,#fff1d4 73%,#f9deb6)
+}
+#modal.dialog193[data-shade="veil-apricot"]{
+ --paper:#f7d7bb;--ink:#402535;--sub:#6c343e;--pane:#ffefdd;--edge:#ad7461;--action:#723849;--on:#fffaf2;
+ --sky:linear-gradient(164deg,#eac3c4,#ffdbaa 65%,#efa782)
+}
+#modal.dialog193[data-shade="veil-sunset"]{
+ --paper:#edb39b;--ink:#361c32;--sub:#56233c;--pane:#ffe4cd;--edge:#945364;--action:#67344c;--on:#fffaf2;
+ --sky:linear-gradient(175deg,#c795a7,#f3a17c 67%,#ffc681)
+}
+#modal.dialog193[data-shade="veil-dusk"],.record193.veil-record,.ending.dusk193.veil-record{
+ --paper:#543954;--ink:#fffbf0;--sub:#ffe2ad;--pane:#53364e;--edge:#df9c89;--action:#ffdfae;--on:#402039;
+ --sky:radial-gradient(ellipse 96% 24% at 70% 109%,#ffa960 0%,transparent 90%),linear-gradient(172deg,#493956,#653957 54%,#8d414b 94%);
+ color-scheme:dark
+}
+#modal.dialog193[data-shade^="veil-"],.record193.veil-record,.ending.dusk193.veil-record{background:var(--sky)!important}
+#modal.dialog193[data-shade^="veil-"] .modal-head{background:transparent!important}
+#modal.dialog193[data-shade^="veil-"]::backdrop{background:#30203373}
+#modal.dialog193[data-shade="veil-dusk"]::backdrop{background:#301d38a8}
+#modal.dialog193[data-shade="veil-dusk"] #modalBody{padding-bottom:clamp(38px,7vh,58px)!important}
+#modal.dialog193[data-shade="veil-sunset"] #modalBody button.veil-cut[data-act="resolve"]{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;
+ gap:12px;min-height:min(44dvh,20rem);background:radial-gradient(ellipse at 50% 90%,#ffe5ad,#ffbf91 48%,#e69e9c 87%,#d6929f)!important;
+ color:var(--ink)!important;animation:none
+}
+#modal.dialog193[data-shade="veil-sunset"] .veil-cut img{width:clamp(76px,16dvh,126px);height:clamp(76px,16dvh,126px);border-radius:50%;object-fit:cover;background:white;border:2px solid #fff1c9;box-shadow:0 0 26px #fff1c9}
+#modal.dialog193[data-shade^="veil-"] #modalBody .veil-boundary{border-color:var(--edge)}
+#modal#modal.dialog193[data-shade^="veil-"] #modalBody button.choice,
+#modal#modal.dialog193[data-shade^="veil-"] #modalBody .sani194>div{
+ background:var(--action)!important;color:var(--on)!important;border-color:var(--edge)!important
+}
+#modal#modal.dialog193[data-shade^="veil-"] #modalBody button:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px}
