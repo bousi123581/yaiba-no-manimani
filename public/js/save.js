@@ -5,9 +5,9 @@ window.Save={
  rememberEncounters(s,extra=[]){try{let ids=[...new Set([...this.encounters(s),...extra.filter(id=>Game.get(id))])];localStorage.setItem(CFG.saveKey+'-encounters',JSON.stringify(ids));return true}catch(e){return false}},
  archive(){try{let a=JSON.parse(localStorage.getItem(CFG.saveKey+'-archive')||'[]');return Array.isArray(a)?a.map(Game.retireArchive):[]}catch(e){return []}},
  remember(s){try{let a=this.archive(),key=s.name+'|'+s.seed+'|'+s.month;if(!a.some(x=>x.key===key)){a.unshift({key,name:s.name,month:s.month,appointed:s.appointed,ending:s.ending,moments192:life192Rows(s),rank:s.rank,birthRank:s.birthRank,origin:s.origin,province:s.province,legacy:Game.nextLegacy(s)});localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(a.slice(0,40)))}return true}catch(e){return false}},
- download(name,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},
+ download(name,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)},
  export(s){this.download('yaiba-save.json',new Blob([JSON.stringify({save:s,archive:this.archive(),encounters:this.encounters(s)},null,2)],{type:'application/json'}))},
- async import(file){if(file.size>8e6)throw Error('ファイルが大きすぎます');let x=JSON.parse(await file.text()),s=Game.migrate(x.save||x);this.rememberEncounters(this.read());if(Array.isArray(x.archive))try{localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(x.archive.slice(0,40).map(Game.retireArchive)))}catch(e){}this.rememberEncounters(s,Array.isArray(x.encounters)?x.encounters:[]);this.write(s);return s}
+ async import(file){if(file.size>8e6)throw Error('ファイルが大きすぎます');let x=JSON.parse(await file.text()),s=Game.migrate(x.save||x);this.rememberEncounters(this.read());if(Array.isArray(x.archive))try{localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(x.archive.slice(0,40).map(Game.retireArchive)))}catch(e){}this.rememberEncounters(s,Array.isArray(x.encounters)?x.encounters:[]);if(!this.write(s))throw Error('保存容量を確認してください。');return s}
 };
 
 function achievementCatalog(){let a=[
@@ -48,7 +48,8 @@ Save.updateReadingAchievements=function(){if(!window.Novel)return [];const got=t
  if(all&&Novel.ids.length)unlock('reading:all');if(news.length)try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news;
 };
 const oldImport=Save.import;
-Save.export=function(s){this.updateReadingAchievements();this.download('yaiba-save.json',new Blob([JSON.stringify({format:'yaiba-v61',save:s||null,archive:this.archive(),encounters:this.encounters(s),achievements:this.achievements(),reading:window.Novel?.exportRecords()},null,2)],{type:'application/json'}))};
+Save.backupText=function(s){this.updateReadingAchievements();return JSON.stringify({format:'yaiba-v61',save:s||null,archive:this.archive(),encounters:this.encounters(s),achievements:this.achievements(),reading:window.Novel?.exportRecords()})};
+Save.export=function(s){this.download('yaiba-save.json',new Blob([this.backupText(s)],{type:'application/json'}))};
 Save.import=async function(file){if(file.size>8e6)throw Error('ファイルが大きすぎます');const x=JSON.parse(await file.text());if(!x||typeof x!=='object'||Array.isArray(x)||x.format!=='yaiba-v61')throw Error('旧版のセーブはこの試験版では引き継げません。元の版で保管してください。');this.lastImportReadingOnly=false;let s;
  if(Object.hasOwn(x,'save')&&x.save===null){if(x.reading?.version!==1||!x.reading.characters||typeof x.reading.characters!=='object'||Array.isArray(x.reading.characters))throw Error('対応していない読書記録です');this.lastImportReadingOnly=true;s=this.read();if(Array.isArray(x.archive)){const seen=new Set(),merged=[...this.archive(),...x.archive].filter(a=>a&&typeof a.key==='string'&&!seen.has(a.key)&&seen.add(a.key));try{localStorage.setItem(CFG.saveKey+'-archive',JSON.stringify(merged.slice(0,40)))}catch{}}this.rememberEncounters(s,Array.isArray(x.encounters)?x.encounters:[]);
  }else s=await oldImport.call(this,file);
