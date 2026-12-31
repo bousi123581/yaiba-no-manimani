@@ -1,0 +1,24 @@
+/* The lamp is confined to the nighttime supply scene. */
+#modal.dialog193.spirit-night[data-shade="night"] {
+  --edge:#b39072; --sub:#ffdfb2; --ink:#fff9ed; --pane:#302b3b;
+  background:
+    radial-gradient(ellipse 78% 58% at 101% 22%, #a35322 0%, #743b21 23%, #4b2b2a99 54%, transparent 86%),
+    radial-gradient(ellipse 90% 42% at 12% 106%, #61332c, transparent 79%),
+    linear-gradient(150deg,#11182e 8%,#252138 58%,#101629) !important;
+}
+#modal.dialog193.spirit-night[data-shade="night"] .modal-head {
+  background:linear-gradient(90deg,#10162ec9,#38233270)!important;
+  border-bottom-color:#ffce8d61!important;
+}
+#modal.dialog193.spirit-night[data-shade="night"] #modalBody .night-arrival {
+  background:
+    radial-gradient(ellipse at 50% 34%,#ec964238,transparent 53%),
+    linear-gradient(180deg,#100d210d,#100e20ad)!important;
+  border-color:#ffcf9266!important;
+}
+#modal.dialog193.spirit-night[data-shade="night"] .night-orbit {
+  border-radius:50%;box-shadow:0 0 30px 5px #ffb04b42,0 0 66px 15px #ed76252e;
+}
+#modal.dialog193.spirit-night[data-shade="night"] #modalBody .night-scene .speech .bubble {
+  background:#201e32d9!important;border:1px solid #f9bf8140!important;
+}
