@@ -24,7 +24,7 @@ function achievementCatalog(){let a=[
  ['repair','四季の守護','結界を完全に修復した。',s=>s.perfectRepair],
  ['ward','守られた本丸','結界で異変を防いだ。',s=>s.wardPrevented],
  ['recovery','立て直された本丸','運営を立て直した。',s=>s.recoveredManagement],
- ['promotion','霊力供給','霊力ランクが昇格した。',s=>s.rank>s.birthRank],['schoolPrimary','新しい教室','小学校入学の出来事を経験した。',s=>(s.childChoices?.primary||0)>0],['schoolMiddle','次の教室','中学校入学の出来事を経験した。',s=>(s.childChoices?.middleSchool||0)>0]];
+ ['moon_ss','一夜に咲く花','霊力供給で月下美人（SS）に到達した。',s=>s.promoted&&s.rank===5],['promotion','霊力供給','霊力ランクが昇格した。',s=>s.rank>s.birthRank],['schoolPrimary','新しい教室','小学校入学の出来事を経験した。',s=>(s.childChoices?.primary||0)>0],['schoolMiddle','次の教室','中学校入学の出来事を経験した。',s=>(s.childChoices?.middleSchool||0)>0]];
  for(let c of Game.chars()){a.push(['meet:'+c.id,c.name+'との縁',c.name+'を迎えた。',s=>s.swords.some(x=>x.id===c.id)]);for(let [i,label] of ['相棒','懐刀','我が忠臣'].entries())a.push(['loyal:'+c.id+':'+i,c.name+'・'+label,c.name+'との'+label+'の関係が成立した。',s=>s.swords.some(x=>x.id===c.id&&x.relationship?.route==='loyal'&&x.relationship.progress>=(i+1)*2)]);if(Game.romanceData(c.id)){for(let [i,label] of ['好意','恋慕','恋刀','婚姻'].entries()){let stage=i+1,id=stage===4?'married':'stage'+stage;a.push(['story:'+c.id+':'+id,c.name+'・物語の'+label,'恋刀の物語で'+label+'の主要章を読了した（旧版の記録を含む）。',s=>s.swords.some(x=>x.id===c.id&&x.romance?.stage>=stage)||!!window.Novel?.data[c.id]?.some((sc,j)=>sc.kind==='milestone'&&sc.stage===stage&&Novel.progress(c.id,s).completed.includes(j))]);}}}
  for(const id of window.Novel?.ids||[]){const name=Game.get(id).name;a.push(['reading:'+id,name+'・全編読了',name+'の全収録章を読了した。',s=>Novel.progress(id,s).completed.length===Novel.data[id].length]);}
  if(window.Novel?.ids.length)a.push(['reading:all','すべての物語を巡って',`全${Novel.ids.length}振りの物語を読了した。`,()=>false]);
@@ -35,6 +35,8 @@ function achievementCatalog(){let a=[
  for(const id of Object.keys(VEIL))a.push(['end:veil:'+id,Game.get(id).name+'と境の向こうへ','この刀と神隠しの結末を迎えた。',s=>s.ending?.key==='kamikakushi'&&s.ending.partner===id]);
  for(let [key,e] of Object.entries(ENDINGS))a.push(['end:'+key,e.title,e.reason+'の人生を記録した。',s=>s.ending?.key===key]);a.push(['festival192','祭りの記憶','七歳でふるさとの祭りに参加した。',s=>s.childChoices?.festival192>0]);a.push(['inherit:gate','受け継いだ鍵','前任者の本丸と一振りを引き継いだ。',s=>!!s.heirId],['inherit:year','二度目の春へ','継いだ本丸で就任一周年を迎えた。',s=>!!s.heirId&&Game.years(s)>=1],['raid:stand','門を背に','襲撃の際、皆と本丸を守る道を選んだ。',s=>!!s.defended199],['raid:win','夜明けの番人','政府の援軍が着く前に本丸を守り切った。',s=>!!s.secured199]);
 for(const [i,title] of ['届いた改善要請','監査の通告','門前の監査官','最後の照会'].entries()){const n=6*(i+1);a.push(['audit:'+n,title,'監査の第'+(i+1)+'段階「'+['改善要請','監査通告','立入監査','最終審査'][i]+'」を迎えた。',s=>Math.max(s.auditPeak199||0,s.audit191||0)>=n])}
+for(const [id,q] of Object.entries(VISITORS))a.push(['guest:'+id,q.badge,Game.get(id).name+'を専用の出会いから迎えた。',s=>s.vis100?.people?.[id]?.state==='joined']);
+a.push(['guest:all','五つの縁','一度の人生で特別な縁を持つ五振りが揃った。',s=>Object.keys(VISITORS).every(id=>Game.active(s).some(x=>x.id===id))]);
 return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
 Save.achievements=function(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-achievements')||'{}')||{}}catch{return {}}};
 Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];const reached=new Set(Array.isArray(s.earned194)?s.earned194:[]);
