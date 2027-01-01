@@ -5,7 +5,13 @@ window.LifeStats=(()=>{
  const eligible=id=>id!=='reading:all'&&!id.startsWith('read:');
  const playerKey=prefix+':player',sent=prefix+':sent';
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
- const badge=(id,byPlayer=false)=>enabled&&(eligible(id)||byPlayer)?'<span class="rate194" style="display:block;margin:0" data-rate194="'+id+'">—</span>':'';
+ function badge(id,byPlayer=false){
+  if(!enabled||(!byPlayer&&!eligible(id)))return '';
+  const rate='<span class="rate194" style="display:block;margin:0" data-rate194="'+id+'">—</span>';
+  if(byPlayer)return rate;
+  const pair=(label,attr)=>'<span style="display:inline-block;margin-inline-start:.6em;font-size:.78em;white-space:nowrap">'+label+' <span data-rate194="'+id+'" '+attr+'>—</span></span>';
+  return pair('解除','data-browser103="1"')+pair('人生','')
+ }
  function footer(){return enabled?`<div data-lives102 aria-live="polite" style="display:block;position:static;width:auto;margin:1em 0 0;padding:1.35em .25em .65em;border:0;border-top:1px solid currentColor;color:inherit;background:transparent;text-align:center;font:inherit;line-height:1.8">審神者の人生を集計中…</div>`:''}
  function status(byPlayer=false){
   return enabled?'<small data-note194 aria-live="polite">'+(byPlayer?'解除率を確認中…':'達成率を確認中…')+'</small>':''
@@ -166,8 +172,8 @@ window.LifeStats=(()=>{
   if(!trial&&!byPlayer)record(t);
   function draw(){
    if(views.get(root)!==token||!note.isConnected)return;
-   const v=cached(),data=byPlayer?v?.players:v?.lives;
-   note.textContent=(byPlayer?'全体の解除率（ブラウザ別）':'全体の達成率（人生別）')+'　'+statusText(v);
+   const v=cached();
+   note.textContent=(byPlayer?'全体の解除率（ブラウザ別）':'解除＝ブラウザ別の解除率 ／ 人生＝人生別の達成率')+'　'+statusText(v);
    if(lives){
     if(!v)lives.textContent=fail()?'審神者の人生の累計は、現在取得できません。':'審神者の人生を集計中…';
     else{
@@ -175,13 +181,14 @@ window.LifeStats=(()=>{
      lives.querySelector('small').textContent=statusText(v)
     }
    }
-   if(!data)return;
+   if(!v)return;
    for(const el of root.querySelectorAll('[data-rate194]')){
+    const browser=byPlayer||el.dataset.browser103==='1',data=browser?v.players:v.lives;
     const n=data.counts[el.dataset.rate194]??0;
     if(!data.total||!Number.isSafeInteger(n)||n<0||n>data.total){el.textContent='—';continue}
     const percent=(100*n/data.total).toFixed(1);
     el.textContent=n&&percent==='0.0'?'<0.1%':n<data.total&&percent==='100.0'?'>99.9%':percent+'%';
-    el.title=byPlayer?'ブラウザ別の解除率':n+' / '+data.total+' 人生'
+    el.title=browser?'ブラウザ別の解除率':n+' / '+data.total+' 人生'
    }
   }
   redraw.set(note,draw);draw();await sync({show:true,trial,flush:!!t?.ending&&!trial});
