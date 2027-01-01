@@ -176,7 +176,137 @@ function publicHistory100(){
  <article><h3>遊びやすさと音の設定</h3><p>進行速度の変更、オート進行、BGM・効果音、セーブデータの書き出しと読み込み</p></article>
  </div>`,'free')
 }
-function devHistory100(){if(!sandboxMode)return;show('更新履歴',btn('一覧へ','devSection','home')+`<div class="title-update-log"><article class="title-update-latest"><small>最新の更新</small><h3>v1.0.3</h3><p>AndroidのJSON引き継ぎ、全テンポのAUTO、特殊入手5振りの再発、集計通信の調整。終幕と試遊の実績に割合を併記。肥前忠広ほか神隠しの物語を改稿。大包平・宗三・今剣・実休・長谷部の個別会話と、巴形と長谷部の近侍争いを含む交流を更新。</p></article><article><h3>v1.0.2</h3><p>プレイしたブラウザ数と終幕数を裏コマンドに追加。実績一覧はブラウザ単位、人生記録は周回単位で集計。試遊を除外。集計を統合し、約6時間ごとの表示更新・30分ごとのまとめ送信・失敗時の再送に対応。試遊の霊力をSSに変更し、近侍・隊長の選択と実績全解除のプレビューを追加。JSON共有と貼り付けに対応。長義の一人称を修正。通常プレイは自動集計。実績一覧と人生記録の末尾に累計を表示。</p></article><article><h3>v1.0.1</h3><p>特殊入手の案内を公開。音声の再開・読み込み失敗時の再生方法を調整し、設定に音の確認ボタンを追加。</p></article><article><h3>v1.0.0</h3><p>初公開。近侍の節目と縁のきっかけに35振りの会話と選択後の返事を追加。真名・神隠しの試遊を人物別に変更。過去の履歴を裏コマンドに移動。</p><p>サイレント修正　神隠しの贈り物から結末までの配色を段階的に変更。大包平・陸奥守吉行の約束と境での会話、再度の誘いを改稿。</p><p>霊力供給で桜（S）から月下美人（SS）へ昇格。最大霊力135、通常枠26振り。実績「一夜に咲く花」を追加。</p><p>特殊な出会い5振り、配属申請、刀剣記録の手掛かり、専用実績6件を追加。継承は通常枠。SSの鍛刀は0.3秒。</p><h3>第209版</h3><p>霊力供給の夜に、部屋を照らす暖かな灯りを加えました。</p><h3>第208版</h3><p>広間・縁側・厨で誰を見かけたかが分かるようになりました。贈り物を渡すと、相手からひと言が返ってきます。刀帳や鍛刀所、状態の画面も整えました。</p><h3>第207版</h3><p>刀帳で「今の気持ち」が読めます。「本丸で過ごす」から、見かけた一振りに声を掛けたり、贈り物やご馳走を用意したりできるようになりました。</p><h3>第206版</h3><p>内番で馬当番と畑仕事を選べます。刀剣男士からのお誘いは、交流の間隔に合わせて控えめに。刀剣記録と実績一覧を整理し、遊び方に図を加えました。</p><h3>第205版</h3><p>本丸の日常や物語に合わせて音楽と効果音が流れます。初回に音の有無を選び、設定からいつでも音量を変えられます。</p><h3>第204版</h3><p>近侍やよく話す刀剣男士から、食事や休憩に誘われるようになりました。忙しい日は、穏やかに断っても大丈夫です。近侍を長く務めた節目の会話と、人生の記録に残る思い出を追加しました。</p><h3>第203版</h3><p>就任前の縁を一覧にしました。近侍と特別鍛刀は顔を見ながら選べます。霊力供給の夜と、ふたりで迎える朝の物語を見直しました。</p></article><article><h3>第202版</h3><p>刀剣男士たちの訴えや、本丸に異変が起きた時の演出を追加しました。霊力供給では、一緒に迎える朝と、おやすみを交わす夜の両方を描き直しました。</p></article><article><h3>第201版</h3><p>霊力供給の夜の物語を磨き、政府監査の画面を書状と同じ色にしました。</p></article><article><h3>第200版</h3><p>霊力供給の物語に、二人で迎える朝を描きました。夜明けとともに画面の色も変わります。</p><p>時の政府からの書状と監査官の来訪を新しい演出にしました。就任前の選択肢と、行動の効果の表示も整えました。</p></article><article><h3>第199版</h3><p>新たに11振りが加わり、出会える刀剣男士が35振りになりました。</p><p>就任前に粟田口、江、土方歳三、豊臣秀吉にまつわる題材を選べます。どの一振りと縁が結ばれるかは、出会ってからのお楽しみです。</p><p>継承・襲撃・監査の実績を追加しました。刀剣記録は刀派ごとに開けます。</p><p>部隊編成では先に調査方針を選びます。複数の刀剣男士が話す場面は、話し手ごとに吹き出しの色を変えました。</p></article><article><h3>第198版</h3><p>自由研究に堀川と兼定の題材が加わりました。</p></article><article><h3>第197版</h3><p>誕生や本丸継承の場面を新しくし、監査の通知と人生の記録を読みやすくしました。</p></article><article><h3>第196版</h3><p>帰還時や人生の節目の会話を見直しました。</p></article><article><h3>第195版</h3><p>調査方針によって出やすい札が変わるようになりました。</p></article><article><h3>第194版</h3><p>部隊で最初に選んだ一振りが隊長を務めます。</p></article></div>`,'debug')}
+function devHistory100(){
+ if(!sandboxMode)return;
+ const entries=[
+ [
+  "v1.0.3",
+  "刀剣記録・終幕・開発履歴",
+  "特殊入手5振りも未確認時は「？？？」。刀派と入手ヒントは保持。過去の人生で出会った刀は従来どおり名前を表示。",
+  "三日月宗近の未確認カードにヒントだけが残ることを確認。人生記録は左右の余白、本丸のその後から実績までの間隔、保存・共有のボタン配置を確認。裏履歴は版別に開閉。公開履歴の追加なし。"
+ ],
+ [
+  "v1.0.2",
+  "実績集計・引き継ぎ・試遊",
+  "端末の集計値を保持。更新は約6時間、まとめ送信は約30分を目安にし、失敗時は再送。裏コマンドの試遊を集計から除外。",
+  "実績と終幕の累計、裏のブラウザ数を確認。試遊の霊力SS、実績全解除の表示、長義の一人称「俺」、セーブ共有と貼り付けも確認。"
+ ],
+ [
+  "v1.0.1",
+  "特殊入手の案内・音声",
+  "特殊入手を公開履歴で案内。音声の再開と読み込み失敗時の再生処理を調整。",
+  "設定で音の確認を実行。音量を変え、他アプリから復帰して再生を確認。"
+ ],
+ [
+  "v1.0.0",
+  "初公開・神隠し・SS・特殊入手",
+  "近侍の節目と縁のきっかけに35振りの返事を追加。神隠しは贈り物から黄昏まで段階配色。大包平と陸奥守吉行の約束・境・再度の誘いを改稿。",
+  "人物別の真名・神隠しを試遊。霊力供給で桜（S）→月下美人（SS）、最大霊力135、通常枠26、鍛刀0.3秒と実績「一夜に咲く花」を確認。特殊入手5振りの配属申請、ヒント、専用実績6件、継承時の通常枠扱いも確認。"
+ ],
+ [
+  "第209版",
+  "霊力供給・試遊",
+  "夜の背景に暖色の灯りを追加。",
+  "真名・神隠しの入口と霊力供給の夜の背景を確認。"
+ ],
+ [
+  "第208版",
+  "本丸の居場所・贈り物",
+  "広間・縁側・厨に見かけた刀を表示。贈り物の反応を追加し、刀帳・鍛刀所・状態画面を整理。",
+  "各場所の表示と贈り物決定後の台詞を確認。"
+ ],
+ [
+  "第207版",
+  "交流の動機・資源消費",
+  "刀帳に「今の気持ち」を追加。贈り物とご馳走を用意する行動を追加。",
+  "本丸で過ごす画面から交流と消費の流れを確認。"
+ ],
+ [
+  "第206版",
+  "内番・誘い・一覧",
+  "馬当番と畑仕事を分離。交流間隔に応じて誘いを調整。刀派なしを統合し、実績を複数列で表示。遊び方に図を追加。",
+  "内番の台詞、長谷部と巴形の分類、実績一覧と遊び方を確認。"
+ ],
+ [
+  "第205版",
+  "音楽と効果音",
+  "初回の音声選択と設定の音量調整を追加。",
+  "日常・忠臣の曲と運命の札の斬撃音を確認。"
+ ],
+ [
+  "第204版",
+  "誘い・節目・回想",
+  "近侍や交流の多い刀からの誘い、長期近侍の節目と終幕の思い出を追加。",
+  "誘いを受ける場合と断る場合、人生記録の回想を確認。"
+ ],
+ [
+  "第203版",
+  "縁・近侍・特別鍛刀",
+  "縁の候補を同列に整理。近侍と特別鍛刀の選択にアイコンを追加。霊力供給の会話を改稿。",
+  "候補の顔と名前の対応、夜と朝の会話を確認。"
+ ],
+ [
+  "第202版",
+  "謀反・霊力供給",
+  "謀反に至る訴えと本丸の異変にカットインを追加。霊力供給の受諾と辞退を別の結びに変更。",
+  "訴えの前の演出と、霊力供給の両分岐で翌朝の描写の違いを確認。"
+ ],
+ [
+  "第201版",
+  "監査・霊力供給",
+  "監査の書状と直後のモーダルを同系色に統一。夜の会話を改稿。",
+  "監査の通知から本文まで配色と文字の視認性を確認。"
+ ],
+ [
+  "第200版",
+  "夜明け・政府通達",
+  "霊力供給の朝に配色を切替。書状と立入監査の演出を分離。就任前の選択肢と効果表示を整理。",
+  "夜から朝への切替、通達と来訪の違い、縁選択でグループ名が出ないことを確認。"
+ ],
+ [
+  "第199版",
+  "11振り追加・編成・実績",
+  "総数35振り。就任前の題材に粟田口・江・土方歳三・豊臣秀吉を追加。継承・襲撃・監査の実績、刀派別記録、複数話者の色分けを追加。",
+  "就任前の候補と刀派別の人数、調査方針から編成への順序、二振りの吹き出しを確認。"
+ ],
+ [
+  "第198版",
+  "自由研究",
+  "就任前の題材に堀川・兼定の縁を追加。",
+  "自由研究で選べる題材を確認。"
+ ],
+ [
+  "第197版",
+  "誕生・継承・監査",
+  "誕生時の出自と地域、継承時の出迎え、監査の通達と人生記録のレイアウトを調整。",
+  "誕生時の霊力非表示と、就任後の花名・ランク表示を確認。"
+ ],
+ [
+  "第196版",
+  "帰還・人生の節目",
+  "帰還と人生の節目に使う会話を改稿。",
+  "出撃前の台詞が帰還時に混じらないか確認。"
+ ],
+ [
+  "第195版",
+  "調査方針",
+  "方針ごとに札の出現傾向を変更。",
+  "方針を変えて複数回出陣し、戦闘と他の札の出方を比較。"
+ ],
+ [
+  "第194版",
+  "部隊の選択順",
+  "選択した順番で隊長を決定。",
+  "一覧の下の刀を最初に選び、番号1と出撃・帰還時の話者を確認。"
+ ]
+];
+ const recent=[
+ ['前回の差分 ／ 交流と個別会話','大包平・宗三左文字・今剣・実休光忠・へし切長谷部の雑談、内番、出陣と遠征、引退の言葉を調整。巴形と長谷部の「近侍は一振り」など二振りの交流6件、冬の「炬燵の鳥」、夏と秋の日誌2件。','近侍争いの3分岐で近侍設定は不変。「名を呼ぶだけ」の最初の選択後は3回まで追加で呼べる。加算は一会話分。今剣と岩融は保留。'],
+ ['公開時 ／ 進行・特殊入手・統計','AndroidのJSON出力にコピーによる引き継ぎを用意。各テンポのAUTO操作を修正。特殊入手の辞退後、5年経過し条件を満たせば一度だけ再案内。集計通信を調整。','再案内を辞退しても三度目はない。終幕と試遊の実績に全体の解除率が出ることを確認。肥前忠広ほか神隠しの改稿は裏履歴のみ。']
+ ];
+ const note=([title,change,test])=>'<section><h4>'+h(title)+'</h4><p>'+h(change)+'</p><p><strong>確認箇所</strong>　'+h(test)+'</p></section>';
+ show('開発用更新履歴',btn('一覧へ','devSection','home')+'<div class="build105">'+entries.map(([v,title,change,test],i)=>'<details'+(i?'':' open')+'><summary>'+h(v)+'　'+h(title)+'</summary>'+note([i?'変更内容':'今回の差分',change,test])+(i?'':recent.map(note).join(''))+'</details>').join('')+'</div>','debug')
+}
 const voices189={"kashuu_kiyomitsu": ["ほら、出口はこっち。俺のことはいいから、早く！", "主を無事に帰すまでが俺の仕事でしょ。任せて。", "……やだな。最後くらい、ちゃんと可愛い顔で送り出したかったのに。"], "kasen_kanesada": ["道は僕が開こう。振り返ってはいけないよ。", "君を守り通してこそ、僕は君の刀だ。さあ、お行き。", "君と見た桜が、今になって目に浮かぶよ。……さあ、行ってくれ。"], "mutsunokami_yoshiyuki": ["こっちはわしらに任せちょけ！　はよう！", "おんしの明日を守るがが、わしの最後の大仕事ぜよ！", "おんしと見たいもんが、まだようけあったがのう。"], "yamanbagiri_kunihiro": ["俺が道を開く。走れ！", "俺を信じてくれ。あんたをここで死なせはしない。", "……あんたが俺の名を呼ぶ声、もう一度聞かせてくれ。"], "hachisuka_kotetsu": ["退路は確保した。今のうちに行くんだ！", "君の護衛を引き受けたんだ。最後まで全うさせてくれ。", "すまない。今、君の手を取ったら、放せそうにない。"], "imanotsurugi": ["あるじさま、いまのうちに、はしってください！", "だいじょうぶです。あるじさまのうしろは、ぼくがまもります！"], "jikkyuu_mitsutada": ["こっちだよ。足元に気をつけて。", "僕が引き受けよう。君の行く先に、火の手は届かせない。", "君のことは、何度焼けても思い出せる気がするよ。"], "hizen_tadahiro": ["ぼさっとすんな。こっから先はおれがやる。", "あんたを逃がす時間くらい、おれが稼いでやる。", "……行けよ。引き止めたくなるだろうが。"], "sasanuki": ["おっと、そっちは行き止まり。こっちから抜けて。", "背中はオレに預けて。あんたはそのまま、まっすぐね。", "あーあ。こんな時こそ、気の利いたこと言いたいのにね。"], "heshikiri_hasebe": ["主、今です。どうかお急ぎを！", "主の御無事こそ、俺の望みです。ここはお任せください。", "……主。どうか、生きてください。俺からの、たった一つの願いです。"], "tsurumaru_kuninaga": ["さあ、今だ！　ここは俺が引き受けよう。", "きみを無事に送り届ける。こいつは譲れないんでね。", "参ったな。きみを笑わせるつもりが、俺の方が泣きそうだ。"], "ookurikara": ["行け。ここは俺が斬る。", "あんたの背中は俺が守る。前だけ見てろ。", "……あんたの顔を、もう少し見ていたかった。"], "tomoegata_naginata": ["主、道が開いた。今のうちだ。", "主を守るために俺がいる。案ずることはない。", "主と過ごした日々が、俺の物語になった。……感謝する。"], "ookanehira": ["俺が立つ限り、ここは通さん！　行け！", "お前の守りはこの大包平が引き受けた。何をためらう！", "……俺にも、惜しいと思う時間があったのだな。お前と過ごす時間だ。"], "souza_samonji": ["こちらへ。まだ間に合います。", "あなたを逃がすために、この刃を使いましょう。", "……どうか、あなたは自由に生きてくださいね。"], "shokudaikiri_mitsutada": ["こっちだよ。僕の合図で走って！", "君を無事に送り出すまで、格好つけさせてくれよ。", "ごめんね。明日の朝ごはん、約束してたのにね。"], "uguisumaru": ["こっちは俺に任せて、先に行け。", "お前の命だ。大事にしてくれ。俺もそのためにここにいる。", "……もう一服くらい、お前と茶を飲みたかったな。"], "mikazuki_munechika": ["さあ、道が開けたぞ。行っておいで。", "案ずるな。主を送り出すまで、この三日月が守ろう。", "おぬしと過ごすうち、時が短いと思うようになってな。"], "goke_kanemitsu": ["主、こっち！　走れる？", "主の背中は僕に任せて。ちゃんと守るから！", "……困ったな。君を送り出すの、こんなに難しいんだね。"], "himetsuru_ichimonji": ["主、こっち。早く行きな。", "主のことは、おれがちゃんと逃がすから。", "……ねえ、主。ちょっとだけ、顔見せて。"], "ichimonji_norimune": ["ほれ、今のうちにお行き。", "お前さんを送り出すくらい、俺に任せてくれんかね。", "はは、いかんなあ。今になって別れが惜しくなるとは。"], "nansen_ichimonji": ["走れ、主！　こっちは任せろ、にゃ！", "あんたの背中にゃ、指一本触れさせねえよ。", "……もうちょい、あんたのそばにいたかった、にゃ。"], "yamanbagiri_chougi": ["道は開けたよ。さあ、急いで。", "君が俺に任せたんだ。期待には応えてみせるよ。", "……そんな顔をされたら、俺だって離れがたくなるだろう？"], "yamatonokami_yasusada": ["主、今だよ！　早く！", "僕に任せて。主のところまでは行かせないよ。", "ねえ、僕のこと、たまには思い出してね。"]};
 for(const [id,t] of Object.entries(Add199)){voices189[id]=t.defend;notice193[id]=t.v[2]}
 function hp189(x){
@@ -720,7 +850,7 @@ async function preparePhoto188(state,withText=false){
 function renderEnding(){let e=s.ending;app.innerHTML=`<section class="card ending stack ${tone193(e)}">${e.farewell199?`<section class="closing199"><p>${h(e.farewell199[0])}</p>${person(e.farewellWho,e.farewell199[1])}<p>${h(e.farewell199[2])}</p></section>`:''}${page192(s)}<h3>この人生で達成した実績</h3><div class="ending-achievements">${LifeStats.entries(s).map(a=>`<p>◇ ${h(a.title)}${LifeStats.badge(a.id)}</p>`).join('')||'<p>まだ実績はありません。</p>'}</div>${LifeStats.status()}<div class="row">${btn('写真に保存（PNG）','png','','primary')}${btn('SNS共有','share')}${btn('結果をコピー','copy')}${btn('セーブを書き出す','export')}</div>${btn('新しく人生を始める','newLegacy','','primary wide')}${btn('過去の人生記録','archive','','wide')}${btn('最初の画面に戻る',sandboxMode?'devExit':'title','','wide')}${LifeStats.footer()}</section>`;LifeStats.fill(app,s,sandboxMode)}
 // Export the same ending layout with all chronological pages expanded. No state mutation.
 window.YaibaEndingExport=function(){const src=app.querySelector('.ending');if(!src||!s?.ending)return null;let root=src.cloneNode(true),old=root.querySelector('.life-epilogue');if(old){let div=document.createElement('div');div.innerHTML=(s.ending.epilogue||Game.lifeEpilogue(s)).map((_,i)=>epiloguePanel(s.ending,i)).join('');old.replaceWith(...div.children);}for(let el of root.querySelectorAll('button,input,select,textarea'))el.remove();for(let el of root.querySelectorAll('.row'))if(!el.textContent.trim()&&!el.children.length)el.remove();return {root,width:Math.max(300,Math.round(src.getBoundingClientRect().width))};};
-function encounters(){let seen=new Set(Save.encounters(s)),cs=Game.chars();const schools=bySchool203(cs,true);show('刀剣記録',`<p class="muted">これまで顕現して出会った刀剣男士の記録。周回を越えて残ります。</p><p>確認済み ${cs.filter(c=>seen.has(c.id)).length} / ${cs.length} 振り</p>${[...schools].map(([label,cs])=>`<details class="school199" open><summary>${h(label)}　${cs.filter(c=>seen.has(c.id)).length} / ${cs.length}</summary><div class="encounter-list">${cs.map((c,i)=>seen.has(c.id)?`<div class="row listitem encounter-card">${portrait(c.id)}<div class="grow"><h3>${h(c.name)}</h3><small>${h(c.type)} · 出会い済み</small>${VISITORS[c.id]?`<p class="v-hint">${h(VISITORS[c.id].hint)}</p>`:""}</div></div>`:`<div class="row listitem encounter-card unknown"><span class="unknown-icon" aria-hidden="true">？</span><div class="grow"><h3>${VISITORS[c.id]?h(c.name):"？？？"}</h3><small>未確認</small>${VISITORS[c.id]?`<p class="v-hint">${h(VISITORS[c.id].hint)}</p>`:""}</div></div>`).join('')}</div></details>`).join('')}${btn('閉じる','close','','wide')}`,'free')}
+function encounters(){let seen=new Set(Save.encounters(s)),cs=Game.chars();const schools=bySchool203(cs,true);show('刀剣記録',`<p class="muted">これまで顕現して出会った刀剣男士の記録。周回を越えて残ります。</p><p>確認済み ${cs.filter(c=>seen.has(c.id)).length} / ${cs.length} 振り</p>${[...schools].map(([label,cs])=>`<details class="school199" open><summary>${h(label)}　${cs.filter(c=>seen.has(c.id)).length} / ${cs.length}</summary><div class="encounter-list">${cs.map((c,i)=>seen.has(c.id)?`<div class="row listitem encounter-card">${portrait(c.id)}<div class="grow"><h3>${h(c.name)}</h3><small>${h(c.type)} · 出会い済み</small>${VISITORS[c.id]?`<p class="v-hint">${h(VISITORS[c.id].hint)}</p>`:""}</div></div>`:`<div class="row listitem encounter-card unknown"><span class="unknown-icon" aria-hidden="true">？</span><div class="grow"><h3>？？？</h3><small>未確認</small>${VISITORS[c.id]?`<p class="v-hint">${h(VISITORS[c.id].hint)}</p>`:""}</div></div>`).join('')}</div></details>`).join('')}${btn('閉じる','close','','wide')}`,'free')}
 
 function archive(){let a=Save.archive(),read=Novel.ids.reduce((n,id)=>n+Novel.progress(id).completed.length,0),total=Novel.ids.reduce((n,id)=>n+Novel.data[id].length,0);show('過去の人生記録',`<div class="bond-recap"><strong>全周回の累計読了：${read} / ${total}話</strong><p class="hint">過去の記録は累計として保持しています。新しい人生の刀帳には引き継ぎません。</p></div>`+(a.length?a.map((x,i)=>`<div class="listitem stack"><h3>${h(x.name)} · ${h(x.ending?.title)}</h3><small>${Math.floor(x.month/12)}歳 ／ ${h(x.ending?.reason)}</small>${btn('記録を見る','archDetail',i)}</div>`).join(''):'<p>まだエンディング記録はありません。</p>'),'archive')}
 function debug(){if(!sandboxMode)return;devProfile(debugId,'dialogue');}
