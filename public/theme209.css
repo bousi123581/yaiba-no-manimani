@@ -58,3 +58,29 @@
  background:var(--action)!important;color:var(--on)!important;border-color:var(--edge)!important
 }
 #modal#modal.dialog193[data-shade^="veil-"] #modalBody button:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px}
+
+/* v1.0.3 — 人生記録と開発用履歴 */
+#app .ending:is(.dawn193,.dusk193){
+ box-sizing:border-box!important;min-width:0; padding:clamp(16px,5vw,30px)!important
+}
+#app .ending .record193,#app .ending .record193>:is(header,section,details),#app .ending .record193 p,#app .ending .ending-achievements{
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;margin-inline:0!important;overflow-wrap:anywhere
+}
+#app .ending .record193>section{padding-block:20px!important}
+#app .ending .record193>section:last-child{padding:20px 0 24px!important}
+#app .ending .record193>section:last-child p{padding:0 4px!important;line-height:1.95!important}
+#app .ending .record193 h3{margin:0 0 12px!important}
+#app .ending .record193 p{margin-block:10px 0!important;line-height:1.85!important}
+#app .ending>.closing199{padding-bottom:16px;border-bottom:1px solid var(--edge)}
+#app .ending>.record193+h3{border-top:1px solid var(--edge);padding:22px 0 0!important;margin:0 0 12px!important;line-height:1.65}
+#app .ending .ending-achievements{margin-bottom:18px!important}
+#app .ending .ending-achievements p{margin:8px 0!important;line-height:1.8!important}
+#app .ending>.row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:10px!important;margin-block:20px 14px}
+#app .ending>.row button,#app .ending>button.wide{min-width:0!important;width:100%!important;height:auto!important;white-space:normal!important;line-height:1.55!important;padding:12px 8px!important}
+#app .ending>button.wide{margin-top:10px!important}
+#modalBody .build105{display:grid;gap:12px;margin:16px 0;line-height:1.8;overflow-wrap:anywhere}
+#modalBody .build105 details{border:1px solid var(--edge,#aa957c);border-radius:12px;padding:0 14px}
+#modalBody .build105 summary{cursor:pointer;font-weight:700;padding:14px 0;line-height:1.65}
+#modalBody .build105 section{border-top:1px solid var(--edge,#aa957c);padding:14px 0}
+#modalBody .build105 h4{margin:0;font-size:1rem}
+#modalBody .build105 p{margin:8px 0 0;font-size:.94rem;line-height:1.85}
