@@ -4212,7 +4212,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
  function careVisit(p,i){const id=p.care?.visitors[i];if(!id)return null;const text=(p.bed191&&i===0&&id===p.who?Add199[id]?.bed[p.bed191===3?1:0]?.['返答・反応']||ARC191[id]?.rest?.[1]:null)||DailyTone.careVisit?.[id]||window.COLD_VISITS?.[id]?.[1];return {id,text:text||`${get(id).name}がそっと差し入れを置いた。`,narration:!text};}
  function careStep(s,i){const p=s.pending,q=p?.care;if(!q||!Number.isInteger(i)||i<0||i>=careActions.length||q.actions.length>=3||q.actions.includes(i))return false;q.actions.push(i);q.recovery+=[3,3,2,2][i];return true;}
  function careFinish(s){let p=s.pending,q=p?.care;if(!q||q.actions.length!==3)return false;const start=s.logs.length,old=s.health;for(let i=0;i<3;i++){const v=careVisit(p,i);log(s,'療養：'+careActions[q.actions[i]],null,'choice');if(v&&p.id==='seasonalCold')veilAct(s,v.id,'cold');if(v)log(s,v.text,v.narration?null:v.id,v.narration?'story':'dialogue');}if(p.bed191){s.eventSeen??={};s.eventSeen.seasonalCold=s.month;s.health=clamp(s.health+(p.bed191===3?35:15));const span=Math.min(p.bed191,Math.max(0,s.ageEnd-s.month));s.month+=span;for(let x of active(s))if(x.redAt!=null)x.redAt+=span;log(s,span+'か月の療養を終えた。健康＋'+(s.health-old)+'。');s.pending=null;if(s.month>=s.ageEnd)return finish(s,s.settings.peaceful||age(s)>=75?'age':'illness');return true}if(!s.settings.peaceful)s.health=clamp(s.health+q.recovery);log(s,`療養の一日を終えた。健康 ${s.health-old>=0?'+':''}${s.health-old}`,null,'story');const opening=p.opening;if(opening) p.opening={rows:[...opening.rows,...s.logs.slice(start)],end:s.logs.length};delete p.care;delete p.careAvailable;return resolve(s,q.index);}
- function resolve(s,index){const p=s.pending;if(p?.type==='spring')return springPick(s,index);if(p?.type==='trueName')return namePick(s,index);if(p?.type==='veil')return veilPick(s,index);if(!p)return false;if(p.careAvailable)return p.care?false:careStart(s,index);let x=s.swords.find(x=>x.id===p.who);if(p.type==='result'){s.pending=null;if(!p.endAfter&&!p.afterWardRaid&&!p.triggerWho&&!s.afterRestIllness&&s.appointed!==null&&alert189(s))return true;if(p.endAfter&&(!['crisis','illness','age'].includes(p.endAfter)||s.appointed===null||s.month-s.appointed>=12))return finish(s,p.endAfter,p.raidEnding?'raid':null);if(p.afterWardRaid&&s.appointed!==null&&s.month-s.appointed>=C.ward.raidMinMonths){beginEvent(s,EVENTS.find(e=>e.id==='crisis'),near(s));s.pending.attack=true;s.pending.risk=p.risk;s.pending.manual=true;log(s,'結界の揺らぎが再び強まった。政府から襲撃警報が届いた。',null,'notice');return true;}if(s.afterRestIllness){s.afterRestIllness=false;beginEvent(s,EVENTS.find(e=>e.id==='illness'),near(s));}else if(p.triggerWho){relationshipAfter(s,p.triggerWho);}return true}if(p.type==='routine')return resolveRoutine(s,index);if(p.type==='lifeScene')return resolveLife(s,index);if(p.type==='relationship')return resolveRelationship(s,index);if(p.type==='spiritWarning'){if(![0,1].includes(index))return false;let start=s.logs.length,old=effectsSnapshot(s,p.who);log(s,index===0?'審神者：休むことにする。':'審神者：もう少しだけ仕事を続けたい。',null,'choice');if(index===0){veilAct(s,p.who,'rest');rest(s,C.specialRestSpirit)}else{apply(s,{trust:1},p.who);s.afterRestIllness=rand(s)<illnessChance(s);log(s,'近侍が残りの業務を分担した。',null,'story');if(s.afterRestIllness){s.health=clamp(s.health-5);}}log(s,get(p.who).spiritCare[index+1],p.who,'dialogue');log(s,effectSummary(s,old,p.who),null,'story');return result(s,'近侍からの休養の提案・結果',start)}if(p.type==='sortieOffer'){if(index!==1)return false;if(p.search100){Object.assign(visitRecord(s,vh),{state:'rescue',due:s.month+1});s.pending=null;return true}if(p.voluntary){s.pending=p.day;return true;}log(s,'今回は出陣を見送った。',null,'choice');scheduleJourney(s);s.pending=null;return true}if(p.type==='missionNotice'){log(s,'特命調査を保留した。',null,'choice');s.pending=null;return true}if(p.type==='birth'){s.pending=null;return true}if(p.type==='childChoice'){let e=childhood192(s,p.id),c=e?.choices[index];if(!c)return false;s.childChoices[e.id]=index+1;if(c.aptitude&&s.appointed===null&&!s.traitLocked){s.aptitudes??={};s.aptitudes[c.aptitude]=(s.aptitudes[c.aptitude]||0)+1;}recordGroupBond(s,e,c);apply(s,c.effects||{});let start=s.logs.length;let title192=e.id==='festival192'?s.province+'の祭り':e.title,chosen=title192+'：'+c.text;
+ function resolve(s,index){const p=s.pending;if(p?.type==='spring')return springPick(s,index);if(p?.type==='trueName')return namePick(s,index);if(p?.type==='veil')return veilPick(s,index);if(!p)return false;if(p.careAvailable)return p.care?false:careStart(s,index);let x=s.swords.find(x=>x.id===p.who);if(p.type==='result'){s.pending=null;if(!p.endAfter&&!p.afterWardRaid&&!p.triggerWho&&!s.afterRestIllness&&s.appointed!==null&&alert189(s))return true;if(p.endAfter&&(!['crisis','illness','age'].includes(p.endAfter)||s.appointed===null||s.month-s.appointed>=12))return finish(s,p.endAfter,p.raidEnding?'raid':null);if(p.afterWardRaid&&s.appointed!==null&&s.month-s.appointed>=C.ward.raidMinMonths){beginEvent(s,EVENTS.find(e=>e.id==='crisis'),near(s));s.pending.attack=true;s.pending.risk=p.risk;s.pending.manual=true;log(s,'結界の揺らぎが再び強まった。政府から襲撃警報が届いた。',null,'notice');return true;}if(s.afterRestIllness){s.afterRestIllness=false;beginEvent(s,EVENTS.find(e=>e.id==='illness'),near(s));}else if(p.triggerWho){relationshipAfter(s,p.triggerWho);}return true}if(p.type==='routine')return resolveRoutine(s,index);if(p.type==='lifeScene')return resolveLife(s,index);if(p.type==='relationship')return resolveRelationship(s,index);if(p.type==='spiritWarning'){if(![0,1].includes(index))return false;let start=s.logs.length,old=effectsSnapshot(s,p.who);log(s,index===0?'審神者：休むことにする。':'審神者：もう少しだけ仕事を続けたい。',null,'choice');if(index===0){veilAct(s,p.who,'rest');rest(s,C.specialRestSpirit)}else{apply(s,{trust:1},p.who);s.afterRestIllness=rand(s)<illnessChance(s);log(s,'近侍が残りの業務を分担した。',null,'story');if(s.afterRestIllness){s.health=clamp(s.health-5);}}log(s,get(p.who).spiritCare[index+1],p.who,'dialogue');log(s,effectSummary(s,old,p.who),null,'story');return result(s,'近侍からの休養の提案・結果',start)}if(p.type==='sortieOffer'){if(index!==1)return false;if(p.genji){kstate(s).due=s.month+1;s.pending=null;return true}if(p.search100){Object.assign(visitRecord(s,vh),{state:'rescue',due:s.month+1});s.pending=null;return true}if(p.voluntary){s.pending=p.day;return true;}log(s,'今回は出陣を見送った。',null,'choice');scheduleJourney(s);s.pending=null;return true}if(p.type==='missionNotice'){log(s,'特命調査を保留した。',null,'choice');s.pending=null;return true}if(p.type==='birth'){s.pending=null;return true}if(p.type==='childChoice'){let e=childhood192(s,p.id),c=e?.choices[index];if(!c)return false;s.childChoices[e.id]=index+1;if(c.aptitude&&s.appointed===null&&!s.traitLocked){s.aptitudes??={};s.aptitudes[c.aptitude]=(s.aptitudes[c.aptitude]||0)+1;}recordGroupBond(s,e,c);apply(s,c.effects||{});let start=s.logs.length;let title192=e.id==='festival192'?s.province+'の祭り':e.title,chosen=title192+'：'+c.text;
  log(s,chosen,null,'choice');if(c.memory&&c.memory!==chosen&&c.memory!==c.text)log(s,c.memory,null,'story');memory(s,e.id==='festival192'?e.text:c.memory||chosen);return result(s,e.title+'・結果',start)}if(p.type==='day'){let start=s.logs.length;log(s,'今日はゆっくり過ごすことにした。',null,'choice');let old=effectsSnapshot(s);if(p.who)veilAct(s,p.who,'rest');rest(s);log(s,'休憩：'+effectSummary(s,old),null,'story');if(p.who)say(s,p.who,'care');return result(s,'穏やかな時間',start)}if(p.type==='scout')return resolveOffer(s,index);if(p.type==='handover')return handover(s,index);if(p.type==='resonance')return resolveSupply(s,index);if(p.type==='personal'){let start=s.logs.length;if(!x||index<0||index>2)return false;log(s,get(p.who).event.intro,null,'story');let old=effectsSnapshot(s,p.who);apply(s,(get(p.who).personalEffects||[{affection:8,trust:5},{affection:5,trust:9},{affection:5,trust:6}])[index],p.who);x.personal=true;log(s,get(p.who).event.line,p.who,'dialogue');log(s,'審神者：'+get(p.who).event.choices[index],null,'choice');log(s,get(p.who).scenes.personal[index],p.who,'dialogue');memory(s,get(p.who).event.title,p.who);log(s,'結果：'+effectSummary(s,old,p.who),null,'story');return result(s,get(p.who).event.title+'・結果',start)}let ev=p.type==='anniversary'?ANNIVERSARY:EVENTS.find(e=>e.id===p.id);if(ev?.reform)return resolveReform(s,ev,index);if(!ev||ev.game||!ev.choices[index])return false;let start=s.logs.length,choice=ev.choices[index],old=effectsSnapshot(s,p.who,p.other);apply(s,choice,p.who,p.other);if(ev.id==='managementWarning'&&index<2){for(let y of active(s)){if(y.fatigue<75)y.fatigue=clamp(y.fatigue-15);y.trust=clamp(y.trust+4);if(y.status==='休養中'&&y.fatigue<=C.returnThreshold)y.status='通常';}s.policy='care';}s.experience++;if(p.who&&get(p.who)?.eventEffects?.[ev.id]?.[index]){let extra={...get(p.who).eventEffects[ev.id][index]};if(choice.relationKind){let v=Math.max(0,extra.affection||0,extra.trust||0);if(extra.affection>0)delete extra.affection;if(extra.trust>0)delete extra.trust;if(v)extra[choice.relationKind==='a'?'affection':'trust']=v;}apply(s,extra,p.who,p.other);}log(s,'審神者：'+(eventOptions(p)[index]||choice.text),null,'choice');memory(s,ev.title,p.who);if(p.other)memory(s,ev.title,p.other);if(ev.sharedVoices){log(s,ev.sharedVoices[p.who][index+1],p.who,"dialogue");if(p.other)log(s,ev.sharedSecondReplies?.[p.other]?.[index]??ev.sharedVoices[p.other][index+1],p.other,"dialogue");log(s,ev.sharedEnds[index],null,"story");}else if(ev.groupScene){writeSceneRows(s,sceneRows(ev.cast,conversation(ev).branches[index][1]));if(p.other)apply(s,{pair:8},p.who,p.other);log(s,ev.groupScene.outcomes[index],null,'story')}else if(ev.id==='surprise_petals'){for(const id of [p.who,p.other].filter(Boolean))log(s,get(id).dialogue.petalsReply[index],id,'dialogue')}else {let key=p.type==='anniversary'?'anniversary':ev.id,scene=x&&get(x.id).scenes.events?.[key];if(ev.id==='seasonalCold'&&p.who)veilAct(s,p.who,'cold');if(ev.id==='seasonalCold'&&window.COLD_VISITS?.[p.who])log(s,COLD_VISITS[p.who][index+2],p.who,'dialogue');else if(scene?.[index+1])log(s,scene[index+1],x.id,'dialogue');else if(x&&DAILY1111.eventText[key])log(s,DAILY1111.voices[x.id][index===0?2:3],x.id,'dialogue');let outcome=EVENT_OUTCOMES[key]?.[index];if(outcome)log(s,outcome,null,'story');}log(s,'結果：'+effectSummary(s,old,p.who,p.other),null,'story');result(s,ev.title+'・結果',start);checkUnlock(s);return true}
  function nameSaniwa(s,name){if(s.pending?.type!=='name')return false;s.name=(String(name||'審神者').trim().slice(0,24)||'審神者');log(s,`審神者名を「${s.name}」と定めた。`,null,'important');if(inheritanceOffer(s)){s.heirId??=pickHeir(s);s.pending={type:'handover',who:s.heirId,manual:true}}else s.pending={type:'initial'};return true}
  function beginForge(s,kind,id){if(s.phase!=='honmaru'||s.ending||(kind==='special'?!canSpecial(s):normalCount(s)>=capacity(s))||!candidates(s).length)return false;if(!canSpend(s,C.spiritCosts.forge))return false;if(kind==='first')return s.pending?.type==='first';if(s.pending&&s.pending.type!=='day')return false;if(kind==='normal'&&s.resources<C.normalCost)return false;if(kind==='special'&&(s.tickets<C.ticketCost||!candidates(s).some(c=>c.id===id)))return false;s.pending={type:'forge',kind,id};return true}
@@ -4344,7 +4344,7 @@ for(let [i,id] of p.team.entries()){const t=Add199[id]?.cards[c.n];if(t&&(!i||!t
  function revealSortieDrop(s){const p=s.pending;if(p?.type!=='journey'||p.stage!=='drop')return false;logHome(s,p);const id=p.dropId,start=s.logs.length;if(normalCount(s)<capacity(s)&&summon(s,id,'出陣での顕現')){p.dropRows=s.logs.slice(start);p.stage='dropReveal';p.foundSword=id;apply(s,{unity:1});log(s,'出陣先で刀を一振り発見した。本丸へ持ち帰った刀に霊力を注ぎ、'+get(id).name+'が顕現した。',null,'important');s.logs.at(-1).journeySection='拾得・顕現';}else{delete p.dropId;p.stage='return';}return true}
  function finishSortieDrop(s){const p=s.pending;if(p?.type!=='journey'||p.stage!=='dropReveal')return false;p.stage='return';return true}
  function gameChoice(s,i){let p=s.pending,g=p?.game;if(p?.type!=='journey'||p.stage!=='during'||g?.kind!=='cards'||g.resolved||!Number.isInteger(i))return false;let c=missionCard(p),o=c?.auto?c.customChoices[i]:missionChoices(p)[i];if(!o)return false;let [choice,score,f,a,t,bonus,text,record]=o,id=cardSpeaker(s,p),x=s.swords.find(x=>x.id===id);if(p.team.length>1&&i===0&&c.groupResult)text=c.groupResult;if(c.kind==='exchange'&&p.team.length===1)a=1;f=c.battle?(score<2?5:3):c.kind==='rest'?-5:0;
- if(c.battle&&!p.preview)visitState(s).battles++;if(c.battle||c.kind==='exchange')apply(s,{unity:1});
+ if(c.battle&&!p.preview&&!p.genji)visitState(s).battles++;if(c.battle||c.kind==='exchange')apply(s,{unity:1});
  if(c.kind==='special'&&score>=2)apply(s,{stability:2});
  if(f>0){if(p.policy===0)f--;f=Math.min(f,10-(g.extra189||0));g.extra189=(g.extra189||0)+f}if(p.policy===1&&bonus>0)bonus+=5;if(p.policy===2&&t>0)t++;let chance=null,extra=false;if(c.kind==='special'&&i===0){chance=clamp(50+x.trust*.15+s.unity*.1-x.fatigue*.3,25,90);extra=rand(s)*100<chance;if(extra){bonus+=20;if(c.n!==47)text+=' 追加の資源を受け取った。'}}g.score+=score;g.bonus+=bonus;g.records+=record||0;for(let who of p.team){let y=s.swords.find(x=>x.id===who),delta=g.changes[who],old=y.fatigue;y.fatigue=clamp(y.fatigue+f);delta.fatigue+=y.fatigue-old;if(who===id){let da=Math.min(a,5-delta.affection,100-y.affection),dt=Math.min(t,8-delta.trust,100-y.trust);y.affection+=da;y.trust+=dt;delta.affection+=da;delta.trust+=dt;}if(y.fatigue>=C.restThreshold){y.status='休養中';y.returnAt=0;}}if(c.kind==='exchange'&&p.team.length>1)for(let j=0;j<p.team.length;j++)for(let k=j+1;k<p.team.length;k++)apply(s,{pair:p.policy===2?4:3},p.team[j],p.team[k]);s.missionCardSeen??={};s.missionCardSeen[c.id]=s.month;const lines=fieldLines(s,p);
  let summary=c.recap?.[i]||c.recap?.[0]||text;
@@ -4355,12 +4355,18 @@ for(let [i,id] of p.team.entries()){const t=Add199[id]?.cards[c.n];if(t&&(!i||!t
  for(const [actor,t] of lines)log(s,t,actor,'dialogue');
  if(!c.auto)log(s,'審神者：'+choice,null,'choice');
  log(s,text,null,'story');for(let who of p.team)memory(s,c.title+'：'+text,who);return true}
- function gameContinue(s){let p=s.pending,g=p?.game;if(p?.type!=='journey'||p.stage!=='during'||g?.kind!=='cards'||!g.resolved)return false;if(g.index===g.deck.length-1)return gameReturn(s);if(p.team.some(id=>s.swords.find(x=>x.id===id).fatigue>=C.restThreshold))return gameReturn(s,true);g.index++;p.round=g.index;g.resolved=null;return enterCard(s)}
- function journeyRetreat(s){let p=s.pending;if(p?.type!=='journey'||!['before','during'].includes(p.stage)||p.game?.kind!=='cards')return false;p.stage='during';return gameReturn(s,true)}
+ function gameContinue(s){let p=s.pending,g=p?.game;if(p?.type!=='journey'||p.stage!=='during'||g?.kind!=='cards'||!g.resolved)return false;if(p.genji&&g.index===g.deck.length-1){
+ if(!g.resolved.score)return journeyRetreat(s)
+ return kBoard(s,p)
+}if(g.index===g.deck.length-1)return gameReturn(s);if(p.team.some(id=>s.swords.find(x=>x.id===id).fatigue>=C.restThreshold))return p.genji?journeyRetreat(s):gameReturn(s,true);g.index++;p.round=g.index;g.resolved=null;return enterCard(s)}
+ function journeyRetreat(s){let p=s.pending;if(p?.type!=='journey'||!['before','during'].includes(p.stage)||p.game?.kind!=='cards')return false;if(p.genji){
+ kFinishTeam(s,p,false)
+ return kShow(s,'途中帰還',[['地','部隊は本丸へ帰還した。翌月以降、鍛刀所から再調査できます。']],[['閉じる','close']])
+}p.stage='during';return gameReturn(s,true)}
  function teamKey(mode,missionId=null){return missionId?'mission':mode==='light'?'expedition':'sortie'}
  function savedTeam(s,mode,missionId=null){const t=s.teamSelections||{},ids=t.shared??t[teamKey(mode,missionId)]??t.sortie??t.expedition??t.mission;return (Array.isArray(ids)?ids:[]).filter(id=>ready(s).some(x=>x.id===id)).slice(0,C.journey.teamMax)}
  function rememberTeam(s,mode,missionId,ids){s.teamSelections={shared:[...new Set(ids)].slice(0,C.journey.teamMax)}}
- function startJourney(s,mode,team,policy=0,missionId=null){if(s.ending||s.appointed===null||!JOURNEY_TYPES[mode]||!JOURNEY_POLICIES[policy])return false;if(missionId)return false;else if(s.pending?.type!=='sortieOffer'||s.pending.mode!==mode)return false;let ids=[...new Set(team)].filter(id=>ready(s).some(x=>x.id===id));if(!ids.length||ids.length!==new Set(team).size||ids.length>C.journey.teamMax)return false;let cost=spiritCost(mode,missionId),start=s.logs.length;if(!spend(s,cost,mode==='important'||!!missionId))return false;rememberTeam(s,mode,missionId,ids);const search100=!!s.pending.search100;let game=makeMinigame(s,mode,policy,missionId,ids);visitDeck(s,game,mode,search100);depart189(s,ids,mode);log(s,`${JOURNEY_TYPES[mode].name}：${ids.map(id=>get(id).name).join('、')}`,null,'important');log(s,'方針：'+JOURNEY_POLICIES[policy].text,null,'choice');log(s,mode==='light'&&get(ids[0]).dialogue.light103?.[0]||ids.length===1&&Add199[ids[0]]?.out[0]||get(ids[0]).dialogue.journeyBefore[0],ids[0],'dialogue');s.pending={type:'journey',search100,diaryKey:s.pending.diaryKey,mode,missionId,team:ids,policy,scenes:game.deck.map(c=>c.id),round:0,score:0,stage:'before',start,game};if(missionId&&s.missionNotice===missionId)s.missionNotice=null;return true}
+ function startJourney(s,mode,team,policy=0,missionId=null){if(s.ending||s.appointed===null||!JOURNEY_TYPES[mode]||!JOURNEY_POLICIES[policy])return false;if(missionId)return false;else if(s.pending?.type!=='sortieOffer'||s.pending.mode!==mode)return false;let ids=[...new Set(team)].filter(id=>ready(s).some(x=>x.id===id));if(!ids.length||ids.length!==new Set(team).size||ids.length>C.journey.teamMax)return false;let cost=spiritCost(mode,missionId),start=s.logs.length;if(!spend(s,cost,mode==='important'||!!missionId))return false;rememberTeam(s,mode,missionId,ids);const genji=!!s.pending.genji,search100=!!s.pending.search100;let game=makeMinigame(s,mode,policy,missionId,ids);if(genji)game.deck=kDeck(!!s.k104.clue,ids.length===1);else visitDeck(s,game,mode,search100);depart189(s,ids,mode);log(s,`${genji?'検非違使の調査':JOURNEY_TYPES[mode].name}：${ids.map(id=>get(id).name).join('、')}`,null,'important');log(s,'方針：'+JOURNEY_POLICIES[policy].text,null,'choice');log(s,mode==='light'&&get(ids[0]).dialogue.light103?.[0]||ids.length===1&&Add199[ids[0]]?.out[0]||get(ids[0]).dialogue.journeyBefore[0],ids[0],'dialogue');s.pending={type:'journey',...(genji?{genji:true,manual:true}:{}),search100,diaryKey:s.pending.diaryKey,mode,missionId,team:ids,policy,scenes:game.deck.map(c=>c.id),round:0,score:0,stage:'before',start,game};if(missionId&&s.missionNotice===missionId)s.missionNotice=null;return true}
  function journeyAdvance(s){let p=s.pending;if(p?.type!=='journey'||p.stage!=='before')return false;p.stage='during';return enterCard(s)}
  function journeyChoice(s,i){return gameChoice(s,i)}
  function careOptions(p){return ['「おかえり。先にひと休みしてね」','「このあと、少し話せる？」','「忘れないうちに一緒に記録をつけよう」']}
@@ -4481,7 +4487,7 @@ function kShow(s,key,rows,options,plus={}){
 const kr=(key,i,j=i+1)=>K104[key][1].slice(i,j),kl=(q,i)=>kr(q,i)[0][1];
 function kOpen(s,stage){
  const k=kstate(s),b=k.first===brothers[1],q=stage+(b?'乙':'甲');
- if(stage==='K01')return kShow(s,stage,[...(k.declines?[['地','五年を経て、同じ川筋で再び時刻のずれが報告された。']]:[]),...kr(stage,1,4)],[[kl(stage,4),'yes'],[kl(stage,7),'no']])
+ if(stage==='K01')return kShow(s,stage,[...(k.declines?[['地','五年後、時の政府から再び調査の依頼が届いた。']]:[]),['政','橋の両岸で時刻が半刻ずれ、検非違使が現れました。出現地点を特定してください。深追いは無用です。']],[[kl(stage,4),'yes'],[kl(stage,7),'no']])
  if(stage==='K04'){let i=b?4:5;return kShow(s,q,kr(q,1,i),[i,i+3].map(j=>[kl(q,j),'clue'+j]))}
  if(stage==='K05')return kShow(s,stage,kr(stage,2),[[kl(stage,3),'go'],[kl(stage,5),'defer']])
  if(stage==='K08')return kShow(s,stage,kr(stage,1,4),[4,8,12].map(j=>[kl(stage,j),'pair'+j]))
@@ -4510,10 +4516,60 @@ function kReunion(s,rows){
  if(late){rows=[['地',get(k.first).name+'が戻った。審神者は門で待っていた'+get(k.second).name+'と共に出迎えた。']];if(b)lines[1]=['地','雨に濡れた膝丸が、懐から白い布を二枚取り出した。']}
  return kShow(s,q,[...rows,...lines],[['閉じる','close']])
 }
+function kDeploy(s){
+ s.pending={type:'sortieOffer',mode:'normal',manual:true,genji:true}
+ return true
+}
+function kDeck(extra,solo){
+ function card(i,title,desc,opts,battle=false){
+  const c=visitCard(i,title,desc,opts,battle)
+  c.id='genji'+(extra?'B':'A')+i
+  c.label=battle?'戦闘':extra?'追加調査':'現地調査'
+  if(battle)c.customChoices[extra?1:0][1]=0
+  else for(const o of c.customChoices)o[5]=5
+  return c
+ }
+ if(extra)return [
+  card(1,'水の引いた岸','橋の絵に描かれた柳が見える。根元には流木が重なり、石段への道を塞いでいる。',[
+   ['柳の根元を調べる','流木の下に苔むした石が覗く。枝を払うと、川へ下りる一段目が現れた。'],
+   ['少し上流から岸を見渡す','水面に石が一列に並んでいる。列の先を辿ると、柳の陰に石段が見つかった。']]),
+  card(2,'石垣に残る傷','石段の途中で、隊長が足を止めた。石垣に矢が一本、深々と刺さっている。',[
+   ['矢の飛んできた方を確かめる','矢は真上から射下ろされていた。岸の茂みに弓の先が覗いている。'],
+   ['身を隠せる場所を探す','三歩先で石垣が奥へ折れている。そこなら岸の上からは見えない。']]),
+  card(3,'検非違使との戦闘',solo?'岸の検非違使が弓を引き絞った。石垣の陰まで三歩。石段を駆け上がれば、正面から矢を受ける。':'石段を下りた隊長に、岸の検非違使が矢を放った。石垣の陰まで三歩。岸に残った仲間なら敵の横へ回れる。',[
+   [solo?'石垣の陰で矢をやり過ごし、敵の脇へ回る':'石垣に身を寄せ、岸の仲間に合図する',solo?'矢が石を弾いた。次の矢をつがえる前に、隊長が横から斬り込んだ。':'隊長が合図を送る。弓を引いた検非違使の横へ、仲間が斬り込んだ。'],
+   ['石段を一気に駆け上がる','矢に行く手を阻まれた。隊長は石段を引き返し、退路を確保した。']],true)]
+ return [
+  card(1,'焼け焦げた橋脚','書状にあった橋へ着いた。雲ひとつない空の下、橋脚の焦げ跡が青白く光る。',[
+   ['橋脚の下を確かめる','焦げ跡は水際まで続いていた。水面に稲妻が走ると、対岸の景色が一瞬揺れた。'],
+   ['橋の手前から対岸を見張る','対岸を歩く人影がふっと消え、同じ場所にまた現れた。橋脚が光るたびに繰り返している。']]),
+  card(2,'半刻のずれ','手前の岸に印を置いた。対岸に置くはずのもう一枚は、まだ隊長の手にある。ところが、橋の向こうでも同じ印が光っている。',[
+   ['本丸と時刻を照らし合わせる','対岸から届くのは、今より半刻先の記録だった。光の中で槍の穂先が動いた。'],
+   ['対岸の印を絵に描き留める','印の傍らに長い影が伸びた。隊長が筆を置く。橋の向こうに槍を構えた敵がいる。']]),
+  card(3,'検非違使との戦闘','橋の向こうで検非違使が槍を構えた。狭い橋の上では身をかわす余地がない。手前の河原なら、左右に動ける。',[
+   ['正面から橋を渡る','槍の間合いから抜け出せない。隊長は橋を引き返し、河原まで退いた。'],
+   [solo?'河原に誘い出し、槍をかわして踏み込む':'河原に誘い出し、左右から挟む',solo?'槍が突き出された瞬間、隊長は身をひねり、敵の懐に飛び込んだ。':'敵の槍が橋を出切ったところで、隊長が刀を振り下ろした。仲間が左右から斬り込んだ。']],true)]
+}
+function kBoard(s,p){
+ const extra=kstate(s).clue
+ const party=p?{team:p.team,mode:p.mode,bonus:Math.min(p.game.bonus,cardRules(p).bonus)}:null
+ return kShow(s,'両岸の紋様',[['地','検非違使が退き、両岸の印が光り始めた。通信が途切れる前に、対になる印を照合しよう。']],[['二枚を伏せる','flip'],['途中帰還','back']],{party,board:{deck:shuffle(s,Array.from('月雪松波梅鳥月雪松波梅鳥')),left:8,open:[],hit:[],goal:extra?3:2}})
+}
+function kFinishTeam(s,p,success){
+ const k=kstate(s)
+ if(!success)k.due=s.month+1
+ for(const id of p.team){
+  const x=s.swords.find(x=>x.id===id)
+  if(x.fatigue>=C.restThreshold){x.status='休養中';x.returnAt=0}
+ }
+ if(success){s.experience+=3;rewards189(s,p,2);s.resources+=p.bonus||0;if(p.bonus)log(s,'調査で得た資源＋'+p.bonus+'。',null,'story')}
+ log(s,success?'両岸の印を照合した。':'検非違使の調査を中断し、部隊が帰還した。',null,'important')
+ if(!success)log(s,returnVoice(s,p.team[0],{...p,retreated:true,grade:0}),p.team[0],'dialogue')
+}
 function kAct(s,a){
  const k=kstate(s),p=s.pending,b=k.first===brothers[1],extra=!!k.clue
  const show=(title,rows,txt='閉じる',next='close')=>kShow(s,title,rows,[[txt,next]])
- if(!p&&a==='shelf'&&kShelf(s)){if(!k.held)return extra?kOpen(s,'K05'):kBattle();return reveal(true)}
+ if(!p&&a==='shelf'&&kShelf(s)){if(!k.held)return extra?kOpen(s,'K05'):kDeploy(s);return reveal(true)}
  if(p?.type!=='k104')return false
  let q=p.key
  if(a.startsWith('tile')&&p.board){
@@ -4523,13 +4579,16 @@ function kAct(s,a){
  g.left--
  if(g.deck[g.open[0]]===g.deck[i]){g.hit.push(...g.open);g.open=[]}
  if(g.hit.length===(extra?6:4)){
+ if(p.party)kFinishTeam(s,p.party,true)
  k.report=true;
  if(!extra&&k.first)return show('両岸の絵',kr('K07',1))
  k.held=extra?brothers[+!b]:brothers[rand(s)<.5?0:1];k.found=true
  let key=extra?'K05':'K02',j=extra?11:6
- return kShow(s,'太刀を一振り、拾得',extra?kr(key,8,11):kr(key,1,6),[[kl(key,j),'now'],[kl(key,j+2),'keep']])
+ const report=extra?kr(key,8,11):kr(key,1,6)
+ if(!extra&&p.party?.team.length===1)report[3]=['地','門をくぐった隊長は、両腕に太刀を抱えていた。検非違使を退けた橋の下、その浅瀬で拾ったという。']
+ return kShow(s,'太刀を一振り、拾得',report,[[kl(key,j),'now'],[kl(key,j+2),'keep']])
  }
- if(!g.left){k.due=s.month+1;return show('帰還',[...kr('K05',19),['地','翌月以降、鍛刀所から再調査できます。']])}
+ if(!g.left){if(p.party)kFinishTeam(s,p.party,false);k.due=s.month+1;return show('帰還',[...kr('K05',19),['地','翌月以降、鍛刀所から再調査できます。']])}
  return true
  }
  const selected=p.options.find(x=>x[1]===a);if(!selected)return false
@@ -4537,14 +4596,12 @@ function kAct(s,a){
  if(a==='flip'){p.board.open=[];return true}
  log(s,selected[0],null,'choice')
  if(a==='no'){k.declines++;k.closed=k.declines>=2;k.due=s.month+60;return show('辞退の返書',kr('K01',8,10))}
- if(a==='yes'){k.accept=true;return show('両岸の印',kr(q,5,7),'出陣する','battle')}
- if(a==='go')return show('二度目の出陣',kr(q,4),'石段へ','battle')
+ if(a==='yes'){k.accept=true;return show('両岸の印',kr(q,5,7),'部隊を編成する','battle')}
+ if(a==='go')return show('二度目の出陣',kr(q,4),'部隊を編成する','battle')
  if(a==='defer'){k.due=s.month+1;return show('次の機会に',kr(q,6))}
- function kBattle(){
- return kShow(s,'検非違使との戦闘',[['地',extra?'石段を下りた先頭の二振りに、岸の上から矢が降り注ぐ。石垣の陰まであと三歩。上に残った仲間なら、敵の横へ回れる。':'橋の向こうで検非違使が槍を構えた。狭い橋の上では一振りずつしか進めない。手前の河原なら、部隊を横に広げられる。']],[[extra?'石垣に身を寄せ、岸の仲間に合図する':'隊長を先頭に、一列で橋を渡る',extra?'win':'lose'],[extra?'全員で石段を駆け上がる':'河原に誘い出し、左右から挟む',extra?'lose':'win'],['途中帰還','back']])}
- if(a==='battle')return kBattle()
- if(a==='lose'||a==='back'){k.due=s.month+1;return show('帰還',[...(a==='back'?kr('K05',21):[['地',extra?'矢に阻まれ、隊長は部隊を退かせた。':'先頭が足を止めると、後ろも動けなくなった。隊長は合図を送り、河原まで部隊を退かせた。']]),['地','翌月以降、鍛刀所から再調査できます。']])}
- if(a==='win')return kShow(s,'両岸の紋様',[['地',extra?'矢が止んだ。挟まれた検非違使が退くと、水際まで道が開けた。':'敵の槍が橋を出切ったところで、隊長が刀を振り下ろした。両側から斬り込まれた検非違使が、陣を崩して退いていく。']],[['二枚を伏せる','flip'],['途中帰還','back']],{board:{deck:shuffle(s,Array.from('月雪松波梅鳥月雪松波梅鳥')),left:8,open:[],hit:[],goal:extra?3:2}})
+ if(a==='battle')return kDeploy(s)
+ if(a==='lose'||a==='back'){if(p.party)kFinishTeam(s,p.party,false);k.due=s.month+1;return show('帰還',[...(a==='back'?kr('K05',21):[['地',extra?'矢に阻まれ、隊長は部隊を退かせた。':'先頭が足を止めると、後ろも動けなくなった。隊長は合図を送り、河原まで部隊を退かせた。']]),['地','翌月以降、鍛刀所から再調査できます。']])}
+ if(a==='win')return kBoard(s)
  if(a==='keep')return show('鍛刀所にて',extra?kr('K05',14):kr('K02',9))
  function reveal(stored){
  let id=k.held;if(!brothers.includes(id)||!summon(s,id,'専用加入',visitJoin))return false
