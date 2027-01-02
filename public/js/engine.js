@@ -4553,7 +4553,7 @@ function kDeck(extra,solo){
 function kBoard(s,p){
  const extra=kstate(s).clue
  const party=p?{team:p.team,mode:p.mode,bonus:Math.min(p.game.bonus,cardRules(p).bonus)}:null
- return kShow(s,'両岸の紋様',[['地','検非違使が退き、両岸の印が光り始めた。通信が途切れる前に、対になる印を照合しよう。']],[['二枚を伏せる','flip'],['途中帰還','back']],{party,board:{deck:shuffle(s,Array.from('月雪松波梅鳥月雪松波梅鳥')),left:8,open:[],hit:[],goal:extra?3:2}})
+ return kShow(s,'両岸の紋様',[['地','検非違使が退き、両岸の印が光り始めた。']],[['二枚を伏せる','flip'],['途中帰還','back']],{party,board:{deck:shuffle(s,Array.from('月雪松波梅鳥月雪松波梅鳥')),left:8,open:[],hit:[],goal:extra?3:2}})
 }
 function kFinishTeam(s,p,success){
  const k=kstate(s)
@@ -4568,7 +4568,8 @@ function kFinishTeam(s,p,success){
 }
 function kAct(s,a){
  const k=kstate(s),p=s.pending,b=k.first===brothers[1],extra=!!k.clue
- const show=(title,rows,txt='閉じる',next='close')=>kShow(s,title,rows,[[txt,next]])
+ const show=(title,rows,txt='閉じる',next='close')=>kShow(s,title,rows,[[txt,next]],reply?{reply}:{})
+ let reply
  if(!p&&a==='shelf'&&kShelf(s)){if(!k.held)return extra?kOpen(s,'K05'):kDeploy(s);return reveal(true)}
  if(p?.type!=='k104')return false
  let q=p.key
@@ -4578,14 +4579,14 @@ function kAct(s,a){
  g.open.push(i);if(g.open.length<2)return true
  g.left--
  if(g.deck[g.open[0]]===g.deck[i]){g.hit.push(...g.open);g.open=[]}
- if(g.hit.length===(extra?6:4)){
+ if(g.hit.length===g.goal*2){
  if(p.party)kFinishTeam(s,p.party,true)
  k.report=true;
  if(!extra&&k.first)return show('両岸の絵',kr('K07',1))
  k.held=extra?brothers[+!b]:brothers[rand(s)<.5?0:1];k.found=true
  let key=extra?'K05':'K02',j=extra?11:6
  const report=extra?kr(key,8,11):kr(key,1,6)
- if(!extra&&p.party?.team.length===1)report[3]=['地','門をくぐった隊長は、両腕に太刀を抱えていた。検非違使を退けた橋の下、その浅瀬で拾ったという。']
+ if(!extra&&p.party?.team.length===1)report[3]=['地','門をくぐった隊長は、橋の下で拾った太刀を抱えていた。']
  return kShow(s,'太刀を一振り、拾得',report,[[kl(key,j),'now'],[kl(key,j+2),'keep']])
  }
  if(!g.left){if(p.party)kFinishTeam(s,p.party,false);k.due=s.month+1;return show('帰還',[...kr('K05',19),['地','翌月以降、鍛刀所から再調査できます。']])}
@@ -4593,7 +4594,7 @@ function kAct(s,a){
  }
  const selected=p.options.find(x=>x[1]===a);if(!selected)return false
  if(a==='close'){s.pending=null;return true}
- if(a==='flip'){p.board.open=[];return true}
+ if(a==='flip'){if(p.board?.open.length!==2)return false;p.board.open=[];return true}
  log(s,selected[0],null,'choice')
  if(a==='no'){k.declines++;k.closed=k.declines>=2;k.due=s.month+60;return show('辞退の返書',kr('K01',8,10))}
  if(a==='yes'){k.accept=true;return show('両岸の印',kr(q,5,7),'部隊を編成する','battle')}
@@ -4612,10 +4613,11 @@ function kAct(s,a){
  return kShow(s,key,[...rows,...kr(key,0,3)],[3,6].map(i=>[kl(key,i),'greet'+i]))
  }
  if(a==='now')return reveal(false)
+ if(/^(greet|clue|pair)/.test(a))reply=selected[0]
  if(a.startsWith('greet')){let j=+a.slice(5);return show(q,[...kr(q,j+1,j+3),...b?[]:kr(q,10,12)])}
  if(a.startsWith('clue')){let j=+a.slice(4);k.seat=j===8;k.clue=true;return show('絵に残った手掛かり',[...kr(q,j+1,j+3),...kr(q,b?11:12,99)],'追加調査へ','more')}
  if(a==='more')return kOpen(s,'K05')
- if(a.startsWith('pair')){let j=+a.slice(4);return show('廊下にて',kr(q,j+1,j+4))}
+ if(a.startsWith('pair')){let j=+a.slice(4);return show(K104[q][0],kr(q,j+1,j+4))}
  return false
 }
 

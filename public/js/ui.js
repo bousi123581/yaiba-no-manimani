@@ -25,7 +25,7 @@ const official=text=>`<div class="speech"><div class="official"><svg viewBox="0 
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 let sizeWarned=false;
 function save(){if(sandboxMode)return;let unlocked=s?Save.updateAchievements(s):[];if(unlocked.length&&s&&!titleScreen)toast('実績解除：'+unlocked.map(x=>x.title).join('、'));if(s&&!titleScreen)LifeStats.played(unlocked.length);if(s&&!Save.write(s))toast('保存できません。JSONバックアップを利用してください。');if(s?.ending)Save.remember(s);if(s&&!sizeWarned&&Save.storageBytes()>CFG.saveWarningBytes){sizeWarned=true;toast('保存データが大きくなっています。設定からJSONバックアップを保存してください。')}}
-function show(title,html,kind='free',locked=false){Sound205.modal(kind,html);releasePhoto188();cancelAuto();modal.classList.toggle('veil-modal',kind==='pending'&&s?.pending?.type==='veil'&&s.pending.part===2);modal.classList.toggle('spirit-night',kind==='pending'&&(s?.pending?.type==='resonance'||!!s?.pending?.supply));const titleChanged=$('modalTitle').textContent!==title;modalKind=kind;modal.classList.toggle('selection-modal',html.includes('team-picker')||html.includes('history-picker')||html.includes('data-act="beginChat"')||html.includes('data-act="beginOuting"')||html.includes('data-act="duty"')||html.includes('data-act="special"'));modal.classList.toggle('cold-modal',kind==='pending'&&s?.pending?.id==='seasonalCold');modal.classList.toggle('dev-modal',kind==='dev'||kind==='debug');modal.classList.remove('observer-modal','novel-modal');const p=s?.pending;const important=kind==='pending'&&(['scout','name','initial','first','forge','relationship','romanceStory','personal','resonance','missionNotice','anniversary'].includes(p?.type)||p?.type==='lifeScene'&&p.kind==='age'||p?.id==='seasonalCold'||!!p?.managementStage||!!p?.summonedId||!!p?.attack||p?.type==='result'&&(p.manual||/周年|共鳴|顕現/.test(title)||modal.open&&modal.classList.contains('story-modal')));modal.classList.toggle('story-modal',!!important);modal.classList.toggle('talk-modal',kind==='pending'&&!important&&['chat','day','outing','event','routine','spiritWarning','lifeScene','result'].includes(p?.type));modal.classList.toggle('compact-puzzle',kind==='pending'&&(!!s?.pending?.puzzle||s?.pending?.type==='journey'));modal.classList.toggle('short-game',kind==='pending'&&(p?.type==='journey'||!!p?.puzzle||!!p?.miniSummary||['first','forge'].includes(p?.type)));modal.classList.toggle('forge-fit',kind==='pending'&&['first','forge'].includes(p?.type));modal.classList.toggle('scout-modal',kind==='pending'&&s?.pending?.type==='scout');$('modalTitle').textContent=title;const keep=p?.puzzle?.kind==='investigationMatch'&&kind==='pending'&&modal.open&&!titleChanged&&body.querySelector('.investigation-match');const markup=html+(sandboxMode&&kind==='pending'&&devTrial?`<div class="dev-trial-tools"><small>独立試遊（保存なし）</small>${btn('同じ場面を最初から','devRetry')}${btn('確認画面へ戻る','devBack')}${btn('本編に戻る','devExit')}</div>`:'');let kept=false;if(keep){const temp=document.createElement('template');temp.innerHTML=markup;const next=temp.content.querySelector('.investigation-match');if(next&&body.querySelector('.speech')?.dataset.speaker===p.team[0]){keep.replaceWith(next);kept=true}}if(!kept){body.innerHTML=markup;format194(body)}colorSpeakers();modal.classList.toggle('short-scene',kind==='pending'&&(!!p?.mini||p?.type==='lifeScene'&&p.kind==='invite'));modal.classList.toggle('bond-fit',kind==='pending'&&['relationship','resonance'].includes(p?.type));close.hidden=false;close.textContent=kind==='pending'&&p?.type!=='result'&&!(p?.type==='chat'&&p.round>=2)?'一旦閉じる':'閉じる';close.setAttribute('aria-label',close.textContent);theme193(title,kind,p,html);modal.dataset.game=body.querySelector('.rebuild-game')?'rebuild':body.querySelector('.raid-card-game')?'defense':p&&['journey','sortieOffer','mission'].includes(p.type)||body.querySelector('.team-picker')?'field':'';const wasOpen=modal.open;if(!wasOpen)modal.showModal();if(titleChanged||!wasOpen||kind==='dev'||kind==='debug'){body.scrollTop=0;modal.scrollTop=0;}}
+function show(title,html,kind='free',locked=false){Sound205.modal(kind,html);releasePhoto188();cancelAuto();modal.classList.toggle('veil-modal',kind==='pending'&&s?.pending?.type==='veil'&&s.pending.part===2);modal.classList.toggle('spirit-night',kind==='pending'&&(s?.pending?.type==='resonance'||!!s?.pending?.supply));const titleChanged=$('modalTitle').textContent!==title;modalKind=kind;modal.classList.toggle('selection-modal',html.includes('team-picker')||html.includes('history-picker')||html.includes('data-act="beginChat"')||html.includes('data-act="beginOuting"')||html.includes('data-act="duty"')||html.includes('data-act="special"'));modal.classList.toggle('cold-modal',kind==='pending'&&s?.pending?.id==='seasonalCold');modal.classList.toggle('dev-modal',kind==='dev'||kind==='debug');modal.classList.remove('observer-modal','novel-modal');const p=s?.pending;const important=kind==='pending'&&(['scout','name','initial','first','forge','relationship','romanceStory','personal','resonance','missionNotice','anniversary'].includes(p?.type)||p?.type==='lifeScene'&&p.kind==='age'||p?.id==='seasonalCold'||!!p?.managementStage||!!p?.summonedId||!!p?.attack||p?.type==='result'&&(p.manual||/周年|共鳴|顕現/.test(title)||modal.open&&modal.classList.contains('story-modal')));modal.classList.toggle('story-modal',!!important);modal.classList.toggle('talk-modal',kind==='pending'&&!important&&['chat','day','outing','event','routine','spiritWarning','lifeScene','result'].includes(p?.type));modal.classList.toggle('bank-game',kind==='pending'&&!!p?.board);modal.classList.toggle('compact-puzzle',kind==='pending'&&(!!p?.board||!!s?.pending?.puzzle||s?.pending?.type==='journey'));modal.classList.toggle('short-game',kind==='pending'&&(!!p?.board||p?.type==='journey'||!!p?.puzzle||!!p?.miniSummary||['first','forge'].includes(p?.type)));modal.classList.toggle('forge-fit',kind==='pending'&&['first','forge'].includes(p?.type));modal.classList.toggle('scout-modal',kind==='pending'&&s?.pending?.type==='scout');$('modalTitle').textContent=title;const keep=p?.puzzle?.kind==='investigationMatch'&&kind==='pending'&&modal.open&&!titleChanged&&body.querySelector('.investigation-match');const markup=html+(sandboxMode&&kind==='pending'&&devTrial?`<div class="dev-trial-tools"><small>独立試遊（保存なし）</small>${btn('同じ場面を最初から','devRetry')}${btn('確認画面へ戻る','devBack')}${btn('本編に戻る','devExit')}</div>`:'');let kept=false;if(keep){const temp=document.createElement('template');temp.innerHTML=markup;const next=temp.content.querySelector('.investigation-match');if(next&&body.querySelector('.speech')?.dataset.speaker===p.team[0]){keep.replaceWith(next);kept=true}}if(!kept){body.innerHTML=markup;format194(body)}colorSpeakers();modal.classList.toggle('short-scene',kind==='pending'&&(!!p?.mini||p?.type==='lifeScene'&&p.kind==='invite'));modal.classList.toggle('bond-fit',kind==='pending'&&['relationship','resonance'].includes(p?.type));close.hidden=false;close.textContent=kind==='pending'&&p?.type!=='result'&&!(p?.type==='chat'&&p.round>=2)?'一旦閉じる':'閉じる';close.setAttribute('aria-label',close.textContent);theme193(title,kind,p,html);modal.dataset.game=body.querySelector('.rebuild-game')?'rebuild':body.querySelector('.raid-card-game')?'defense':p&&['journey','sortieOffer','mission'].includes(p.type)||body.querySelector('.team-picker')?'field':'';const wasOpen=modal.open;if(!wasOpen)modal.showModal();if(titleChanged||!wasOpen||kind==='dev'||kind==='debug'){body.scrollTop=0;modal.scrollTop=0;}}
 function colorSpeakers(){const rows=Array.from(body.querySelectorAll('.speech[data-speaker]')),ids=Array.from(new Set(rows.map(n=>n.dataset.speaker)));for(const n of rows){const i=ids.indexOf(n.dataset.speaker);n.dataset.speakerTone=String(i%4);if(ids.length<2)continue;const b=n.querySelector('.bubble');if(b){b.style.setProperty('background',(['#f7e4cc','#dceafa','#d8eee2','#efdef3','#f9dce1','#e3e5fa'][i]||('hsl('+((i*137)%360)+' 60% 89%)')),'important');b.style.setProperty('color','#2e2431','important')}}}
 function hide(){Sound205.modal();releasePhoto188();modal.classList.remove('spirit-night');cancelAuto();cancelHold();if(modal.open){modal.close();cooldownUntil=Date.now()+CFG.modalDelay}modalKind='';}
 function dismiss(){if(sandboxMode&&['trialAchievements','trialEncounters'].includes(modalKind)){debugSection='home';developerMenu();return}if(sandboxMode&&modalKind==='audio205'){developerMenu();return}if(sandboxMode&&modalKind==='lab'){developerMenu();return;}if(animating)return;if(sandboxMode&&devTrial&&modalKind==='pending'){devBack();return;}if(sandboxMode&&modalKind==='debug'&&devReturnProfile){devProfile(devProfileId,devProfileTab);return;}if(replayBook){const id=replayBook;if(modalKind==='novel'){replayList(id);return;}replayBook=null;novelView=null;sword(id);return;}if(modalKind==='novel'&&novelView?.focus>=0){novelFinish();return;}if(autoReading&&(modalKind==='novel'||modalKind==='readingNotice')){autoReading=false;novelView=null;hide();return;}if(modalKind==='novel'&&sandboxMode){if(devReviewOrigin)devReviewBack();else devProfile(novelView?.id||devProfileId,'romance');return;}cancelAuto();if(sandboxMode&&modalKind==='dev'){if(devInspectKey){devInspectKey=null;developerMenu();}else if(devReturnProfile){debugSection='profiles';developerMenu();}else if(debugSection!=='home'){debugSection='home';developerMenu();}else exitDev();return}if(sandboxMode&&modalKind==='debug'){developerMenu();return}if(modalKind==='pending'&&s?.pending?.type==='result'){if(Game.resolve(s,0))resolved();return}if(modalKind==='pending'&&s?.pending?.type==='chat'&&s.pending.round>=2){if(Game.endChat(s))resolved();return}if(modalKind==='pending'&&s?.pending){if(s.pending.type==='name')draftName=$('saniwaName')?.value||'';suspended=true;hide();save();render();return}hide();}
@@ -57,12 +57,12 @@ function prose193(id,text){
 }
 function theme193(title,kind,p,html){
  const raid=p?.attack||p?.raidRecovered||p?.type==='farewell'||/襲撃|防衛|本丸防護|運命の札/.test(title);
- const isTalk=kind==='pending'&&(!p?.puzzle||raid||p.type==='audit191')&&!['journey','first','forge','initial'].includes(p?.type);
+ const isTalk=kind==='pending'&&!p?.board&&(!p?.puzzle||raid||p.type==='audit191')&&!['journey','first','forge','initial'].includes(p?.type);
  modal.classList.toggle('dialog193',isTalk);
  modal.dataset.audit=isTalk&&p.type==='audit191'?String(p.stage>=24?24:p.stage>=18?18:p.stage>=12?12:6):'';
  modal.dataset.unrest=isTalk&&p.type==='revolt190'?'12':isTalk&&p.type==='appeal190'?String(p.stage):'';
  const light200=isTalk&&p?.supply&&SPIRIT_NIGHTS[p.supply.who]?.[p.supply.variant]?.lights?.[p.supply.index];
- const veilLight=isTalk&&p.type==='veil'?(p.part===0?'veil-gold':p.part===1?'veil-apricot':p.cut?'veil-sunset':'veil-dusk'):'';
+ const veilLight=isTalk&&p.type==='twin12'?(p.cut?'veil-sunset':'veil-dusk'):isTalk&&p.type==='veil'?(p.part===0?'veil-gold':p.part===1?'veil-apricot':p.cut?'veil-sunset':'veil-dusk'):'';
  modal.dataset.shade= !isTalk?'':veilLight||light200|| (raid?'raid':p.type==='revolt190'||p.type==='appeal190'?'revolt':p.type==='resonance'||p.supply?'night':p.type==='audit191'||p.type==='scout'||p.type==='name'||p.type==='missionNotice'?'ink':p.type==='spring'||p.type==='last191'?'rose':'paper');
  if(isTalk){
   modal.classList.remove('scout-modal','cold-modal','bond-fit','short-scene','talk-modal','story-modal','veil-modal');
@@ -179,6 +179,7 @@ function publicHistory100(){
 function devHistory100(){
  if(!sandboxMode)return;
  const entries=[
+ ["v1.0.4","非公開修正・両岸の紋様と源氏の結末","五つの縁を廃止。ふたつの誓いは兄弟とともに境を越えた場合のみ。旧実績と集計を分離。","初回2組・追加3組。外れは0.75秒後に伏せる。拾得報告を短縮。先を歩くのは全3分岐を書き直し、相談・顕現・神隠しの審神者の返事を共通表示。"],
  ["v1.0.4","非公開修正・検非違使の調査","初回の入電を短縮。初回と追加の調査を部隊編成、専用札三枚、紋様合わせの順に変更。単独出陣の文面を調整。","特殊な出会いから初回・追加を試遊。戦闘失敗や途中帰還時は翌月から鍛刀所で再調査。旧進行中の戦闘と盤面にも対応。"],
  ["v1.0.4","非公開修正・就任前の選択肢と刀剣記録","効果のない選択肢を末尾へ移動。選択番号は維持。雲生・数珠丸恒次の通常入手ヒントを削除。全解放表示は保存対象外。","試遊の設定から刀剣記録を確認。特殊な出会いに源氏の入電と両順の相談を統合。通達・戦闘・紋様・顕現の表示を共通化。真名・神隠しの各兄弟から恋刀別に試遊。"],
  [
@@ -615,7 +616,41 @@ function nameCalls103(p,m){
  const lines=m.calls103.slice(0,n).map(t=>'<div class="player-reply">「長谷部」</div>'+person(p.who,t)).join('');
  return lines+(n<m.calls103.length?btn(n?'もう一度「長谷部」と呼ぶ':'「長谷部」と呼ぶ','chatReply',3+n,'choice wide'):'<p class="mini-prose">'+h(m.last103)+'</p>')
 }
+let bankTimer104;
+function bankFace104(value){
+ const [i,invest]=({月:[1,true],雪:[3,false],松:[2,false],波:[2,true],梅:[0,true],鳥:[3,true]})[value]
+ const name=(invest?INVESTIGATION_MOTIFS:REPAIR_MOTIFS)[i];return {name,html:motifArt(i,invest)+'<small>'+h(name)+'</small>'}
+}
+function bankPanel104(g){
+ const count=g.hit.length/2
+ return '<section class="washi-card matching investigation-match bank104"><div class="match-progress" aria-live="polite"><span>'+g.goal+'組で成功</span><strong>'+count+' / '+g.goal+'組</strong><span>残り '+g.left+'手</span></div><div class="repair-grid">'+g.deck.map((v,i)=>{
+  const hit=g.hit.includes(i),visible=hit||g.open.includes(i),face=visible?bankFace104(v):{}
+  return '<button type="button" class="repair-tile '+(hit?'matched ':'')+(visible?'revealed':'')+'" data-act="bridge104" data-arg="tile'+i+'" aria-label="'+(visible?(hit?'照合済み ':'')+face.name:'伏せた札 '+(i+1))+'" '+(visible||g.open.length===2?'disabled':'')+'>'+(face.html||'<span class="tile-back">◇</span>')+'</button>'
+ }).join('')+'</div><div class="bank-status" role="status">'+(g.open.length===2?'違う紋様です':g.open.length?'もう1枚選ぶ':'同じ紋様を2枚選ぶ')+'</div>'+btn('途中帰還','bridge104','back','wide')+'</section>'
+}
+function bankDraw104(p,initial=false){
+ clearTimeout(bankTimer104)
+ const g=p.board,html=bankPanel104(g),panel=body.querySelector('.bank104')
+ if(initial||!panel)show('両岸の紋様',html,'pending',true)
+ else{
+  const tmp=document.createElement('template');tmp.innerHTML=html
+  const next=tmp.content.firstElementChild
+  panel.querySelector('.match-progress').innerHTML=next.querySelector('.match-progress').innerHTML
+  panel.querySelector('.bank-status').textContent=next.querySelector('.bank-status').textContent
+  const fresh=next.querySelectorAll('.repair-tile')
+  panel.querySelectorAll('.repair-tile').forEach((node,i)=>{
+   const to=fresh[i]
+   if(node.className!==to.className){node.className=to.className;node.innerHTML=to.innerHTML;node.setAttribute('aria-label',to.getAttribute('aria-label'))}
+   node.disabled=to.disabled
+  })
+ }
+ if(g.open.length===2)bankTimer104=setTimeout(()=>{
+  if(s?.pending!==p||g.open.length!==2)return
+  if(Game.kAct(s,'flip')){save();if(modal.open&&modalKind==='pending'&&body.querySelector('.bank104'))bankDraw104(p)}
+ },750)
+}
 function bridgeScreen(p){
+ if(p.board)return bankDraw104(p,true)
  const lines=rows=>rows.map(([tag,t])=>tag==='髭'||tag==='膝'?person(tag==='髭'?'higekiri':'hizamaru',t):tag==='注'?'':tag==='政'?official(t):tag==='主'?player194(t):'<p>'+h(t)+'</p>').join('')
  const button=(label,id)=>btn(label,'bridge104',String(id),'choice wide')
  let html='',title=''
@@ -623,26 +658,28 @@ function bridgeScreen(p){
   let q=twin12[p.who];title='黄昏の橋'
   if(p.cut)html='<div class="dusk104">日暮れの庭<br>橋のたもとに、二振りが待っている。</div>'+button('橋へ向かう',-1)
   else if(p.pick==null)html=lines(p.again?q.again:q.intro)+'<p>'+h(q.warning)+'</p>'+q.choices.slice(0,p.again?3:4).map((v,i)=>button(v.label,i)).join('')
-  else {let b=q.choices[p.pick];html='<p class="self104">'+h(b.label)+'</p>'+lines(p.again&&b.again||b.rows)+button(p.pick===0?'人生の記録へ':'本丸へ',4)}
+  else {let b=q.choices[p.pick];html=player194(b.label)+lines(p.again&&b.again||b.rows)+button(p.pick===0?'人生の記録へ':'本丸へ',4)}
  }else{
-  title=K104[p.key]?.[0]||p.key;html=lines(p.rows)
+  title=K104[p.key]?.[0]||p.key;html=(p.reply?player194(p.reply):'')+lines(p.rows)
   const dispatch={
    K01:['copper','時 の 政 府　 機 密 通 信','急','検非違使　出現地点の調査'],
    K05:['silver','本 丸　 追 加 調 査','追','水の引く刻'],
    '検非違使との戦闘':['copper','戦 況 報 告','戦','検非違使との戦闘'],
-   '太刀を一振り、拾得':['silver','調 査 報 告','刀','太刀を一振り、拾得']
+
   }[p.key]
   if(dispatch){
    const [tone,source,seal,subject]=dispatch
-   title=({K01:'時の政府より入電',K05:'追加調査', '検非違使との戦闘':'検非違使の調査','太刀を一振り、拾得':'調査の帰結'})[p.key]
+   title=({K01:'時の政府より入電',K05:'追加調査', '検非違使との戦闘':'検非違使の調査'})[p.key]
    const copy=p.rows.filter(([tag])=>tag!=='注').map(([,t])=>h(t)).join('<br>')
    html='<section class="visitor-seal '+tone+'"><div>'+source+'</div><b aria-hidden="true">'+seal+'</b><h2>'+subject+'</h2><div class="dispatch-copy">'+copy+'</div></section>'
   }
   const arrival=p.options.some(([,act])=>act.startsWith('greet'))?s.k104?.first:/^(K06|ひとりの帰還|帰りを待つ)/.test(p.key)?s.k104?.second:null
   if(arrival)html='<section class="visitor-seal silver">'+portrait(arrival)+'<h2>'+h(Game.get(arrival).name)+'</h2></section>'+html
-  let g=p.board
-  if(g)html+='<p>同じ印を二枚ずつ選ぶ。</p><div class="visit-score">照合 '+g.hit.length/2+' / '+g.goal+'組　残り '+g.left+'手</div><div class="visit-board" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+g.deck.map((v,i)=>{let hit=g.hit.includes(i),open=g.open.includes(i);return btn(hit||open?v:String(i+1),'bridge104','tile'+i,hit?'done':open?'shown':'',hit||open||g.open.length===2)}).join('')+'</div>'
-  html+=p.options.filter(a=>a[1]!=='flip'||g.open.length===2).map(a=>button(...a)).join('')
+  if(p.key==='太刀を一振り、拾得'){
+   title='調査の帰結'
+   html='<div class="bank-report"><strong>◆　太刀を一振り、拾得</strong>'+p.rows.map(([,t])=>h(t)).join('')+'</div>'
+  }
+  html+=p.options.map(a=>button(...a)).join('')
  }
  show(title,'<section class="bridge104">'+html+'</section>','pending',true);body.scrollTop=0
 }
@@ -1249,7 +1286,13 @@ function record191(t){
 function progressLife(){if(Date.now()<cooldownUntil||s.phase==='exile')return;if(!s.pending&&!s.ending&&s.appointed!==null&&Game.alert189(s)){sync();return}if(offerReadingNotice())return;Game.next(s);sync();if(!modal.open)offerReadingNotice();}
 function startTimer(){clearInterval(timer);if(!running||!s||s.ending)return;timer=setInterval(()=>{if(!s||titleScreen||s.pending||s.ending||modal.open||!running||Date.now()<cooldownUntil)return;progressLife()},CFG.tickMs/(s.settings.speed||2))}
 async function action(a,arg){
- if(a==='bridge104'){if(arg==='back'&&s?.pending?.board&&!(await ask195('調査を中断して帰還しますか？ 翌月以降、鍛刀所から再調査できます。')))return;if(s&&(s.pending?.type==='twin12'?Game.twinAct(s,+arg):Game.kAct(s,arg))){suspended=false;running=false;sync()}return}
+ if(a==='bridge104'){
+ if(arg.startsWith('tile')&&s?.pending?.board){
+  const p=s.pending
+  if(Game.kAct(s,arg)){if(s.pending===p){save();bankDraw104(p)}else sync()}
+  return
+ }
+ if(arg==='back'&&s?.pending?.board&&!(await ask195('調査を中断して帰還しますか？ 翌月以降、鍛刀所から再調査できます。')))return;if(s&&(s.pending?.type==='twin12'?Game.twinAct(s,+arg):Game.kAct(s,arg))){suspended=false;running=false;sync()}return}
 
  if(['backupCopy','backupShare','backupSelect','backupDownload'].includes(a))return backupAction(a);
  if(a==='pasteJSON')return pasteDialog();
@@ -1418,7 +1461,7 @@ function achievementView(filter='all',preview=false){
  preview=preview&&sandboxMode;
  const all=achievementCatalog(),got=preview?Object.fromEntries(all.map(x=>[x.id,{}])):Save.achievements(),count=list=>list.filter(a=>got[a.id]).length;
  const groups=[['life','本丸と人生'],['inherit','本丸継承'],['raid','本丸襲撃'],['audit','監査の深度'],['meet','刀剣との縁'],['guest','特殊な出会い'],['loyal','忠臣'],['story','恋刀'],['end','終幕'],['veil','秘められた結末'],['hundred','百年の約束'],['read','過去の記録']];
- const group=a=>{const [t,u,id]=a.id.split(':');if(t==='kebi'||t==='genji')return 'guest';if(/^audit[BC]191$/.test(t))return 'audit';if(t==='end'&&id&&['veil','hundred'].includes(u))return u;return t==='reading'?'story':groups.some(g=>g[0]===t)?t:'life'};
+ const group=a=>{const [t,u,id]=a.id.split(':');if(t==='kebi')return 'guest';if(/^audit[BC]191$/.test(t))return 'audit';if(t==='end'&&id&&['veil','hundred'].includes(u))return u;return t==='reading'?'story':groups.some(g=>g[0]===t)?t:'life'};
  const done=count(all);
  const top='<div class="ach-summary"><strong>獲得した実績　'+done+' / '+all.length+'</strong><progress max="'+all.length+'" value="'+done+'"></progress><div class="row">'+[['all','すべて'],['yes','解除済み'],['no','未解除']].map(([k,t])=>btn(t,preview?'trialFilter':'achievementFilter',k,filter===k?'primary':'')).join('')+'</div>';
  const list=groups.map(([k,t])=>{
