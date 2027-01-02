@@ -21,7 +21,7 @@ const duty206=(()=>{
  }
 })();
 
-for(const {id,name} of Game.chars()){if(four104[id])continue;
+for(const {id,name} of Game.chars()){if(globalThis.four104?.[id]||!globalThis.REUSED_MINI?.[id])continue;
  for(const kind of ['garden','tidy']){
   REUSED_MINI[id][kind]=DAILY1111[kind].map((_,i)=>duty206(id,kind,i,name));
  }
