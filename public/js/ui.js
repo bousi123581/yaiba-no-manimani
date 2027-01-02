@@ -179,6 +179,8 @@ function publicHistory100(){
 function devHistory100(){
  if(!sandboxMode)return;
  const entries=[
+ ["v1.0.4","非公開修正・月の満ちる夜","依頼と再提示は秋。手動で話した5振り、景趣変更とご馳走各3回、広間・縁側・厨の手動選択、信頼度50以上の在籍3振りが必要。","受諾後は季節不問。結束上限でも未入手時はご馳走3回まで可。旧データは手動会話記録・日誌から復元可能な分を反映。場所は更新後から記録。"],
+ ["v1.0.4","非公開修正・三日月宗近の手動会話","広間・縁側・厨を自分で選び、日常イベントが開始された時点で手動会話に1回加算。見守るだけの場面も対象。","自動選択・自然発生・一覧表示・再開では加算しない。既存の個別会話の判定と必要回数は維持。"],
  ["v1.0.4","非公開修正・自由時間の進行停止","内番・外出・個別会話で本文と選択肢、返答の揃った候補だけを使用。候補不足時はその予定の自動選択を止め、自由時間を維持。","読み込み時に未回答の壊れた会話を検出し、該当する日誌の不正な見出しを除いて予定選択に復帰。"],
  ["v1.0.4","非公開修正・日誌と終幕の表示確認","四振りの誘い重複を整理。旧台詞と場面・話者が一致する日誌を補正。全体の集計値を3時間ごとに再取得。","終幕試遊は長い忠臣欄と七歳の思い出を連続表示。試遊実績は未送信。画像保存時も折り返しと列幅を保持。"],
  ["v1.0.4","非公開修正・本丸の日常会話","髭切・膝丸・雲生・数珠丸恒次の7場面に専用の第一声と3通りの返答を追加。別の誘いの流用を防止。","小さな祝い／炊きすぎたご飯／似た履物／包み紙の工夫／花瓶が足りない／日向の取り合い／冷めたお茶。修正前の選択待ちも再開時に補正。"],
@@ -579,7 +581,7 @@ function visitMenu(){
   const rows=Game.visitTests(sample,id);
   const test=(label,stage)=>btn(label,'devRun','visit:'+id+':'+stage,'wide');
   const status=has?'入手済み':labels[z?.state]||(rows.every(a=>a[3])?'条件達成':'未達成');
-  const detail=({copper:'捜索は霊力10。途中帰還時は翌月以降に再出動。',silver:'5組を8回以内。半年ごとに再試験。2回目9回、以後10回・冒頭2秒公開。',wine:'滞在6か月。会話は初日・3・6か月、日誌は1・2・5か月。',ash:'条件達成後の通常出陣で25→35→50→75→100％。再発見は条件を満たした次の通常出陣。顕現は資源150・霊力20。',moon:'預かりから3・6か月で続き。顕現は霊力20。'})[q.tone];
+  const detail=({copper:'捜索は霊力10。途中帰還時は翌月以降に再出動。',silver:'5組を8回以内。半年ごとに再試験。2回目9回、以後10回・冒頭2秒公開。',wine:'滞在6か月。会話は初日・3・6か月、日誌は1・2・5か月。',ash:'条件達成後の通常出陣で25→35→50→75→100％。再発見は条件を満たした次の通常出陣。顕現は資源150・霊力20。',moon:'手動会話15回と、話した相手5振りは別集計。場所では見かけた一振りを記録。依頼と再提示は秋のみ。預かりから3・6か月で続き。顕現は霊力20。'})[q.tone];
   return devDetails(Game.get(id).name+'　'+status,rows.map(([n,a,b,ok])=>'<div>'+(t&&ok?'✓ ':'◇ ')+n+'　'+(t?a+' / ':'')+b+'</div>').join('')+'<p>'+detail+'</p>'+
    test(q.tone==='ash'?'発見札から':'通達・参加／辞退','cut')+q.scenes.map((a,i)=>test(a[0],'s'+i)).join('')+
    (q.tone==='silver'?test('初回試験','trial')+test('再試験・全公開','again')+test('不合格','failed'):'')+
@@ -761,6 +763,7 @@ function places207(){
  }).join('');
  show('本丸で過ごす','<div class="panel208 rooms208">'+btn('特定の刀剣男士に会いに行く','dayChat','','primary wide')+rooms+btn('本丸のために使う・贈り物','budget207','','wide')+btn('戻る','reopen','','wide')+'</div>','pending',true)
 }
+function spendEffect(k,effect){return k==='meal'&&s.unity>=100?'結束は上限です。皆で食卓を囲みます。':effect}
 function cost207(k){const [,r,t]=Game.options207[k];return r?'資源 '+r:'霊力 '+t}
 function stock208(){
  return '<div class="stock208"><span>資源 <b>'+s.resources+'</b></span><span>霊力 <b>'+s.spirit+'</b></span></div>'
@@ -768,7 +771,7 @@ function stock208(){
 function budget207(){
  const list=Object.entries(Game.options207).map(([k,[label,,,effect]])=>{
  const reason=Game.lock207(s,k);
- return '<button data-act="ask207" data-arg="'+k+'" class="buy208" '+(reason?'disabled':'')+'><strong>'+label+'</strong><b>'+cost207(k)+'</b><small>'+effect+(reason?' ／ '+reason:'')+'</small></button>'
+ return '<button data-act="ask207" data-arg="'+k+'" class="buy208" '+(reason?'disabled':'')+'><strong>'+label+'</strong><b>'+cost207(k)+'</b><small>'+spendEffect(k,effect)+(reason?' ／ '+reason:'')+'</small></button>'
  }).join('');
  show('本丸のために使う・贈り物','<div class="panel208">'+stock208()+'<p>自由時間を一度使います。次の画面で確認してから決定できます。</p>'+list+btn('戻る','dayPlaces','','wide')+'</div>','pending',true)
 }
@@ -783,7 +786,7 @@ function ask207(k,id){
  }
  const [label,r,t,effect]=Game.options207[k],before=r?s.resources:s.spirit;
  const name=id?Game.get(id).name:'',item=id?Game.notes207[id][4]:label;
- show(id?'贈り物の確認':'自由時間の過ごし方','<div class="panel208"><section class="confirm208">'+(id?portrait(id)+'<p>'+h(name)+'へ</p>':icon206({ward:'dayPlaces',fix:'mend189',meal:'dayOuting',view:'dayDuty'}[k]))+'<h3>'+h(item)+'</h3><p>'+effect+'</p></section><div class="stock208"><span>'+cost207(k)+' 消費</span><span><b>'+before+' → '+(before-r-t)+'</b></span></div><p>決定すると自由時間を一度使います。</p>'+btn(id?'贈り物を渡す':'決定する','spend207',k+'|'+(id||''),'primary wide')+btn('戻る',id?'ask207':'budget207',id?'gift':'','wide')+'</div>','pending',true)
+ show(id?'贈り物の確認':'自由時間の過ごし方','<div class="panel208"><section class="confirm208">'+(id?portrait(id)+'<p>'+h(name)+'へ</p>':icon206({ward:'dayPlaces',fix:'mend189',meal:'dayOuting',view:'dayDuty'}[k]))+'<h3>'+h(item)+'</h3><p>'+spendEffect(k,effect)+'</p></section><div class="stock208"><span>'+cost207(k)+' 消費</span><span><b>'+before+' → '+(before-r-t)+'</b></span></div><p>決定すると自由時間を一度使います。</p>'+btn(id?'贈り物を渡す':'決定する','spend207',k+'|'+(id||''),'primary wide')+btn('戻る',id?'ask207':'budget207',id?'gift':'','wide')+'</div>','pending',true)
 }
 function sword(id){
  const x=s.swords.find(x=>x.id===id),c=Game.get(id);if(!x||!c)return;

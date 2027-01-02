@@ -1201,6 +1201,25 @@ window.Game=(()=>{
   if(s.pending?.stage==='drop'&&VISITORS[s.pending.dropId])s.pending.dropId=candidates(s)[0]?.id;
  }
  const visitHas=(s,id)=>s.swords.some(x=>x.id===id);
+ // Only the first offer and the five-year reoffer use the autumn gate.
+ function moonLife(s){
+  const v=visitState(s);
+  if(!v.moon){
+   const rows=(s.logs||[]).filter(r=>r.kind==='choice');
+   v.moon={
+    talks:[...new Set(s.swords.filter(x=>x.days204?.chat>0||x.days204?.consult>0).map(x=>x.id))],
+    rooms:[],
+    views:Math.max(s.view207!=null?1:0,rows.filter(r=>/^[春夏秋冬]の景趣・/.test(r.text)).length),
+    meals:Math.max(s.meals207||0,rows.filter(r=>r.text==='皆でご馳走を囲む').length)
+   };
+  }
+  return v.moon;
+ }
+ function moonTalk(s,id,room){
+  const m=moonLife(s);
+  if(id&&!m.talks.includes(id))m.talks.push(id);
+  if(room&&!m.rooms.includes(room))m.rooms.push(room);
+ }
  function visitTests(s,id){
   const v=visitState(s),list=[],has=active(s),months=s.appointed==null?0:s.month-s.appointed;
   function test(n,a,b){list.push([n,a,b,a>=b])}
@@ -1209,7 +1228,15 @@ window.Game=(()=>{
   if(id===vh||id===vj)test('通常出陣成功',v.wins,(id===vh?6:10)-(v.old?2:0));
   if(id===vh){test('戦闘札解決',v.battles,v.old?6:8);test('陸奥守吉行の所属',+has.some(x=>x.id==='mutsunokami_yoshiyuki'),1)}
   if(id===vj){test('通常鍛刀',v.forge,v.old?2:3);test('織田ゆかりの刀',has.filter(x=>x.id!==vj&&get(x.id)?.bondGroups?.includes('oda')).length,1)}
-  if(id===vm){test('手動会話',v.chat,v.old?10:15);test('所属',has.length,5)}
+  if(id===vm){test('手動会話',v.chat,v.old?10:15);test('所属',has.length,5);
+   const m=moonLife(s);
+   test('手動で話した刀剣男士（振り）',m.talks.length,5);
+   test('景趣の変更（季節不問）',m.views,3);
+   test('皆でご馳走を囲む',m.meals,3);
+   for(const place of dailyPlaces)test(place.name+'を手動選択',+m.rooms.includes(place.id),1);
+   test('信頼度50以上（振り）',new Set(has.filter(x=>x.trust>=50).map(x=>x.id)).size,3);
+   test('依頼の季節・秋',+(season(s)===2),1);
+  }
   if(id!==vh)test('安定度',s.stability,[vc,vj].includes(id)?60:50);
   if(id!==vc&&id!==vj)test('結束',s.unity,id===vh?45:id===vn?60:55);
   if([vc,vn].includes(id))test('監査通告なし',+((s.audit191||0)<12&&!s.inspector191),1);
@@ -3190,7 +3217,7 @@ function inheritanceOffer(s){
  }
  function chat204(s,x,topic,title,auto){
   let consult=topic==='consult';
-  if(!auto){veilAct(s,x.id,'talk');mark204(s,x,consult?'consult':'chat',title)}
+  if(!auto){moonTalk(s,x.id);veilAct(s,x.id,'talk');mark204(s,x,consult?'consult':'chat',title)}
   apply(s,consult?{trust:C.chatGain.managementMin,affection:1}:{affection:C.chatGain.personalMin+traitBonus(s,'chat'),trust:1},x.id)
  }
  function score204(s,x){
@@ -3462,7 +3489,7 @@ function lifeOptions(p){if(p.bond204)return p.bond204.options;const e=extra199(p
   const cost=options207[key];
   if(s.pending?.type!=='day'||s.ending||!Object.hasOwn(options207,key))return '今は選べません';
   if(key==='ward'&&s.ward207>s.month)return '補強中・残り'+(s.ward207-s.month)+'か月';
-  if(key==='meal'&&s.unity>=100||key==='fix'&&s.stability>=100)return 'すでに上限です';
+  if(key==='meal'&&s.unity>=100&&(visitHas(s,vm)||moonLife(s).meals>=3)||key==='fix'&&s.stability>=100)return 'すでに上限です';
   if(key==='view'&&s.view207===Math.floor((s.month+2)/3))return '今季は変更済みです';
   if(key==='gift'&&!id&&!available(s).length)return '今は会える相手がいません';
   if(key==='gift'&&id){
@@ -3475,6 +3502,8 @@ function lifeOptions(p){if(p.bond204)return p.bond204.options;const e=extra199(p
  }
  function choose207(s,key,id){
   if(lock207(s,key,id)||key==='gift'&&!id)return false;
+  if(key==='meal')moonLife(s).meals++;
+  if(key==='view')moonLife(s).views++;
   const [label,cost,sp]=options207[key],start=s.logs.length,who=key==='gift'?id:null;
   s.pending={type:'day',manual:true,who};
   const old=effectsSnapshot(s,who);
@@ -3523,6 +3552,8 @@ function lifeOptions(p){if(p.bond204)return p.bond204.options;const e=extra199(p
    const ev=balancedEvent(s,fresh.length?fresh:q.pool);
    if(beginEvent(s,ev,q.id,ev.pair?pickPair(s,available(s),q.id):false)===false)return false;
    (s.lastPlaceEvent??={})[place]=ev.id;
+   // Count the player's choice of room once, including scenes with no reply.
+   if(!veilAuto){visitState(s).chat++;moonTalk(s,q.id,place)}
    return recordObservation(s)||!!s.pending
  }
  function canVisitPlace(s,place){const a=available(s);return placeCandidates(s,place).length>0||EVENTS.some(e=>placeOf(e)===place&&!e.legacyOnly&&!e.cast&&!dedicatedEvent(e.id)&&voicedActors(e,a).length);}
@@ -4296,7 +4327,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
   s.pending={type:'chat',autoStart:veilAuto,who:id,topic,round:0,lines:[{id,text:m.voice}],mini:m,start};
   log(s,m.title+'：'+m.intro,null,'important');writeSceneRows(s,rows);return true;
  }
- function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;if(!p.autoStart&&brothers.includes(x.id)&&m.category==='chat'&&kstate(s).first===x.id)s.k104.talk=true;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(!p.autoStart)visitState(s).chat++;if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:m.replyScripts?.[choice]?.[0]?.[0]===null?null:x.id,text:reply});p.round=2;p.branch=choice;return true;}
+ function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;if(!p.autoStart&&brothers.includes(x.id)&&m.category==='chat'&&kstate(s).first===x.id)s.k104.talk=true;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(!p.autoStart){visitState(s).chat++;moonTalk(s,x.id)}if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:m.replyScripts?.[choice]?.[0]?.[0]===null?null:x.id,text:reply});p.round=2;p.branch=choice;return true;}
  function chatOptions(p){return p?.mini&&p.round===0?p.mini.choices:[];}
  // 「話す」は人物別短編のみ。共通の一振り原稿は参照して使い、複製しない。
  function authoredChatPool(id,topic){const solo=topic==='daily'?EVENTS.filter(e=>e.groupScene&&e.cast?.length===1&&e.cast[0]===id&&e.season103==null&&(e.id.startsWith('solo_light_')||e.reform?.branches.length)).map(e=>e.reform?{title:e.title,intro:e.text,voice:e.reform.script.find(l=>l[0]!==null)[1],script:e.reform.script,replyScripts:e.reform.branches.map(b=>b[1]),choices:e.reform.branches.map(b=>b[0]),replies:e.reform.branches.map(b=>b[1].map(l=>l[1]).join('\n')),outcomes:e.reform.branches.map(b=>b[2])}:{title:e.title,intro:e.text,voice:e.groupScene.open[0],choices:e.groupScene.choices,replies:e.groupScene.replies.map(r=>r[0]),outcomes:e.groupScene.outcomes}):[];return [...solo,...(AUTHORED_CHAT[id]?.[topic]||[])];}
