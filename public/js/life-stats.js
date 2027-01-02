@@ -14,7 +14,7 @@ window.LifeStats=(()=>{
   return enabled?'<small data-note194 aria-live="polite">'+(byPlayer?'解除率を確認中…':'達成率を確認中…')+'</small>':''
  }
  function entries(t){const unlocked=new Set(Array.isArray(t.earned194)?t.earned194:[]);return achievementCatalog().filter(a=>eligible(a.id)&&(unlocked.has(a.id)||a.test(t)))}
- const slot=prefix+':3:', row=slot+'life:', HALF=1800000, SIX=12*HALF;
+ const slot=prefix+':3:', row=slot+'life:', HALF=1800000, INTERVAL=6*HALF, RETRY_CAP=12*HALF;
  const redraw=new Map(),views=new WeakMap(),memory=new Map(),done=new Set();
  let flight=null,timer,adminSeq=0,storageIssue=false,plan=null,live=false;
  function put(k,v){
@@ -71,7 +71,7 @@ window.LifeStats=(()=>{
  }
  function error(reason){
   const tries=Math.min(5,(fail()?.tries||0)+1);
-  const until=reason==='quota'?(Math.floor(now()/86400000)+1)*86400000:now()+Math.min(SIX,HALF*2**(tries-1));
+  const until=reason==='quota'?(Math.floor(now()/86400000)+1)*86400000:now()+Math.min(RETRY_CAP,HALF*2**(tries-1));
   put(slot+'fail',JSON.stringify({reason,tries,until:until+Math.floor(Math.random()*180000)}))
  }
  async function query(body,manual){
@@ -86,9 +86,16 @@ window.LifeStats=(()=>{
    const v=await r.json();if(v?.api!==3)throw Error('old');return v
   }finally{clearTimeout(timeout)}
  }
+ function nextRefresh(){
+  const v=cached()
+  if(!v)return 0
+  const due=Number(read(slot+'due')||0)
+  return due>v.at+INTERVAL+600000?v.at+INTERVAL:due
+ }
+ function watching(){return live||Array.from(redraw.keys()).some(el=>el.isConnected)}
  async function run({show=false,manual=false,flush=false,trial=false}){
   if(!enabled||(!manual&&now()<(fail()?.until||0)))return;
-  const before=cached(),refresh=manual||!!fail()||(!before||now()>=Number(read(slot+'due')||0))&&(show||flush);
+  const before=cached(),refresh=manual||!!fail()||(!before||now()>=nextRefresh())&&(show||flush);
   const pending=trial?[]:keys().slice(0,12).map(load).filter(Boolean);
   const due=Number(read(slot+'dirty'));
   const player=trial?null:due&&(flush||pending.length||now()>=due)?delta():null;
@@ -113,7 +120,7 @@ window.LifeStats=(()=>{
     if(before&&(snap.at<before.at||snap.lives.total<before.lives.total||Object.entries(before.lives.counts).some(([id,n])=>n>0&&!(snap.lives.counts[id]>=n))))throw Error('stale');
     if(Object.values(snap.lives.counts).some(n=>!Number.isSafeInteger(n)||n<0||n>snap.lives.total))throw Error('invalid');
     put(slot+'cache',JSON.stringify(snap));
-    put(slot+'due',String(now()+SIX+Math.floor(Math.random()*300000)))
+    put(slot+'due',String(now()+INTERVAL))
    }
    remove(slot+'fail')
   }catch(e){error(e.message==='quota'?'quota':e.message==='old'?'old':'offline')}
@@ -121,9 +128,10 @@ window.LifeStats=(()=>{
  function schedule(){
   clearTimeout(timer);
   const queued=keys().length,deadline=Number(read(slot+'dirty')),retry=fail()?.until;
-  if(!queued&&!deadline&&!retry)return;
-  const at=Math.max(retry||0,queued?now()+5000:deadline||0);
-  timer=setTimeout(()=>{if(typeof document!=='undefined'&&!document.hidden)sync({show:!!fail()})},Math.max(5000,at-now()))
+  const poll=watching()&&cached()?nextRefresh():Infinity
+  const at=retry||Math.min(queued?now()+5000:Infinity,deadline||Infinity,poll)
+  if(!Number.isFinite(at))return
+  timer=setTimeout(resume,Math.max(1000,at-now()))
  }
  function sync(options={}){
   if(!enabled)return Promise.resolve();
@@ -143,7 +151,9 @@ window.LifeStats=(()=>{
  }
  function resume(){
   if(!enabled||document.hidden)return;
-  if(keys().length||read(slot+'dirty')||fail())sync({show:!!fail()})
+  const show=!!fail()||(live&&!cached()&&!!read(slot+'dirty'))||!!(watching()&&cached()&&now()>=nextRefresh())
+  if(show||keys().length||read(slot+'dirty'))sync({show,trial:!live&&!keys().length&&!read(slot+'dirty')})
+  else schedule()
  }
  if(enabled&&typeof document!=='undefined'&&document.addEventListener&&window.addEventListener){
   document.addEventListener('visibilitychange',resume);

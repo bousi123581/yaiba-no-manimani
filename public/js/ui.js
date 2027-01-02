@@ -71,7 +71,7 @@ function theme193(title,kind,p,html){
  }
 }
 function tone193(e){if(e.key==='kamikakushi')return 'dusk193 veil-record';return ['audit','escape','distrust','crisis','illness'].includes(e.key)?'dusk193':'dawn193'}
-window.exportPage193=page192;
+window.exportPage193=t=>page192(t===s?endingSample104(t):t);
 function page192(t){
  const e=t.ending,k=e.key,d=e.exile||e,r=e.r,a=e.audit,v=k==='kamikakushi',name=id=>Game.get(id)?.name||'記録なし';
  const end=e.depart??e.exile?.start??r?.at??t.month;
@@ -86,13 +86,13 @@ function page192(t){
  if(r)rows.push(['謀反発生',date189(r.at)],['首謀者',name(r.lead)],['不信',r.bad+'／'+r.count+'振り'],['結束',String(r.unity)]);
  if(e.exile)rows.push(['退避時',date189(end)],['本丸被害','壊滅・残存 0振り']);
  const items=(t.moments192||life192Rows(t)).filter(([l])=>!['就任','初期刀','初期刀（継承）','最後の近侍'].includes(l));
- if(!v)rows.push(...items);
+ if(!v||t.layoutTrial)rows.push(...items);
  const rankRow=rows.find(r=>r[0]==='霊力');
  if(rankRow)rankRow[1]=String(rankRow[1]).replaceAll('霊力ランク','').replace(/(梅|椿|菖蒲|藤|桜|月下美人)(?!（)/g,m=>m+'（'+CFG.ranks[CFG.flowers.indexOf(m)]+'）');
  else if(t.rank!=null)rows.push(['霊力',CFG.flowers[t.rank]+'（'+CFG.ranks[t.rank]+'）']);
  const para=x=>x?'<p>'+h(String(x))+'</p>':'';
  const part=(title,content)=>content?'<section><h3>'+h(title)+'</h3>'+content+'</section>':'';
- const summary=rows.map(([l,x])=>'<div class="'+(Math.max([...String(x)].length,l.length)>8?'long197':'short197')+'"><dt>'+h(l)+'</dt><dd>'+h(String(x))+'</dd></div>').join('');
+ const summary=rows.map(([l,x])=>'<div class="'+(['忠臣','七歳の思い出'].includes(l)||Math.max([...String(x)].length,l.length)>8?'long197':'short197')+'"><dt>'+h(l)+'</dt><dd>'+h(String(x))+'</dd></div>').join('');
  const letters=(d.entries||[]).map(z=>'<small>'+date189(z.month)+'</small>'+para(z.text)).join('');
  const days=(e.epilogue||[]).flatMap(x=>x.records||[]).map(m=>'<small>'+h(m.stamp)+'</small>'+para(m.text)).join('');
  const scene=a?para(a.text)+person(a.who,a.line):r?person(r.lead,r.quote)+para(r.aside)+(r.who?person(r.who,r.pledge):'')+para(r.text):e.last191?record191(t):'';
@@ -179,6 +179,7 @@ function publicHistory100(){
 function devHistory100(){
  if(!sandboxMode)return;
  const entries=[
+ ["v1.0.4","非公開修正・日誌と終幕の表示確認","四振りの誘い重複を整理。旧台詞と場面・話者が一致する日誌を補正。全体の集計値を3時間ごとに再取得。","終幕試遊は長い忠臣欄と七歳の思い出を連続表示。試遊実績は未送信。画像保存時も折り返しと列幅を保持。"],
  ["v1.0.4","非公開修正・本丸の日常会話","髭切・膝丸・雲生・数珠丸恒次の7場面に専用の第一声と3通りの返答を追加。別の誘いの流用を防止。","小さな祝い／炊きすぎたご飯／似た履物／包み紙の工夫／花瓶が足りない／日向の取り合い／冷めたお茶。修正前の選択待ちも再開時に補正。"],
  ["v1.0.4","非公開修正・先を歩くのは","手燭の場面を夕餉前の散歩に変更。再会を喜ぶ兄弟の会話を全三分岐で再執筆。","特殊な出会いから二振りが揃った後を選択。発生条件・選択番号は維持。"],
  ["v1.0.4","非公開修正・両岸の紋様と源氏の結末","五つの縁を廃止。ふたつの誓いは兄弟とともに境を越えた場合のみ。旧実績と集計を分離。","初回2組・追加3組。外れは0.75秒後に伏せる。拾得報告を短縮。先を歩くのは全3分岐を書き直し、相談・顕現・神隠しの審神者の返事を共通表示。"],
@@ -931,7 +932,21 @@ async function preparePhoto188(state,withText=false){
  }catch(err){if(active())body.querySelector('[role=status]').textContent='画像を作成できませんでした。いったん閉じて、もう一度お試しください。'}
 }
 
-function renderEnding(){let e=s.ending;app.innerHTML=`<section class="card ending stack ${tone193(e)}">${e.farewell199?`<section class="closing199"><p>${h(e.farewell199[0])}</p>${person(e.farewellWho,e.farewell199[1])}<p>${h(e.farewell199[2])}</p></section>`:''}${page192(s)}<h3>今回初めて解除した実績</h3><div class="ending-achievements">${achievementCatalog().filter(a=>s.first104?.includes(a.id)).map(a=>`<p>◇ ${h(a.title)}${LifeStats.badge(a.id)}</p>`).join('')||'<p>今回の初解除はありません。</p>'}</div>${LifeStats.status()}<div class="row">${btn('写真に保存（PNG）','png','','primary')}${btn('SNS共有','share')}${btn('結果をコピー','copy')}${btn('セーブを書き出す','export')}</div>${btn('新しく人生を始める','newLegacy','','primary wide')}${btn('過去の人生記録','archive','','wide')}${btn('最初の画面に戻る',sandboxMode?'devExit':'title','','wide')}${LifeStats.footer()}</section>`;LifeStats.fill(app,s,sandboxMode)}
+function endingSample104(t){
+ if(!sandboxMode||!devTrial||!t.ending)return t
+ const e=t.ending,book=e.partner||t.readerTrack?.book
+ const names=Game.chars().filter(c=>c.id!==book).sort((a,b)=>b.name.length-a.name.length)
+ const province=CFG.provinces.slice().sort((a,b)=>b.length-a.length)[0]
+ const longest=names[0].id
+ const sample={...t,layoutTrial:true,name:'花咲小路千代乃',province,initial:t.initial||longest,near:t.near||longest,
+  childChoices:{...t.childChoices,festival192:1},rank:5,birthRank:0,missionCount:128,investigationDone:Array(12).fill(1),
+  swords:names.map((c,i)=>({id:c.id,relationship:{route:'loyal',progress:6},summonKind:i===1?'初鍛刀':''}))}
+ if(book)sample.swords.push({id:book})
+ const moments192=life192Rows(sample)
+ const first104=achievementCatalog().filter(a=>a.id.startsWith('meet:')||a.id.startsWith('loyal:')&&names.some(c=>a.id.startsWith('loyal:'+c.id+':'))||a.id.startsWith('end:')&&a.test(t)).map(a=>a.id)
+ return {...t,layoutTrial:true,name:sample.name,province,moments192,first104}
+}
+function renderEnding(){const view=endingSample104(s);let e=s.ending;app.innerHTML=`<section class="card ending stack ${tone193(e)}">${e.farewell199?`<section class="closing199"><p>${h(e.farewell199[0])}</p>${person(e.farewellWho,e.farewell199[1])}<p>${h(e.farewell199[2])}</p></section>`:''}${view.layoutTrial?'<small>表示確認用　忠臣・思い出・実績は試遊用の例です。達成率は全体の集計値です。</small>':''}${page192(view)}<h3>今回初めて解除した実績</h3><div class="ending-achievements">${achievementCatalog().filter(a=>view.first104?.includes(a.id)).map(a=>`<p>◇ ${h(a.title)}${LifeStats.badge(a.id)}</p>`).join('')||'<p>今回の初解除はありません。</p>'}</div>${LifeStats.status()}<div class="row">${btn('写真に保存（PNG）','png','','primary')}${btn('SNS共有','share')}${btn('結果をコピー','copy')}${btn('セーブを書き出す','export')}</div>${btn('新しく人生を始める','newLegacy','','primary wide')}${btn('過去の人生記録','archive','','wide')}${btn('最初の画面に戻る',sandboxMode?'devExit':'title','','wide')}${LifeStats.footer()}</section>`;LifeStats.fill(app,s,sandboxMode)}
 // Export the same ending layout with all chronological pages expanded. No state mutation.
 window.YaibaEndingExport=function(){const src=app.querySelector('.ending');if(!src||!s?.ending)return null;let root=src.cloneNode(true);let end=root.querySelector('.record193');if(!end)return null;while(end.nextElementSibling)end.nextElementSibling.remove();let old=root.querySelector('.life-epilogue');if(old){let div=document.createElement('div');div.innerHTML=(s.ending.epilogue||Game.lifeEpilogue(s)).map((_,i)=>epiloguePanel(s.ending,i)).join('');old.replaceWith(...div.children);}for(let el of root.querySelectorAll('button,input,select,textarea'))el.remove();for(let el of root.querySelectorAll('.row'))if(!el.textContent.trim()&&!el.children.length)el.remove();return {root,width:Math.max(300,Math.round(src.getBoundingClientRect().width))};};
 function encounterHint104(id){
@@ -1015,7 +1030,7 @@ function brief197(id,notes){
 }
 function endingGuide185(){
  const rows=[["veil", "神隠し", "18歳以上で恋刀本編8話を読了した相手が本丸で行動可能。神縁50・絆の条件1件で贈り物。贈り物から1年以上、神縁70・2件で約束。各段階の発生は条件達成から1〜12か月後。約束の3番目を選ぶと以降は発生しない。", "真名は就任後、回避を含め各振り生涯1回。偶発は就任年ごとに本丸で1抽選、前回イベントから5年以上、判明は最大2振り。継承5％・現代遠征2％・風邪の見舞い2％。機会がなかった年は11か月目に写真か荷物で1％。恋刀の自発告白はこの人数・間隔と別枠。18歳以上で本編読了から1年、好感90・信頼85以上なら年15％。偶発で回避した相手は自発告白もなし。", "最終条件は本編読了から5年、真名判明から1年、約束から2年、神縁90・好感95・信頼90以上。さらに会話24回・万屋と現代遠征計8回・連続近侍5年達成・誘い受諾4回・霊力供給受諾のうち3件。行動歴はその人生の累計。", "年1回、40歳未満5％、40代10％、50代15％、60代25％、70歳以上40％。近侍・神縁100・霊力供給受諾は各＋5、健康40以下＋10、余命3年以内＋20ポイント、上限80％。手を取ると失踪。本丸へ戻れば終了。迷った場合だけ3年後から再抽選、誘いは合計2回まで。任意終了時の割り込みなし。", "贈り物・約束で数える絆は連続近侍10年か通算20年で計1件、万屋・現代遠征計10回、霊力供給受諾、継承刀・初期刀・初鍛刀のいずれか、会話30回、誘いに5回応じることで各1件。人物別の状況は「神隠し・神縁」で確認。", "神縁は継承8・初期刀5・初鍛刀3のいずれかに、恋刀読了10、近侍通算1年ごと2、連続10年達成10、供給受諾15、手動行動と物語の選択分を加算。手動は会話＋1×3、当番＋1×2、万屋＋2×2、現代遠征＋3×2、誘い＋2×2、風邪＋2×1まで、年間合計上限8。贈り物は選択順に＋10／3／8、約束は＋10／5／0。"], ["age", "季節の向こうへ｜通常・寿命", "設定寿命で75歳以上、または平穏。60歳から5年ごとに健康90以上＋2年、75以上＋1年、40未満−1年、20未満−2年。最大100歳。"], ["illness", "残された日誌｜通常・病死", "通常・75歳未満で設定寿命到達、または就任1年以降に体調の警告を受け、誕生月に健康31〜40／21〜30／11〜20／1〜10／0で3／8／15／25／40％。"], ["crisis", "守り継ぐ場所｜本丸襲撃", "就任12か月以降、前回の異変から24か月以上。月次抽選で霊力D／C／B／A／S順に1.5／2.5／3.5／5／7％。健康35以下、結束40未満、安定度40未満、霊力25％以下、体力25以下が全体の30％以上の各条件につき＋1ポイント。", "結界修復100％、75％以上、50％以上、50％未満の順で突破5／10／25／55％。異変発生時の危険1項目につき＋5ポイント。突破後「皆と共に戦う」を選択。", "防護力＝戦闘開始時の健康・結束・安定度・残霊力％の平均＋審神者Lv÷3（加算最大10、合計最大100）。防護力100／80／60／40／20／0で運命の札の出現率0／1／5／12／25／40％。中間は比例配分。平穏設定では出現しない。"], ["escape", "帰らぬ本丸｜政府への退避", "本丸襲撃で「政府へ退避する」→「退避を決める」。全振りが破壊され、現世の余生が自動で進む。防衛戦・運命の札の抽選なし。"], ["distrust", "折れた忠義｜謀反", "通常設定・就任36か月以上・所属5振り以上。不信が全所属の45％超かつ3振り以上、結束30以下のまま12か月。3か月目に日誌、6・9か月目の進言は両方拒否。改善でリセット。", "在籍1年以上、信頼20以下かつ本人への手入れ放置・要請拒否・要休養での出撃履歴がある刀を集計。", "恋刀本編8話または忠臣6話読了、信頼70以上で救出。両方なら恋刀を優先。救出がなく、読了済みで本人への放置・拒否と信頼10以下が重なった場合、性格により「かつての誓い」。それ以外は「折れた忠義」。", "救出した刀のその後は、性格・分岐・体力・信頼で政府保護、消息不明、刀剣破壊に変化。裏コマンドの「すぐに試す」で全4種を確認できます。"], ["audit", "閉ざされた門｜政府による運営権の解除", "通常・就任3年以降。安定度30以下、霊力20％以下、資源30未満、直近3報告で2回以上見送り、直近5任務で3回以上失敗、直近3修復で2回以上50％未満のうち2項目で毎月＋1、改善で−2。", "3か月注意、6か月改善要請、12か月監査通告、18か月立入、24か月最終審査。5問中4問合格。先に謀反の進言を拒否した場合は監査停止。同月は監査通告を優先。"], ["retire", "受け継がれる春｜円満引退", "進行中のイベントを終え「任意の節目で終了」から「円満引退」を選ぶ。在任年数の制限なし。"], ["succession", "明日への継承｜後任への引き継ぎ", "在任満5年以降。「任意の節目で終了」から「後任へ引き継ぐ」を選ぶ。"], ["chapter", "巡り続ける季節｜任意の区切り", "進行中のイベントを終え「任意の節目で終了」から「任意の区切り」を選ぶ。在任年数の制限なし。"]];
- return '<details class="end185"><summary>エンディング到達条件・人生の記録</summary><p>実画面は試遊用データです。</p><details><summary>解任時の別れ・恋刀'+Object.keys(VEIL).length+'振り</summary>'+Object.keys(VEIL).map(id=>btn(Game.get(id).name,'devRun','auditLove:'+id)).join('')+'</details><details><summary>百年の約束</summary>'+brief197('hundred',[springGuideText()])+''+btn('人生の記録を見る','devRun','ending:hundred','wide')+'</details>'+rows.map(([id,name,...notes])=>'<details><summary>'+h(name)+'</summary>'+brief197(id,notes)+btn(id==='veil'?'失踪記録を見る（大倶利伽羅）':['age','illness'].includes(id)?'最後の会話から試す':'人生の記録を見る','devRun',id==='veil'?'veil:ookurikara:3':'ending:'+id,'wide')+'</details>').join('')+'</details>'
+ return '<details class="end185"><summary>エンディング到達条件・人生の記録</summary><p>各終幕で忠臣と七歳の思い出、達成率の表示を確認できます。</p><details><summary>解任時の別れ・恋刀'+Object.keys(VEIL).length+'振り</summary>'+Object.keys(VEIL).map(id=>btn(Game.get(id).name,'devRun','auditLove:'+id)).join('')+'</details><details><summary>百年の約束</summary>'+brief197('hundred',[springGuideText()])+''+btn('人生の記録を見る','devRun','ending:hundred','wide')+'</details>'+rows.map(([id,name,...notes])=>'<details><summary>'+h(name)+'</summary>'+brief197(id,notes)+btn(id==='veil'?'失踪記録を見る（大倶利伽羅）':['age','illness'].includes(id)?'最後の会話から試す':'人生の記録を見る','devRun',id==='veil'?'veil:ookurikara:3':'ending:'+id,'wide')+'</details>').join('')+'</details>'
 }
 const trialTeam=['ookurikara','hizen_tadahiro','jikkyuu_mitsutada'];
 let trialLead=trialTeam[0];
