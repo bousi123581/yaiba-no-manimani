@@ -6,11 +6,8 @@ window.LifeStats=(()=>{
  const playerKey=prefix+':player',sent=prefix+':sent';
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
  function badge(id,byPlayer=false){
-  if(!enabled||(!byPlayer&&!eligible(id)))return '';
-  const rate='<span class="rate194" style="display:block;margin:0" data-rate194="'+id+'">—</span>';
-  if(byPlayer)return rate;
-  const pair=(label,attr)=>'<span style="display:inline-block;margin-inline-start:.6em;font-size:.78em;white-space:nowrap">'+label+' <span data-rate194="'+id+'" '+attr+'>—</span></span>';
-  return pair('解除','data-browser103="1"')+pair('人生','')
+  if(!enabled||!eligible(id))return '';
+  return '<span class="rate194" data-rate194="'+id+'">集計中</span>'
  }
  function footer(){return enabled?`<div data-lives102 aria-live="polite" style="display:block;position:static;width:auto;margin:1em 0 0;padding:1.35em .25em .65em;border:0;border-top:1px solid currentColor;color:inherit;background:transparent;text-align:center;font:inherit;line-height:1.8">審神者の人生を集計中…</div>`:''}
  function status(byPlayer=false){
@@ -112,7 +109,10 @@ window.LifeStats=(()=>{
    }
    if(refresh){
     if(!good(data.snapshot))throw Error(data.error||'data');
-    put(slot+'cache',JSON.stringify(data.snapshot));
+    const snap=data.snapshot;
+    if(before&&(snap.at<before.at||snap.lives.total<before.lives.total||Object.entries(before.lives.counts).some(([id,n])=>n>0&&!(snap.lives.counts[id]>=n))))throw Error('stale');
+    if(Object.values(snap.lives.counts).some(n=>!Number.isSafeInteger(n)||n<0||n>snap.lives.total))throw Error('invalid');
+    put(slot+'cache',JSON.stringify(snap));
     put(slot+'due',String(now()+SIX+Math.floor(Math.random()*300000)))
    }
    remove(slot+'fail')
@@ -173,7 +173,7 @@ window.LifeStats=(()=>{
   function draw(){
    if(views.get(root)!==token||!note.isConnected)return;
    const v=cached();
-   note.textContent=(byPlayer?'全体の解除率（ブラウザ別）':'解除＝ブラウザ別の解除率 ／ 人生＝人生別の達成率')+'　'+statusText(v);
+   note.textContent='終幕を迎えた全人生での達成率'+'　'+statusText(v);
    if(lives){
     if(!v)lives.textContent=fail()?'審神者の人生の累計は、現在取得できません。':'審神者の人生を集計中…';
     else{
@@ -181,11 +181,11 @@ window.LifeStats=(()=>{
      lives.querySelector('small').textContent=statusText(v)
     }
    }
-   if(!v)return;
+   if(!v){if(fail())for(const e of root.querySelectorAll('[data-rate194]'))e.textContent='集計待ち';return}
    for(const el of root.querySelectorAll('[data-rate194]')){
-    const browser=byPlayer||el.dataset.browser103==='1',data=browser?v.players:v.lives;
+    const browser=false,data=v.lives;
     const n=data.counts[el.dataset.rate194]??0;
-    if(!data.total||!Number.isSafeInteger(n)||n<0||n>data.total){el.textContent='—';continue}
+    if(!data.total||!Number.isSafeInteger(n)||n<0||n>data.total){el.textContent='集計待ち';continue}
     const percent=(100*n/data.total).toFixed(1);
     el.textContent=n&&percent==='0.0'?'<0.1%':n<data.total&&percent==='100.0'?'>99.9%':percent+'%';
     el.title=browser?'ブラウザ別の解除率':n+' / '+data.total+' 人生'

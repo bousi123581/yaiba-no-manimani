@@ -18,7 +18,7 @@ window.Share={
  for(const el of snapshot.querySelectorAll('h2,h3,small,p,dt,dd,summary,.name,.bubble')){
  const title=el.matches('h2,h3,summary');add(el.textContent.trim(),el.matches('h2')?41:title?31:el.matches('dt,small,.name')?22:26,title);
  }
- add('この人生で達成した実績',32,true);for(let a of LifeStats.entries(s))add('◇ '+a.title,22);add('非公式ファンゲーム　#刃のまにまに',22);
+ add('非公式ファンゲーム　#刃のまにまに',22);
  let height=pad*2+rows.reduce((n,r)=>n+r.height,0),scale=Math.min(1,14000/height,Math.sqrt(12000000/(w*height)));c.width=Math.round(w*scale);c.height=Math.round(height*scale);ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle=dark?'#10162e':'#fffaf1';ctx.fillRect(0,0,w,height);ctx.strokeStyle='#c4af8c';ctx.lineWidth=2;ctx.strokeRect(20,20,w-40,height-40);let y=pad;
  for(let r of rows){ctx.font=`${r.heading?'bold ':''}${r.size}px ${r.heading?'serif':'sans-serif'}`;ctx.fillStyle=dark?(r.heading?'#f6d898':'#fff9ed'):(r.heading?'#78512d':'#302932');ctx.textBaseline='top';if(r.heading){ctx.strokeStyle='#dfd1bb';ctx.beginPath();ctx.moveTo(pad,y-5);ctx.lineTo(w-pad,y-5);ctx.stroke();}if(r.icon){let im=new Image();await new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src='assets/icons/'+r.icon+'?v=185'});if(im.naturalWidth)ctx.drawImage(im,pad,y+3,72,72);}r.lines.forEach((t,i)=>ctx.fillText(t,pad+(r.icon?92:0),y+i*(r.size+11)));y+=r.height;}
  return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('画像作成失敗')),'image/png'));

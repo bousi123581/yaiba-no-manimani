@@ -1,0 +1,28 @@
+#app .ending.stack{min-width:0;max-width:100%;box-sizing:border-box;padding:clamp(10px,3vw,24px)!important}
+#app .ending .record193,#app .ending .record193 :is(section,header,details,p,dl,dt,dd,div){box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;line-break:strict}
+#app .ending .record193 section{padding-inline:clamp(10px,3vw,20px)!important;overflow:visible!important}
+#app .ending .record193 dl.steps197{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr))!important;gap:8px!important;margin-inline:0!important;width:100%!important}
+#app .ending .record193 dl.steps197>div,#app .ending .record193 dl.steps197>div>:is(dd,dt){width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.6!important;margin:0!important;display:block!important}
+#app .ending .record193 dl.steps197>div.long197{grid-column:1/-1!important}
+#app .ending .record193+h3{margin:1.4em 0 .45em}
+#app .ending .ending-achievements{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:6px!important;padding:0!important}
+#app .ending .ending-achievements>p{display:flex!important;align-items:center;justify-content:space-between;margin:0!important;line-height:1.5!important;font-size:.86rem!important;gap:5px;padding:7px!important;min-width:0;overflow-wrap:anywhere}
+.ending-achievements .rate194{display:inline-block!important;flex:none;white-space:nowrap;margin:0!important;font:600 .76rem/1.4 system-ui;color:inherit!important}
+.achievement-tile .rate194{display:block;margin:0;white-space:nowrap}
+.bridge104{padding:4px;line-height:1.85}
+.bridge104 .choice{display:block;width:100%;margin:9px 0;white-space:normal}
+.storm104,.dusk104{background:linear-gradient(125deg,#102338,#254d66);color:#fff7db;text-align:center;font:600 1.17rem/1.8 serif;padding:24px 14px;border-radius:12px}
+.dusk104{background:linear-gradient(155deg,#883e30,#442945)}
+.tiles104{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.tiles104 button{padding:8px 0;min-height:44px;font-size:1.2em;color:#203c49;background:#edf3f5;opacity:1!important}
+.tiles104 button.matched104{color:#124128;background:#c2dfc9}
+.self104{margin-left:12%;background:#ebe6f1;color:#372944;padding:10px;border-radius:12px}
+.ending .record193 dl.steps197>div>:is(dd,dt){overflow-wrap:anywhere!important;white-space:normal!important;max-width:100%!important;min-width:0!important;width:auto!important;height:auto!important;line-height:1.6!important}
+.ending .record193 dl.steps197>div{box-sizing:border-box;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
+.ending .record193 :is(header,p,h2,h3){overflow-wrap:anywhere!important;max-width:100%;box-sizing:border-box}
+#app .ending .ending-achievements{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))!important}
+#app .ending .ending-achievements p{flex-wrap:wrap}
+#app .ending .ending-achievements p span{margin-left:auto!important}
+#modal .bridge104 .storm104,#modal .bridge104 .dusk104{color:#fff9df!important}
+#modal .bridge104 .tiles104 button{color:#203c49!important;background:#edf3f5!important}
+#modal .bridge104 .tiles104 button.matched104{color:#124128!important;background:#c2dfc9!important}

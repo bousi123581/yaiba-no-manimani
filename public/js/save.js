@@ -37,10 +37,11 @@ function achievementCatalog(){let a=[
 for(const [i,title] of ['届いた改善要請','監査の通告','門前の監査官','最後の照会'].entries()){const n=6*(i+1);a.push(['audit:'+n,title,'監査の第'+(i+1)+'段階「'+['改善要請','監査通告','立入監査','最終審査'][i]+'」を迎えた。',s=>Math.max(s.auditPeak199||0,s.audit191||0)>=n])}
 for(const [id,q] of Object.entries(VISITORS))a.push(['guest:'+id,q.badge,Game.get(id).name+'を専用の出会いから迎えた。',s=>s.vis100?.people?.[id]?.state==='joined']);
 a.push(['guest:all','五つの縁','一度の人生で特別な縁を持つ五振りが揃った。',s=>Object.keys(VISITORS).every(id=>Game.active(s).some(x=>x.id===id))]);
+a.push(['kebi:find','戦のあとに','検非違使の調査で太刀を拾った。',s=>s.k104?.found],['kebi:both','おかえり、兄弟','同じ本丸に髭切と膝丸を迎えた。',s=>['higekiri','hizamaru'].every(id=>Game.active(s).some(x=>x.id===id))],['genji:ties','ふたつの誓い','一振りと恋刀、もう一振りと我が忠臣の縁を結んだ。',s=>{let r=Game.active(s).filter(x=>twin12[x.id]).map(x=>Game.bond190(s,x));return r.includes('恋刀')&&r.includes('忠臣')}]);
 return a.map(([id,title,desc,test])=>({id,title,desc,test}));}
 Save.achievements=function(){try{return JSON.parse(localStorage.getItem(CFG.saveKey+'-achievements')||'{}')||{}}catch{return {}}};
 Save.updateAchievements=function(s){if(!s)return [];let got=this.achievements(),news=[];const reached=new Set(Array.isArray(s.earned194)?s.earned194:[]);
- for(let a of achievementCatalog())if(a.test(s)){if(LifeStats.eligible(a.id))reached.add(a.id);if(!got[a.id]){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a)}}s.earned194=[...reached];try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};
+ for(let a of achievementCatalog())if(a.test(s)){if(LifeStats.eligible(a.id))reached.add(a.id);if(!got[a.id]){got[a.id]={stamp:Game.stamp(s),month:s.month};news.push(a)}}s.first104=[...new Set([...(Array.isArray(s.first104)?s.first104:[]),...news.map(a=>a.id)])];s.earned194=[...reached];try{localStorage.setItem(CFG.saveKey+'-achievements',JSON.stringify(got))}catch{}return news};
 // Reading records are independent from the life save and never advanced by an avatar.
 Save.updateReadingAchievements=function(){if(!window.Novel)return [];const got=this.achievements(),catalog=new Map(achievementCatalog().map(a=>[a.id,a])),news=[];const stamp=new Date().toLocaleDateString('ja-JP')+' · 読了';let all=true;
  const unlock=id=>{if(!got[id]&&catalog.has(id)){got[id]={stamp,month:0,source:'reading'};news.push(catalog.get(id));}};

@@ -4,7 +4,7 @@
 //   {event:'history13', text:'審神者が選ぶ行動', memory:'日誌に残る結果'}]}
 // tags は人物の groups と完全一致。members はタグを共有しない個別ID。重複は合算しない。
 (()=>{
- const additions=[{"id":"awata","name":"粟田口","members":["yagen_toushirou","midare_toushirou","gokotai","ichigo_hitofuri"],"topics":[{"event":"history9","text":"京都の粟田口で刀を作った人々の本を開く","memory":"同じ刀工が作った刀を図版で探した。短い刀の並ぶ頁に、長い太刀も一振り見つけた。"}]},{"id":"gou","name":"江","members":["buzen_gou","samidare_gou","murakumo_gou"],"topics":[{"event":"history9","text":"名前の刻まれていない刀の作者を調べる","memory":"図書室で郷義弘の刀の写真を見た。銘がなくても、刃や地鉄に手がかりがあるという。"}]},{"id":"hijikata","name":"土方歳三","members":["horikawa_kunihiro","izuminokami_kanesada"],"topics":[{"event":"history13","text":"土方歳三の足取りを地図に描く","memory":"多摩、京、そして箱館。地図を広げ直さないと旅の終わりまで入りきらなかった。"}]},{"id":"toyotomi","name":"豊臣秀吉","members":["ichigo_hitofuri"],"topics":[{"event":"history13","text":"大坂城に集められた品を調べる","memory":"秀吉が身近に置いた刀の長さを、資料をもとに実物大の紙に写した。"}]},
+ const additions=[{"id":"ukai","topics":[{"event":"history9","text":"刀に刻まれた「雲」の字を探す","memory":"刀の写真を一枚ずつめくった。同じ「雲」の字でも、横に続く字が違う。見つけた分だけノートに写した。"}],"name":"鵜飼","members":["unshou"]},{"id":"aoe","topics":[{"event":"history9","text":"川のほとりで刀を作った人たちを調べる","memory":"古い地図に青江の地名を見つけた。川の曲がり方を頼りに、今の地図にも小さな丸をつけた。"}],"name":"青江","members":["juzumaru_tsunetsugu"]},{"id":"heian","topics":[{"event":"history13","text":"源氏に伝わる二振りの太刀を調べる","memory":"本を替えるたび、太刀の名が増えていく。名前を紙に書いて並べ、同じ一振りを指すものを線で結んだ。"}]},{"id":"tenkaFive","topics":[{"event":"history17","text":"天下五剣のうち、二振りを選んで見比べる","memory":"同じ縮尺にそろえた写真を並べた。長さも反りも違うのに、どちらにも目を奪われた。"}],"name":"天下五剣","members":["mikazuki_munechika","juzumaru_tsunetsugu"]},{"id":"awata","name":"粟田口","members":["yagen_toushirou","midare_toushirou","gokotai","ichigo_hitofuri"],"topics":[{"event":"history9","text":"京都の粟田口で刀を作った人々の本を開く","memory":"同じ刀工が作った刀を図版で探した。短い刀の並ぶ頁に、長い太刀も一振り見つけた。"}]},{"id":"gou","name":"江","members":["buzen_gou","samidare_gou","murakumo_gou"],"topics":[{"event":"history9","text":"名前の刻まれていない刀の作者を調べる","memory":"図書室で郷義弘の刀の写真を見た。銘がなくても、刃や地鉄に手がかりがあるという。"}]},{"id":"hijikata","name":"土方歳三","members":["horikawa_kunihiro","izuminokami_kanesada"],"topics":[{"event":"history13","text":"土方歳三の足取りを地図に描く","memory":"多摩、京、そして箱館。地図を広げ直さないと旅の終わりまで入りきらなかった。"}]},{"id":"toyotomi","name":"豊臣秀吉","members":["ichigo_hitofuri"],"topics":[{"event":"history13","text":"大坂城に集められた品を調べる","memory":"秀吉が身近に置いた刀の長さを、資料をもとに実物大の紙に写した。"}]},
   {id:'horikawa',topics:[{event:'history13',text:'堀川国広が各地を旅した足取りを追う',memory:'国広が刀を打った土地を地図に記すと、思いがけず長い旅路が浮かび上がった。'}]},
   {id:'kanesada',topics:[{event:'history13',text:'「兼定」と刻まれた刀の銘を見比べる',memory:'同じ「兼定」でも字の形が違う。資料の写真を並べ、気づいたところをノートに写した。'}]}
  ];
@@ -62,7 +62,7 @@ window.rosterReview198=function(){
   need(full(NEAR1113[id],4)&&full(c.pause196,4)&&full(c.management196,2),'近侍・節目・運営');
   need(DAILY1111.invitations[id]&&DAILY1111.inviteActions[id]&&DAILY1111.inviteBrief[id]&&DailyTone.inviteAccept[id],'誘い');
   for(const [key,n] of Object.entries({daily:2,consult:1})){
-   const a=AUTHORED_CHAT[id]?.[key];need(a?.length>=n&&a.every(mini),key==='daily'?'日常':'相談')
+   const a=AUTHORED_CHAT[id]?.[key];need(a?.length>=n&&a.every(m=>mini(m)||m.intro&&m.voice&&["choices","replies","outcomes"].every(k=>full(m[k],3))),key==='daily'?'日常':'相談')
   }
   for(const [key,label,n] of [['outing','外出',10],['garden','馬当番',5],['tidy','畑仕事',5]]){
    const a=REUSED_MINI[id]?.[key];need(Array.from({length:n},(_,j)=>a?.[j]).every(mini),label)

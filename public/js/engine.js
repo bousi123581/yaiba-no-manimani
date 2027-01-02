@@ -1330,7 +1330,7 @@ window.Game=(()=>{
   let idx=game.deck.findIndex(t=>!t.battle);if(idx<0)idx=game.deck.length-1;
   game.deck.splice(idx,1);game.deck.unshift(c)
  }
- function visitReturn(s,p){
+ function visitReturn(s,p){kReturn(s,p);
   const v=visitState(s),g=p.game;
   if(p.search100){
     const z=visitRecord(s,vh);z.state=g.retreated?'rescue':'found';z.due=s.month+1;return
@@ -1340,7 +1340,7 @@ window.Game=(()=>{
   if(found){if(found.choice===2)decline103(s,vj);else Object.assign(visitRecord(s,vj),{state:'found',at:s.month})}
  }
 
- function candidates(s,inherit=false){return chars().filter(c=>(inherit||!VISITORS[c.id])&&!s.swords.some(x=>x.id===c.id))}
+ function candidates(s,inherit=false){return chars().filter(c=>(brothers.includes(c.id)?inherit&&chosen104(s):(inherit||!VISITORS[c.id]))&&!s.swords.some(x=>x.id===c.id))}
  // 幼少期の関心はグループ縁に統一。個別の面識・周回・紹介とは区別する。
  function groupBondWeight(s,c){return Math.min(C.groupBond.maxPerSword,[...new Set(c.bondGroups||[])].reduce((sum,id)=>sum+Math.max(0,Number(s.groupBonds?.[id])||0),0))}
  function weight(s,c){return (c.weight||100)*Math.max(s.scout===c.id?2:1,1+Math.min(10,s.legacy[c.id]||0)*.2)+groupBondWeight(s,c)}
@@ -1366,7 +1366,7 @@ window.Game=(()=>{
   delete s.childBonds;
  }
  function summon(s,id,kind='通常鍛刀',auth){
-  const join=kind==='専用加入'&&auth===visitJoin;
+  const join=kind==='専用加入'&&auth===visitJoin;if(brothers.includes(id)&&!join&&kind!=='試験顕現'&&!(kind==='本丸継承'&&chosen104(s)))return false;
   if(!get(id)||visitHas(s,id)||kind==='専用加入'&&!join)return false;
   if(!join&&kind!=='試験顕現'){
    if(VISITORS[id]&&kind!=='本丸継承')return false;
@@ -1535,10 +1535,10 @@ function inheritanceOffer(s){
   const name=get(lead.id).name,who=guard?.id,shield=who?get(who).name:'';
   const quote=(Add199[lead.id]?.rev[branch==='D'?(veilBook(s,lead.id)?3:1):0]??V190[lead.id][branch==='D'?6:5]),pledge=who?(Add199[who]?.rev[branch==='C'?4:2]??V190[who][7]):'';
   const fate=who?(guard.trust>=90&&guard.fatigue>=75&&V190[who][1]==='残'?'刀剣破壊':V190[who][1]==='逃'||(branch==='C'&&V190[who][1]==='残')?'消息不明':'政府が保護'):'';
-  const text={A:'審神者が助けを求めて辺りを見回す。かつて出陣のたびに送り出した顔が並んでいた。審神者を逃がす道は、もうどこにもなかった。',B:shield+'は審神者を背にかばい、政府の迎えが来るまで一歩も退かなかった。ようやくその手を離したのは、審神者の身柄を役人に託した時だった。',C:shield+'が転送装置を動かした。審神者が差し出した手に、一瞬だけ指が触れた。現世に着いたとき、その手には何も残っていなかった。',D:name+'が一歩、前に出た。審神者は、あの日二人で交わした言葉を思い出した。目の前の一振りが、同じ日のことを覚えていると知った。'}[branch];
+  const text=branch==='D'&&Add199[lead.id]?.revolt14?Add199[lead.id].revolt14[veilBook(s,lead.id)?'love':'loyal']:{A:'審神者が助けを求めて辺りを見回す。かつて出陣のたびに送り出した顔が並んでいた。審神者を逃がす道は、もうどこにもなかった。',B:shield+'は審神者を背にかばい、政府の迎えが来るまで一歩も退かなかった。ようやくその手を離したのは、審神者の身柄を役人に託した時だった。',C:shield+'が転送装置を動かした。審神者が差し出した手に、一瞬だけ指が触れた。現世に着いたとき、その手には何も残っていなかった。',D:name+'が一歩、前に出た。審神者は、あの日二人で交わした言葉を思い出した。目の前の一振りが、同じ日のことを覚えていると知った。'}[branch];
   const middle=tied.find(x=>x.trust>=40&&x.trust<70&&x.id!==lead.id);
   const lost=tied.find(x=>x.trust<40&&x.id!==lead.id);
-  const aside=middle?get(middle.id).name+'は両者の間に立ち、せめて話し合ってほしいと頼んだ。だが、刀を収める者はいなかった。':lost?get(lost.id).name+'と目が合った。かつて交わした約束を思い出したのは、審神者だけだったのだろうか。先に目を逸らしたのは、かつての'+bond190(s,lost)+'のほうだった。':'';
+  const m14=middle||lost,f14=Add199[m14?.id]?.revolt14;const aside=f14?(middle?get(middle.id).name+"が間に入った。「"+f14.middle+"」だが、刀を収める者はいなかった。":get(lost.id).name+"「"+f14.lost+"」"+f14.exit):middle?get(middle.id).name+'は両者の間に立ち、せめて話し合ってほしいと頼んだ。だが、刀を収める者はいなかった。':lost?get(lost.id).name+'と目が合った。かつて交わした約束を思い出したのは、審神者だけだったのだろうか。先に目を逸らしたのは、かつての'+bond190(s,lost)+'のほうだった。':'';
   const r={aside,branch,lead:lead.id,who,fate,text,quote,pledge,relation:bond190(s,lead),at:s.month,unity:s.unity,count:all.length,bad:bad.length,near:near(s),title:'折れた忠義'+({A:'',B:' ─ 最後の御奉公',C:' ─ 逃がした人',D:' ─ かつての誓い'}[branch])};
   s.pending={type:'revolt190',manual:true,r};log(s,'夜明け前、執務室の前に刀剣男士たちが集まった。'+name+'が刀を抜いた。',null,'important');log(s,quote,lead.id,'dialogue');if(aside)log(s,aside);if(who)log(s,pledge,who,'dialogue');log(s,text);return true
  }
@@ -1550,8 +1550,8 @@ function inheritanceOffer(s){
   s.phase='exile';s.missionNotice=null;s.exile={r,start:s.month,end:Math.max(s.month+12,s.ageEnd),order:[],step:0,entries:[],story:[
    r.branch==='B'?'時の政府から審神者の解任を言い渡された。役人に預けた本丸の鍵は、もう戻ってこない。':'時の政府から届いたのは、審神者の資格を失ったことを告げる短い通知だった。',
    name+'についての記録は、一行だけだった。 「'+r.fate+'」',
-   '小さな部屋に越した。玄関で靴を揃えると、隣にもう一足ぶんの場所が空いた。',
-   '祭りの帰り、背後から懐かしい声がした。振り返った先にいたのは、見知らぬ人だった。',
+   Add199[r.who]?.revolt14?.diary[r.fate]||'小さな部屋に越した。玄関で靴を揃えると、隣にもう一足ぶんの場所が空いた。',
+   Add199[r.who]?.revolt14?.diary.共通||'祭りの帰り、背後から懐かしい声がした。振り返った先にいたのは、見知らぬ人だった。',
    '本丸の夢を見た。机に向かっていると、廊下から聞き慣れた足音が近づいてきた。',
    '古い便箋に、あの日言えなかったことを書いた。封筒には宛先の代わりに、ただ一振りの名を書いた。',
    '「あの日、守ってくれてありがとう」\n何度も書き直した手紙の、最後まで変わらなかった一行だった。'
@@ -3188,6 +3188,8 @@ function inheritanceOffer(s){
  }
  function inviteEligible(s,x){return !!visits204[x.id]&&available(s).includes(x)&&(x.lastLifeInvite==null||s.month-x.lastLifeInvite>=6)}
  function open204(s,x,title,intro,text,options,reply,ends,mode,slot){
+ const scene=mom104[x.id]?.scenes.find(a=>a.slot===slot&&a.mode===mode);
+ if(scene){title=scene.title;intro=scene.intro;text=scene.line;options=[...scene.options];reply=[...scene.reply];ends=[...scene.ends]}
   let p=s.pending={type:'lifeScene',kind:'invite',who:x.id,title,intro,text,manual:mode!=='invite',start:s.logs.length,bond204:{options,reply,ends,mode,slot}};
   log(s,title+'：'+intro,null,'important');if(text)log(s,text,x.id,'dialogue');return true
  }
@@ -3742,7 +3744,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
    if(!ready)return false;
    if(s.month-(v.rollAt??-100)<12)return false;
    v.rollAt=s.month;
-   return rand(s)*100<rate&&veilOpen(s,id,2,'night');
+   if(rand(s)*100>=rate)return false;const t=prepareTwin(s,id);return t==='both'?openTwin(s,id):t==='wait'?false:veilOpen(s,id,2,'night');
  }
  function veilMonth(s){
    for(const x of active(s)){
@@ -4021,12 +4023,12 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
  }
  function springScene(p){
    const [shade,truth,go,open,a,b,c,pledge]=springLines[p.who];
-   return {intro:(p.returned?'かつて、二人でこの本丸に帰ることを選んだ。あの日のことを覚えているのは、二人だけだ。\n':'')+'古いアルバムから、写真が一枚滑り落ちた。まだ二人が出会って間もない頃のものだ。\nあの頃の自分の顔を指でなぞり、審神者は隣の'+get(p.who).name+'を見た。こちらは、出会った日と少しも変わらない。',open,labels:springChoices,replies:[a,b,c],pledge,answers:springAnswers}
+   return {intro:(p.twin?'あの夜、三人で橋を引き返した。あれから幾度も渡った橋なのに、三人で並ぶと、今も誰かが足を止める。\n':p.returned?'かつて、二人でこの本丸に帰ることを選んだ。あの日のことを覚えているのは、二人だけだ。\n':'')+'古いアルバムから、写真が一枚滑り落ちた。まだ二人が出会って間もない頃のものだ。\nあの頃の自分の顔を指でなぞり、審神者は隣の'+get(p.who).name+'を見た。こちらは、出会った日と少しも変わらない。',open,labels:springChoices,replies:[a,b,c],pledge,answers:springAnswers}
  }
  function springCheck(s,endKey=null){
    if(s.ending||s.pending||s.phase!=='honmaru'||s.appointed==null||s.springPath)return false;
    const r=springInfo(s);if(!r?.ready||!r.available||(!endKey&&r.v.retryAt&&!s.veilClosed))return false;
-   s.pending={type:'spring',who:r.id,manual:true,returned:r.returned,endKey};return true
+   s.pending={type:'spring',who:r.id,manual:true,returned:r.returned,twin:r.v.twinReturn,endKey};return true
  }
  function springPick(s,i){
    const p=s.pending,q=springScene(p),id=p.who;
@@ -4180,7 +4182,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
    return true;
  }
  function advance(s,repair=false){if(s.pending||s.ending||s.phase==='exile')return false;if(s.revolt190&&!unrest(s).ok){s.revolt190=0;s.first190=s.last190=false}
- if(!repair){if(s.appointed!==null&&alert189(s))return true;if(visitCheck(s))return true;scheduleSupply(s);if(supplyDue(s)||nameCheck(s)||veilCheck(s)||springCheck(s))return true;if(notice(s))return true;if(s.appointed!==null&&warning(s))return true;if(s.appointed===null&&s.month>=s.appointmentAt){s.rankKnown=true;s.pending={type:'scout'};return true}if(s.appointed!==null&&s.nextAction!==null&&s.month>=scheduledDue(s,'action')){day(s);scheduleAction(s);return true}}let span=repair?1:stepSize(s),start=s.month, quiet=0;for(let i=0;i<span;i++){s.month++;if(s.appointed===null){if(s.month===60||s.month===120){let o=ORIGINS.find(x=>x.id===s.origin);log(s,s.month===60?o.child:o.school);memory(s,s.month===60?'幼少期':'学齢期')}let child=CHILD_EVENTS.find(e=>!s.childChoices[e.id]&&s.month>=e.age*12&&e.age*12<=s.appointmentAt);if(child){childhood192(s,child.id);s.pending={type:'childChoice',id:child.id};break}if(s.month>=s.appointmentAt){s.rankKnown=true;s.pending={type:'scout'};if(!scoutMeeting(s)&&!s.offerDeferred)log(s,'審神者としての適性が判明した。',null,'important');break}continue}
+ if(!repair){if(s.appointed!==null&&alert189(s))return true;if(visitCheck(s)||kCheck(s))return true;scheduleSupply(s);if(supplyDue(s)||nameCheck(s)||veilCheck(s)||springCheck(s))return true;if(notice(s))return true;if(s.appointed!==null&&warning(s))return true;if(s.appointed===null&&s.month>=s.appointmentAt){s.rankKnown=true;s.pending={type:'scout'};return true}if(s.appointed!==null&&s.nextAction!==null&&s.month>=scheduledDue(s,'action')){day(s);scheduleAction(s);return true}}let span=repair?1:stepSize(s),start=s.month, quiet=0;for(let i=0;i<span;i++){s.month++;if(s.appointed===null){if(s.month===60||s.month===120){let o=ORIGINS.find(x=>x.id===s.origin);log(s,s.month===60?o.child:o.school);memory(s,s.month===60?'幼少期':'学齢期')}let child=CHILD_EVENTS.find(e=>!s.childChoices[e.id]&&s.month>=e.age*12&&e.age*12<=s.appointmentAt);if(child){childhood192(s,child.id);s.pending={type:'childChoice',id:child.id};break}if(s.month>=s.appointmentAt){s.rankKnown=true;s.pending={type:'scout'};if(!scoutMeeting(s)&&!s.offerDeferred)log(s,'審神者としての適性が判明した。',null,'important');break}continue}
   veilMonth(s);quiet++;diaryTick(s);let nearSword=active(s).find(x=>x.id===s.near&&x.status==='通常'&&x.role==='近侍');if(nearSword&&s.nameHistory?.[nearSword.id]?.known&&s.month-s.nameHistory[nearSword.id].at>=12&&s.month%12===0&&!s.nameHistory[nearSword.id].hint&&rand(s)<.08){
     s.nameHistory[nearSword.id].hint=true;
     log(s,get(nearSword.id).name+'が審神者に呼びかけ、ひと呼吸おいた。廊下の向こうから足音が近づくと、いつもの呼び方に戻った。',null,'dailyLog');
@@ -4190,7 +4192,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
   if(vital191(s)||audit191(s))break;
   if(tick190(s)||alert189(s)||supplyDue(s)||nameCheck(s)||veilCheck(s)||springCheck(s))break;
   let school=CHILD_EVENTS.find(e=>!e.preOnly&&e.age<=18&&!s.childChoices[e.id]&&s.month>=e.age*12&&e.age*12>=s.appointed);if(school){s.pending={type:'childChoice',id:school.id};break}checkUnlock(s);if(notice(s))break;if(warning(s))break;if(raidAttemptChance(s)>0&&rand(s)<raidAttemptChance(s)){s.lastRaid=s.month;beginEvent(s,EVENTS.find(e=>e.id==='crisis'),near(s));s.pending.wardPreRaid=true;s.pending.risk=risk189(s);s.pending.manual=true;log(s,'結界に揺らぎが見つかった。まず結界を維持しよう。',null,'notice');break}
-  if(visitCheck(s))break;if(coldTick(s))break;if(relationshipTick(s))break;
+  if(visitCheck(s)||kCheck(s))break;if(coldTick(s))break;if(relationshipTick(s))break;
   let elapsed=s.month-s.appointed, who=pick(s,available(s))?.id||null;
   let ann=C.anniversary.find(y=>elapsed>=y*12&&!s.done['ann'+y*12]);if(ann){s.done['ann'+ann*12]=true;who=near(s);let text=who?line(s,who,'anniversary').replaceAll('{years}',String(ann)):'';s.pending={type:'anniversary',who,anniversaryYear:ann,lines:who?[{id:who,text}]:[]};if(ann===1&&s.heirId&&available(s).some(x=>x.id===s.heirId)){
     const id=s.heirId,quote=ARRIVALS.heirs[id].year;
@@ -4220,7 +4222,7 @@ s.auditPeak199=Math.max(m,s.auditPeak199||0);  const p=s.pending={type:'audit191
   let x=active(s).find(x=>x.id===id),pool=DAILY1111[category],seen=x.miniSeen??={},key=category,previous=seen[key]??[],slots=pool.map((_,i)=>i).filter(i=>category!=='outing'||topic==='daily'||(topic==='modern'?[3,4].includes(i):![3,4].includes(i))),indices=slots.filter(i=>!previous.includes(i));if(!indices.length){const last=previous.filter(i=>slots.includes(i)).at(-1);indices=slots.filter(i=>i!==last);if(!indices.length)indices=slots;previous=previous.filter(i=>!slots.includes(i));}let i=pick(s,indices),a=pool[i];seen[key]=[...previous,i];const reused=REUSED_MINI[id]?.[category]?.[i];return {category,topic,...reused,close:x.trust>=65||x.affection>=70&&x.trust>=50};
  }
  function beginMini(s,id,category,topic='daily',authored=null){let m=authored?{...authored,category,topic}:miniScene(s,id,category,topic),start=s.logs.length;s.pending={type:'chat',autoStart:veilAuto,who:id,topic,round:0,lines:[{id,text:m.voice}],mini:m,start};log(s,m.title+'：'+m.intro,null,'important');writeSceneRows(s,sceneRows([id],miniConversation(id,m).script));return true;}
- function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(!p.autoStart)visitState(s).chat++;if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:m.replyScripts?.[choice]?.[0]?.[0]===null?null:x.id,text:reply});p.round=2;p.branch=choice;return true;}
+ function resolveMini(s,p,choice){let x=available(s).find(x=>x.id===p.who),m=p.mini;if(!x||p.round!==0||!Number.isInteger(choice)||choice<0||choice>=m.choices.length)return false;if(!p.autoStart&&brothers.includes(x.id)&&m.category==='chat'&&kstate(s).first===x.id)s.k104.talk=true;let old=effectsSnapshot(s,x.id),reply=m.replies[choice];log(s,'審神者：'+m.choices[choice],null,'choice');const branch=miniConversation(x.id,m).branches[choice];writeSceneRows(s,sceneRows([x.id],branch[1]));log(s,branch[2],null,'story');if(m.category==='chat'){if(!p.autoStart)visitState(s).chat++;if(x.lastTalk!==s.month){bonus189(s,'chat',p.topic==='consult'?{unity:2,stability:2}:{health:1,unity:1});chat204(s,x,p.topic,m.title,p.autoStart);x.lastTalk=s.month;s.experience++;memory(s,'ゆっくり会話',x.id)}}else if(m.category==='outing'){if(x.lastOuting!==s.month){if(!p.autoStart&&['shop','modern'].includes(p.topic))veilAct(s,x.id,p.topic);else if(p.topic==='modern')accident(s,x.id,'modern');x.lastOuting=s.month;mark204(s,x,'out',m.title);bonus189(s,'outing',p.topic==='modern'?{health:-2,unity:2}:{health:2,unity:1});apply(s,{affection:Math.min(5,3+choice+traitBonus(s,'chat')),experience:1},x.id);memory(s,m.title,x.id)}}else{if(!p.autoStart)veilAct(s,x.id,'duty');bonus189(s,'duty',m.category==='garden'?{health:1,unity:2,stability:1}:{resources:50+traitBonus(s,'tidy'),health:-1,unity:1,stability:3});mark204(s,x,'duty',m.title);apply(s,{trust:3,affection:2,experience:2},x.id);memory(s,'内番に参加',x.id)}log(s,effectSummary(s,old,x.id),null,'story');p.lines.push({id:null,text:m.choices[choice]},{id:m.replyScripts?.[choice]?.[0]?.[0]===null?null:x.id,text:reply});p.round=2;p.branch=choice;return true;}
  function chatOptions(p){return p?.mini&&p.round===0?p.mini.choices:[];}
  // 「話す」は人物別短編のみ。共通の一振り原稿は参照して使い、複製しない。
  function authoredChatPool(id,topic){const solo=topic==='daily'?EVENTS.filter(e=>e.groupScene&&e.cast?.length===1&&e.cast[0]===id&&e.season103==null&&(e.id.startsWith('solo_light_')||e.reform?.branches.length)).map(e=>e.reform?{title:e.title,intro:e.text,voice:e.reform.script.find(l=>l[0]!==null)[1],script:e.reform.script,replyScripts:e.reform.branches.map(b=>b[1]),choices:e.reform.branches.map(b=>b[0]),replies:e.reform.branches.map(b=>b[1].map(l=>l[1]).join('\n')),outcomes:e.reform.branches.map(b=>b[2])}:{title:e.title,intro:e.text,voice:e.groupScene.open[0],choices:e.groupScene.choices,replies:e.groupScene.replies.map(r=>r[0]),outcomes:e.groupScene.outcomes}):[];return [...solo,...(AUTHORED_CHAT[id]?.[topic]||[])];}
@@ -4242,7 +4244,7 @@ function chooseDaily(templates, variants, context, unit) {
 }
  function relationshipDailyContext(s,x){const r=x.relationship,book=loyalHidden(s,x.id);let route,stage;if(book){route='novel';const data=window.Novel?.data[x.id]||[],done=new Set(window.Novel?.progress(x.id,s).completed||[]);stage=0;for(let t=1;t<=4;t++){const first=data.findIndex(c=>c.stage===t);if(first<0||!done.has(first))break;stage=t;}}else{route='loyal';stage=r?.route==='loyal'?Math.min(3,Math.floor(r.progress/2)):0;}return {character:x.id,route,stage,lastTemplate:x.lastRelationshipDaily??null,priorityPending:!!(s.pending&&s.pending.type!=='day'||s.missionNotice||available(s).some(y=>!loyalHidden(s,y.id)&&y.relationship?.queue?.due<=s.month&&relationshipEvent(s,y))||window.Novel?.readingDue({...s,pending:null}))};}
  function relationshipDailyCandidate(s,x){const pack=window.RELATION_DAILY_EDITORIAL;if(!pack?.variants?.some(v=>(v.status==='approved'||v.status==='integrated'&&(v.route==='loyal'||!!Add199[v.character]))&&v.character===x.id))return null;const context=relationshipDailyContext(s,x);let variants=pack.variants;if(Add199[x.id]&&context.stage===4&&context.route==='novel'){x.married199??=s.month;variants=variants.filter(v=>(v.template_id!=='reldaily_08'||s.month-x.married199>=24)&&(v.template_id!=='reldaily_07'||Add199[x.id].season==null||season(s)===Add199[x.id].season))}if(!eligibleDaily(pack.templates,variants,context).length)return null;if(rand(s)>=.25)return null;const v=chooseDaily(pack.templates,variants,context,rand(s));if(!v)return null;const t=pack.templates.find(t=>t.id===v.template_id);return {title:v.title??t.title,intro:v.intro,voice:v.line,choices:v.branches.map(b=>b.choice),replies:v.branches.map(b=>b.reply),outcomes:v.branches.map(b=>b.outcome),relationshipDailyId:v.template_id};}
- function beginChat(s,id,topic='random'){if(!available(s).some(x=>x.id===id)||s.ending||(s.pending&&s.pending.type!=='day'))return false;if(topic==='random')topic=rand(s)<.8?'daily':'consult';if(!['daily','consult'].includes(topic))return false;const x=active(s).find(x=>x.id===id);if(topic==='daily'&&x.lastTalk!==s.month){const a=available(s);let shared=EVENTS.filter(e=>!e.legacyOnly&&eventEligible(s,e,a)&&(!e.cast||e.cast.includes(id))&&(e.cast||voicedActors(e,a).some(v=>v.id===id)));let fresh=shared.filter(e=>e.id!==x.lastSharedChat);if(fresh.length&&rand(s)<.8){const ev=balancedEvent(s,fresh);if(beginEvent(s,ev,id,ev.pair?pickPair(s,a,id):false)!==false){x.lastSharedChat=ev.id;bonus189(s,'chat',{health:1,unity:1});chat204(s,x,topic,ev.title,veilAuto);x.lastTalk=s.month;return true;}}}if(topic==='daily'&&x.lastTalk!==s.month){const m=relationshipDailyCandidate(s,x);if(m&&beginMini(s,id,'chat',topic,m)){x.lastRelationshipDaily=m.relationshipDailyId;return true;}}const pool=authoredChatPool(id,topic).filter(m=>
+ function beginChat(s,id,topic='random'){if(!available(s).some(x=>x.id===id)||s.ending||(s.pending&&s.pending.type!=='day'))return false;if(topic==='random')topic=rand(s)<.8?'daily':'consult';if(!['daily','consult'].includes(topic))return false;const x=active(s).find(x=>x.id===id);if(topic==='daily'&&x.lastTalk!==s.month){const a=available(s);let shared=EVENTS.filter(e=>!e.legacyOnly&&eventEligible(s,e,a)&&(!e.cast||e.cast.includes(id))&&(e.cast||voicedActors(e,a).some(v=>v.id===id)));let fresh=shared.filter(e=>e.id!==x.lastSharedChat);if(fresh.length&&rand(s)<.8){const ev=balancedEvent(s,fresh);if(beginEvent(s,ev,id,ev.pair?pickPair(s,a,id):false)!==false){x.lastSharedChat=ev.id;bonus189(s,'chat',{health:1,unity:1});chat204(s,x,topic,ev.title,veilAuto);x.lastTalk=s.month;return true;}}}if(topic==='daily'&&x.lastTalk!==s.month){const m=relationshipDailyCandidate(s,x);if(m&&beginMini(s,id,'chat',topic,m)){x.lastRelationshipDaily=m.relationshipDailyId;return true;}}const pool=authoredChatPool(id,topic).map(m=>m.requiresPresent&&!available(s).some(z=>z.id===m.requiresPresent)?m.whenAbsent:m).filter(Boolean).filter(m=>
     (!m.afterCook103||s.eventSeen?.friends103_cook!=null&&s.month>s.eventSeen.friends103_cook)&&(!m.offDuty103||near(s)!==id)&&(!m.noCook103||!active(s).some(a=>a.id==='shokudaikiri_mitsutada')&&s.eventSeen?.friends103_cook==null)&&
     (!m.requiresLoyal103||bond190(s,x)==='忠臣'));if(!pool.length)return false;const last=(x.lastAuthoredChat??={})[topic]??x.lastRandomChat;let choices=pool.filter(m=>m.title!==last);if(!choices.length)choices=pool;let m=pick(s,choices);
  if(m.hasebe103&&available(s).some(a=>a.id==='heshikiri_hasebe'))m={...m,replies:[m.hasebe103,m.replies[1]]};
@@ -4460,5 +4462,146 @@ if(q.outcome==='secured')s.secured199=true; log(s,q.outcome==='secured'?'本丸�
  }
  visitMigrate(s);if(!s.ending&&!['journey','mission','crisis'].includes(s.pending?.type))normalize189(s);if(!s.pending||s.pending.type!=='resonance')scheduleSupply(s);if(!s.ending)for(const x of active(s))if(VEIL[x.id])veilState(s,x);
  return s}
-for(const [id,t] of Object.entries(Add199)){lastReplies[id]=t.last;if(t.c.romanceEnabled){names186[id]=t.names186;springLines[id]=t.springLines;}} return {preview204,visitCheck,visitTests,visitAvailable,visitJoin,visitAct,visitCost,visitBond,visitBegin,visitRecord,nameScenes209,notes207,mood207,rooms208,options207,lock207,choose207,rank204,recap204,appealText202,returnVoice,ARC191,PROMPT191,role191,bond190,chooseLast,chooseAudit,risks191,bed191,audit191,vital191,unrest,V190,answer190,revolt190,close190,mend189,flee189,exile189,risk189,fate189,veilBook,alert189,springInfo,springScene,springCheck,nameStory,veilInfo,veilStory,veilOpen,veilBoundary,autoVeil,scoutMeeting,inheritanceOffer,scheduleSupply,supplyPartner,farewell,lastWords,retireArchive,eventActors,conversation,miniConversation,sceneRows,dailyWeights,dailyNames,dailyPlaces,placeCandidates,canVisitPlace,beginDailyAt,revealSortieDrop,finishSortieDrop,authoredChatPool,beginMini,savedTeam,rememberTeam,teamKey,raidAttemptChance,raidBreachChance,rollRaid,raidDefense,raidRebuild,raidCardInfo,raidCardIds,lifeCause,lifePlan,updateLifePlan,ageHealthLoss,careActions,careVisit,careStep,careFinish,rebuildTurn,rebuildFinish,goalStatus,rememberGoal,fastEnabled,setTimeDetail,scheduledDue,loyalHidden,suppressLoyalPending,dailyCategory,dailyDistribution,dailyToneDistribution,recordObservation,diaryEntries,beginDaily,storedLoyalScene,voluntaryJourney,ensureAppointment,loyalCandidates,activeLoyalAfter,selectedLoyalScene,normalCount,specialUsed,canSpecial,startReport,skipReport,retreatMatch,cardRules,missionCard,fieldLines,missionChoices,cardSpeaker,cardLine,journeyRetreat,repairFlip,repairNext,romanceData,romanceName,loyalScene,routineOptions,resolveRoutine,storyScores,assignStory,storyTemplates,storyFrame,lifeStats,lifeMilestone,lifeOptions,beginLifeInvite,inviteEligible,swordMemories,lifeEpilogue,relation,relationName,routeReady,relationshipEvent,beginRelationship,relationOptions,relationAllowed,relationshipTick,wardCost,lowSpirit,raidChance,raidAttemptChance,raidBreachChance,rollRaid,illnessChance,monthlyWard,warning,setInteractionFocus,beginOuting,maxSpirit,spiritCost,canSpend,ready,pairValue,sharedGroups,pickPair,traitBonus,eventOptions,careOptions,eventConditions,eventEligible,chatOptions,gameContinue,summon,startJourney,journeyAdvance,journeyChoice,journeyCare,offerJourney,scheduleJourney,create,get,chars,near,nearLine,setNear,holdMs,notice,beginEvent,result,age,years,season,seasons,rank,flower,level,unlocked,capacity,active,available,stamp,log,memory,line,stepSize,next,resolve,nameSaniwa,chooseInitial,forge,beginForge,completeForge,failForge,beginChat,chat,endChat,duty,checkUnlock,candidates,weight,groupBondWeight,offer,apply,talk,startMission,startCrisis,answer,finishPuzzle,finish,nextLegacy,migrate,clamp};
+for(const [id,t] of Object.entries(Add199)){lastReplies[id]=t.last;if(t.c.romanceEnabled){names186[id]=t.names186;springLines[id]=t.springLines;}} var brothers=['higekiri','hizamaru'];
+function chosen104(s){return s.groupBondHistory?.some(a=>a.group==='heian'&&(a.event==='history4'||a.event==='history13'&&a.memory===CHILD_EVENTS.find(e=>e.id==='history13')?.choices.find(c=>c.group==='heian')?.memory))}
+function kstate(s){
+ const k=s.k104??={fights:0,post:0,declines:0};
+ if(!k.first)k.first=s.swords.find(x=>brothers.includes(x.id))?.id;
+ return k
+}
+function kReturn(s,p){
+ if(!chosen104(s)||p.preview||p.search100||p.missionId||p.game.retreated||!['normal','important'].includes(p.mode)||!p.game.history.some(t=>MISSION_CARDS.find(c=>c.id===t.id)?.battle))return;
+ const k=kstate(s);k.fights++;if(k.first)k.post++
+}
+function kShow(s,key,rows,options,plus={}){
+ s.pending={type:'k104',manual:true,key,rows,options,...plus};
+ for(const [a,t] of rows)log(s,t,({髭:brothers[0],膝:brothers[1]})[a],a==='地'?'story':'dialogue')
+ return true
+}
+const kr=(key,i,j=i+1)=>K104[key][1].slice(i,j),kl=(q,i)=>kr(q,i)[0][1];
+function kOpen(s,stage){
+ const k=kstate(s),b=k.first===brothers[1],q=stage+(b?'乙':'甲');
+ if(stage==='K01')return kShow(s,stage,[...(k.declines?[['地','五年を経て、同じ川筋で再び時刻のずれが報告された。']]:[]),...kr(stage,1,4)],[[kl(stage,4),'yes'],[kl(stage,7),'no']])
+ if(stage==='K04'){let i=b?4:5;return kShow(s,q,kr(q,1,i),[i,i+3].map(j=>[kl(q,j),'clue'+j]))}
+ if(stage==='K05')return kShow(s,stage,kr(stage,2),[[kl(stage,3),'go'],[kl(stage,5),'defer']])
+ if(stage==='K08')return kShow(s,stage,kr(stage,1,4),[4,8,12].map(j=>[kl(stage,j),'pair'+j]))
+}
+function kCheck(s){
+ if(s.pending||s.ending||s.phase!=='honmaru'||s.appointed==null||!chosen104(s))return false;
+ const k=kstate(s),here=id=>available(s).some(x=>x.id===id)
+ if(k.reunion&&here(k.second)&&(here(k.first)||!active(s).some(x=>x.id===k.first)))return kReunion(s,[])
+ if(k.second&&!k.reunion&&!k.pair&&brothers.every(here)){k.pair=true;return kOpen(s,'K08')}
+ if(k.closed||k.second||k.held||s.month<(k.due||0))return false;
+ if(!k.report&&!k.accept&&s.month-s.appointed>=12&&k.fights>=3&&s.missionCount>=1)return kOpen(s,'K01')
+ if(k.report&&k.first&&!k.clue&&here(k.first)&&k.talk&&k.post>=2&&s.stability>=70&&s.unity>=65)return kOpen(s,'K04')
+ return false
+}
+function kShelf(s){
+ const k=s.k104;if(!k||k.closed||k.second||s.month<(k.due||0))return '';
+ return k.held?'拾った太刀を顕現する':k.clue?'川の石段を追加調査する':k.accept&&!k.report?'検非違使の調査を再開する':''
+}
+function kReunion(s,rows){
+ const k=kstate(s),b=k.first===brothers[1],q=b?'K06乙':'K06甲'
+ if(active(s).some(x=>x.id===k.first)&&!available(s).some(x=>x.id===k.first)){
+ k.reunion=true;return kShow(s,'帰りを待つ',[...rows,['地',get(k.second).name+'が顕現した。'+get(k.first).name+'が戻り次第、二振りを引き合わせることにした。']],[['閉じる','close']])}
+ const late=k.reunion;k.reunion=false;
+ if(!active(s).some(x=>x.id===k.first))return kShow(s,'ひとりの帰還',[...rows,...kr('K07',b?5:4)],[['閉じる','close']])
+ const lines=b?kr(q,0,12):[...kr(q,0,10),...kr(q,k.seat?11:13),...kr(q,15)]
+ if(late){rows=[['地',get(k.first).name+'が戻った。審神者は門で待っていた'+get(k.second).name+'と共に出迎えた。']];if(b)lines[1]=['地','雨に濡れた膝丸が、懐から白い布を二枚取り出した。']}
+ return kShow(s,q,[...rows,...lines],[['閉じる','close']])
+}
+function kAct(s,a){
+ const k=kstate(s),p=s.pending,b=k.first===brothers[1],extra=!!k.clue
+ const show=(title,rows,txt='閉じる',next='close')=>kShow(s,title,rows,[[txt,next]])
+ if(!p&&a==='shelf'&&kShelf(s)){if(!k.held)return extra?kOpen(s,'K05'):kBattle();return reveal(true)}
+ if(p?.type!=='k104')return false
+ let q=p.key
+ if(a.startsWith('tile')&&p.board){
+ let i=Number(a.slice(4)),g=p.board
+ if(!Number.isInteger(i)||i<0||i>11||g.hit.includes(i)||g.open.includes(i)||g.open.length===2)return false
+ g.open.push(i);if(g.open.length<2)return true
+ g.left--
+ if(g.deck[g.open[0]]===g.deck[i]){g.hit.push(...g.open);g.open=[]}
+ if(g.hit.length===(extra?6:4)){
+ k.report=true;
+ if(!extra&&k.first)return show('両岸の絵',kr('K07',1))
+ k.held=extra?brothers[+!b]:brothers[rand(s)<.5?0:1];k.found=true
+ let key=extra?'K05':'K02',j=extra?11:6
+ return kShow(s,'太刀を一振り、拾得',extra?kr(key,8,11):kr(key,1,6),[[kl(key,j),'now'],[kl(key,j+2),'keep']])
+ }
+ if(!g.left){k.due=s.month+1;return show('帰還',[...kr('K05',19),['地','翌月以降、鍛刀所から再調査できます。']])}
+ return true
+ }
+ const selected=p.options.find(x=>x[1]===a);if(!selected)return false
+ if(a==='close'){s.pending=null;return true}
+ if(a==='flip'){p.board.open=[];return true}
+ log(s,selected[0],null,'choice')
+ if(a==='no'){k.declines++;k.closed=k.declines>=2;k.due=s.month+60;return show('辞退の返書',kr('K01',8,10))}
+ if(a==='yes'){k.accept=true;return show('両岸の印',kr(q,5,7),'出陣する','battle')}
+ if(a==='go')return show('二度目の出陣',kr(q,4),'石段へ','battle')
+ if(a==='defer'){k.due=s.month+1;return show('次の機会に',kr(q,6))}
+ function kBattle(){
+ return kShow(s,'検非違使との戦闘',[['地',extra?'石段を下りた先頭の二振りに、岸の上から矢が降り注ぐ。石垣の陰まであと三歩。上に残った仲間なら、敵の横へ回れる。':'橋の向こうで検非違使が槍を構えた。狭い橋の上では一振りずつしか進めない。手前の河原なら、部隊を横に広げられる。']],[[extra?'石垣に身を寄せ、岸の仲間に合図する':'隊長を先頭に、一列で橋を渡る',extra?'win':'lose'],[extra?'全員で石段を駆け上がる':'河原に誘い出し、左右から挟む',extra?'lose':'win'],['途中帰還','back']])}
+ if(a==='battle')return kBattle()
+ if(a==='lose'||a==='back'){k.due=s.month+1;return show('帰還',[...(a==='back'?kr('K05',21):[['地',extra?'矢に阻まれ、隊長は部隊を退かせた。':'先頭が足を止めると、後ろも動けなくなった。隊長は合図を送り、河原まで部隊を退かせた。']]),['地','翌月以降、鍛刀所から再調査できます。']])}
+ if(a==='win')return kShow(s,'両岸の紋様',[['地',extra?'矢が止んだ。挟まれた検非違使が退くと、水際まで道が開けた。':'敵の槍が橋を出切ったところで、隊長が刀を振り下ろした。両側から斬り込まれた検非違使が、陣を崩して退いていく。']],[['二枚を伏せる','flip'],['途中帰還','back']],{board:{deck:shuffle(s,Array.from('月雪松波梅鳥月雪松波梅鳥')),left:8,open:[],hit:[],goal:extra?3:2}})
+ if(a==='keep')return show('鍛刀所にて',extra?kr('K05',14):kr('K02',9))
+ function reveal(stored){
+ let id=k.held;if(!brothers.includes(id)||!summon(s,id,'専用加入',visitJoin))return false
+ k.held=null;memory(s,get(id).name+'を迎えた',id)
+ let rows=extra?kr('K05',stored?16:12):kr('K02',stored?11:7)
+ if(extra){k.second=id;return kReunion(s,rows)}
+ k.first=id;k.post=0;let key=id===brothers[0]?'K03甲':'K03乙'
+ return kShow(s,key,[...rows,...kr(key,0,3)],[3,6].map(i=>[kl(key,i),'greet'+i]))
+ }
+ if(a==='now')return reveal(false)
+ if(a.startsWith('greet')){let j=+a.slice(5);return show(q,[...kr(q,j+1,j+3),...b?[]:kr(q,10,12)])}
+ if(a.startsWith('clue')){let j=+a.slice(4);k.seat=j===8;k.clue=true;return show('絵に残った手掛かり',[...kr(q,j+1,j+3),...kr(q,b?11:12,99)],'追加調査へ','more')}
+ if(a==='more')return kOpen(s,'K05')
+ if(a.startsWith('pair')){let j=+a.slice(4);return show('廊下にて',kr(q,j+1,j+4))}
+ return false
+}
+
+function prepareTwin(s,id){
+ const q=globalThis.twin12[id],x=active(s).find(x=>x.id===id);
+ if(!q||!x||!veilInfo(s,x).ready)return false;
+ const other=active(s).find(z=>z.id===q.other);
+ if(!other||bond190(s,other)!=='忠臣')return 'solo'
+ if(!available(s).includes(other))return 'wait'
+ return 'both'
+}
+function openTwin(s,id){
+ if(s.pending||s.ending||prepareTwin(s,id)!=='both')return false;
+ const q=globalThis.twin12[id],v=active(s).find(x=>x.id===id).veil
+ s.pending={type:'twin12',manual:true,who:id,other:q.other,again:!!v.retryAt,cut:true}
+ return true
+}
+function twinAct(s,i){
+ let p=s.pending
+ if(!p||p.type!=='twin12'||!Number.isInteger(i))return false
+ const q=globalThis.twin12[p.who],v=active(s).find(x=>x.id===p.who).veil
+ function rows(list){for(const [tag,text] of list){const who=tag==='髭'?'higekiri':tag==='膝'?'hizamaru':null;log(s,text,who,who?'dialogue':tag==='主'?'choice':'story')}}
+ if(p.cut){if(i!==-1)return false;p.cut=false;rows(p.again?q.again:q.intro);log(s,q.warning);return true}
+ if(p.pick==null){
+  if(i<0||i>(p.again?2:3))return false;
+  const b=q.choices[i];p.pick=i;log(s,b.label,null,'choice');rows(p.again&&b.again||b.rows);return true
+ }
+ if(i!==4)return false
+ if(p.pick===3){v.retryAt=s.month+36;memory(s,'三人で橋を引き返した夜',p.who)}
+ else{
+  s.veilClosed=true
+  if(p.pick===0){veilEnd(s,p.who);Object.assign(s.ending,{text:q.record,after:'＊\n'+q.after,other:p.other,partners:[p.who,p.other]});memory(s,'神隠し　髭切と膝丸',p.who);return true}
+  v.returned=true;v.twinReturn=true;memory(s,'三人で本丸へ帰った夜',p.who)
+ }
+ s.pending=null;return true
+}
+
+
+for(const [id,q] of Object.entries(mom104)){
+ const m=q.moments,u=q.invitations;
+ visits204[id]={voice:[u[0][3],m[0][0],m[3][0]],scenes:u.map(r=>[r[0],r[1],r[4],r[2]])}
+ moments210[id]=[1,2,4,5,6,7].map(i=>m[i][0]).concat(m.map(v=>v[1]),[m[0][2],m[0][3],m[6][2],m[6][3]])
+ notes207[id]=q.notes207;veilPause103[id]=four104[id].pause
+}
+return {kShelf,kAct,kCheck,kOpen,twinAct,openTwin,bond190,preview204,visitCheck,visitTests,visitAvailable,visitJoin,visitAct,visitCost,visitBond,visitBegin,visitRecord,nameScenes209,notes207,mood207,rooms208,options207,lock207,choose207,rank204,recap204,appealText202,returnVoice,ARC191,PROMPT191,role191,bond190,chooseLast,chooseAudit,risks191,bed191,audit191,vital191,unrest,V190,answer190,revolt190,close190,mend189,flee189,exile189,risk189,fate189,veilBook,alert189,springInfo,springScene,springCheck,nameStory,veilInfo,veilStory,veilOpen,veilBoundary,autoVeil,scoutMeeting,inheritanceOffer,scheduleSupply,supplyPartner,farewell,lastWords,retireArchive,eventActors,conversation,miniConversation,sceneRows,dailyWeights,dailyNames,dailyPlaces,placeCandidates,canVisitPlace,beginDailyAt,revealSortieDrop,finishSortieDrop,authoredChatPool,beginMini,savedTeam,rememberTeam,teamKey,raidAttemptChance,raidBreachChance,rollRaid,raidDefense,raidRebuild,raidCardInfo,raidCardIds,lifeCause,lifePlan,updateLifePlan,ageHealthLoss,careActions,careVisit,careStep,careFinish,rebuildTurn,rebuildFinish,goalStatus,rememberGoal,fastEnabled,setTimeDetail,scheduledDue,loyalHidden,suppressLoyalPending,dailyCategory,dailyDistribution,dailyToneDistribution,recordObservation,diaryEntries,beginDaily,storedLoyalScene,voluntaryJourney,ensureAppointment,loyalCandidates,activeLoyalAfter,selectedLoyalScene,normalCount,specialUsed,canSpecial,startReport,skipReport,retreatMatch,cardRules,missionCard,fieldLines,missionChoices,cardSpeaker,cardLine,journeyRetreat,repairFlip,repairNext,romanceData,romanceName,loyalScene,routineOptions,resolveRoutine,storyScores,assignStory,storyTemplates,storyFrame,lifeStats,lifeMilestone,lifeOptions,beginLifeInvite,inviteEligible,swordMemories,lifeEpilogue,relation,relationName,routeReady,relationshipEvent,beginRelationship,relationOptions,relationAllowed,relationshipTick,wardCost,lowSpirit,raidChance,raidAttemptChance,raidBreachChance,rollRaid,illnessChance,monthlyWard,warning,setInteractionFocus,beginOuting,maxSpirit,spiritCost,canSpend,ready,pairValue,sharedGroups,pickPair,traitBonus,eventOptions,careOptions,eventConditions,eventEligible,chatOptions,gameContinue,summon,startJourney,journeyAdvance,journeyChoice,journeyCare,offerJourney,scheduleJourney,create,get,chars,near,nearLine,setNear,holdMs,notice,beginEvent,result,age,years,season,seasons,rank,flower,level,unlocked,capacity,active,available,stamp,log,memory,line,stepSize,next,resolve,nameSaniwa,chooseInitial,forge,beginForge,completeForge,failForge,beginChat,chat,endChat,duty,checkUnlock,candidates,weight,groupBondWeight,offer,apply,talk,startMission,startCrisis,answer,finishPuzzle,finish,nextLegacy,migrate,clamp};
 })();
