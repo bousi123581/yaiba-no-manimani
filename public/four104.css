@@ -26,3 +26,15 @@
 #modal .bridge104 .storm104,#modal .bridge104 .dusk104{color:#fff9df!important}
 #modal .bridge104 .tiles104 button{color:#203c49!important;background:#edf3f5!important}
 #modal .bridge104 .tiles104 button.matched104{color:#124128!important;background:#c2dfc9!important}
+
+#modal#modal.bank-game #modalBody{padding:8px 12px!important}
+#modal#modal.bank-game #modalBody .bank104{padding:6px!important;margin:0 auto!important;width:100%;max-width:390px;box-sizing:border-box;--bank-h:clamp(42px,calc((100dvh - 290px)/3),80px)}
+#modal#modal.bank-game #modalBody .bank104 .match-progress{display:flex;justify-content:space-between;align-items:center;gap:3px;white-space:nowrap;font:600 .86rem/1.5 sans-serif;margin:0 0 8px;padding:0}
+#modal#modal.bank-game #modalBody .bank104 .repair-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:var(--bank-h)!important;gap:6px!important;margin:0!important}
+#modal#modal.bank-game #modalBody .bank104 .repair-tile{height:var(--bank-h)!important;min-height:0!important;min-width:0!important;max-height:none!important;margin:0!important;padding:2px!important;opacity:1!important;touch-action:manipulation}
+#modal#modal.bank-game #modalBody .bank104 .repair-tile svg{width:36px!important;height:min(36px,calc(var(--bank-h) - 22px))!important}
+#modal#modal.bank-game #modalBody .bank104 small{font:12px/14px sans-serif}
+#modal#modal.bank-game #modalBody .bank104 .bank-status{height:24px;text-align:center;font:14px/24px sans-serif;margin:4px 0}
+#modal#modal.bank-game #modalBody .bank104 .wide{margin:0!important;min-height:40px;padding:8px!important}
+#modal #modalBody .bridge104 .bank-report{font:1rem/1.8 serif;padding:0 4px;margin-bottom:16px}
+#modal #modalBody .bridge104 .bank-report strong{display:block;color:#67461e!important;background:#f8edd6!important;border-block:1px solid #c8ac73;text-align:center;padding:8px;margin-bottom:12px}
