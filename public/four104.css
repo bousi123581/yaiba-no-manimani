@@ -38,3 +38,18 @@
 #modal#modal.bank-game #modalBody .bank104 .wide{margin:0!important;min-height:40px;padding:8px!important}
 #modal #modalBody .bridge104 .bank-report{font:1rem/1.8 serif;padding:0 4px;margin-bottom:16px}
 #modal #modalBody .bridge104 .bank-report strong{display:block;color:#67461e!important;background:#f8edd6!important;border-block:1px solid #c8ac73;text-align:center;padding:8px;margin-bottom:12px}
+
+/* Same flow in the app and the off-screen image copy. */
+.ending.stack .record193 dl.steps197,#app .ending.stack .record193 dl.steps197{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))!important;
+ grid-template-rows:none!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;
+ gap:10px!important;align-items:stretch!important;min-width:0!important;height:auto!important;
+}
+.ending.stack .record193 dl.steps197>div.long197{grid-column:1/-1!important}
+.ending.stack .record193 dl.steps197>div,.ending.stack .record193 dl.steps197>div>:is(dt,dd){
+ display:block!important;position:static!important;float:none!important;box-sizing:border-box!important;
+ width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.65!important;margin:0!important;
+}
+.ending.stack .record193 dl.steps197>div{padding:10px 12px!important}
+.ending.stack .record193 dl.steps197>div.long197 dd{word-break:normal!important;line-break:strict;text-wrap:wrap!important}
